@@ -56,7 +56,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'sqlite3', '~> 2.0'  # backing store for sqa.db / portfolio.db
   spec.add_dependency 'tty-table'
   spec.add_dependency 'eps'
-  spec.add_dependency 'polars-df'
   spec.add_dependency 'toml-rb'
   spec.add_dependency 'regent'
 

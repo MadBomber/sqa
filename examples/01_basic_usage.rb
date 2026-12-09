@@ -122,7 +122,7 @@ PORT
 # ===========================================================================
 heading('4. Working with SQA::DataFrame')
 
-# SQA::DataFrame wraps a Polars DataFrame (Rust-backed, fast). You will usually
+# SQA::DataFrame wraps a pure-Ruby columnar table. You will usually
 # get one from a Stock, but you can also build one directly — here from an
 # array of hashes. Prefer column operations over row iteration.
 df = SQA::DataFrame.from_aofh(
@@ -134,7 +134,7 @@ df = SQA::DataFrame.from_aofh(
   ]
 )
 
-# df.data is the underlying Polars::DataFrame; column access returns a series
+# df.data is the underlying SQA::DataFrame::Table; column access returns a series
 # you can turn into a Ruby Array with .to_a.
 puts <<~DF
   Rows    : #{df.size}

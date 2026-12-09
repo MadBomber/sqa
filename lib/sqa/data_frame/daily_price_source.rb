@@ -35,7 +35,7 @@ class SQA::DataFrame
 
       # Exclude the from_date itself (> not >=) so an incremental update that
       # overlaps the last cached day doesn't reintroduce a duplicate row.
-      data = data.filter(Polars.col("timestamp") > from_date.to_s) if from_date
+      data = data.filter { |row| row["timestamp"] > from_date.to_s } if from_date
 
       # No adjusted close from this source; duplicate close_price so that
       # strategies expecting :adj_close_price keep working.

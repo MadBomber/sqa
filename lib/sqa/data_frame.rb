@@ -3,8 +3,8 @@
 
 require 'forwardable'
 require 'csv'
-require 'polars'
 
+require_relative 'data_frame/table'
 require_relative 'data_frame/data'
 require_relative 'data_frame/daily_price_source'
 require_relative 'data_frame/yahoo_finance'
@@ -12,9 +12,9 @@ require_relative 'data_frame/alpha_vantage'
 require_relative 'data_frame/stooq'
 require_relative 'data_frame/fmp'
 
-# High-performance DataFrame wrapper around Polars for time series data manipulation.
-# Provides convenience methods for stock market data while leveraging Polars' Rust-backed
-# performance for vectorized operations.
+# Column-oriented container for time series data, with convenience methods
+# for stock market data. The columns live in a pure-Ruby
+# {SQA::DataFrame::Table} (see #data); there is no native extension.
 #
 # @example Creating from CSV
 #   df = SQA::DataFrame.load(source: "path/to/data.csv")
@@ -31,12 +31,12 @@ class SQA::DataFrame
   extend Forwardable
 
   # @!attribute [rw] data
-  #   @return [Polars::DataFrame] The underlying Polars DataFrame
+  #   @return [SQA::DataFrame::Table] The underlying columnar table
   attr_accessor :data
 
   # Creates a new DataFrame instance.
   #
-  # @param raw_data [Hash, Array, Polars::DataFrame, nil] Initial data for the DataFrame
+  # @param raw_data [Hash, Array<Hash>, SQA::DataFrame::Table, nil] Columns (hash of arrays) or rows (array of hashes)
   # @param mapping [Hash] Column name mappings to apply (old_name => new_name)
   # @param transformers [Hash] Column transformers to apply (column => lambda)
   #
@@ -47,7 +47,7 @@ class SQA::DataFrame
   #   df = SQA::DataFrame.new(data, transformers: { "price" => ->(v) { v.to_f } })
   #
   def initialize(raw_data = nil, mapping: {}, transformers: {})
-    @data = Polars::DataFrame.new(raw_data || [])
+    @data = Table.new(raw_data)
 
     # IMPORTANT: Rename columns FIRST, then apply transformers
     # Transformers expect renamed column names
@@ -66,10 +66,8 @@ class SQA::DataFrame
   def apply_transformers!(transformers)
     transformers.each do |col, transformer|
       col_name = col.to_s
-      series = @data[col_name]
-      return_dtype = self.class.infer_return_dtype(series, transformer)
       @data = @data.with_columns(
-        series.map_elements(return_dtype: return_dtype, &transformer).alias(col_name)
+        @data[col_name].map_elements(&transformer).alias(col_name)
       )
     end
   end
@@ -90,7 +88,6 @@ class SQA::DataFrame
     rename_mapping = @data.columns.each_with_index.to_h do |col, _|
       # Try exact match first, then lowercase match
       new_name = string_mapping[col] || string_mapping[col.downcase] || col
-      # Polars requires both keys and values to be strings
       [col, new_name.to_s]
     end
 
@@ -281,32 +278,13 @@ class SQA::DataFrame
     value.is_a?(String) && !/\d{4}-\d{2}-\d{2}/.match(value).nil?
   end
 
-  # Infers the Polars dtype a transformer produces by applying it to the
-  # series' first non-null value. Passing this as +return_dtype:+ silences
-  # Polars' map_elements warning without changing the resulting dtype.
-  # Strings are left to Polars to infer because non-UTF-8 strings (e.g. the
-  # US-ASCII result of Integer#to_s) fail under an explicit String dtype.
-  #
-  # @param series [Polars::Series] Column the transformer will be applied to
-  # @param transformer [Proc] Transformer function
-  # @return [Class, nil] Polars::Float64, Polars::Int64, or nil to let Polars infer
-  def self.infer_return_dtype(series, transformer)
-    sample = series.drop_nulls.to_a.first
-    return nil if sample.nil?
-
-    case transformer.call(sample)
-    when Float   then Polars::Float64
-    when Integer then Polars::Int64
-    end
-  end
-
-  # Delegates unknown methods to the underlying Polars DataFrame.
-  # This allows direct access to Polars methods like filter, select, etc.
+  # Delegates unknown methods to the underlying {Table}.
+  # This allows direct access to Table methods like height, filter, sort, etc.
   #
   # @param method_name [Symbol] Method name being called
   # @param args [Array] Method arguments
   # @param block [Proc] Optional block
-  # @return [Object] Result from Polars DataFrame method
+  # @return [Object] Result from the Table method
   def method_missing(method_name, *, &)
     return super unless @data.respond_to?(method_name)
     @data.send(method_name, *, &)
@@ -334,7 +312,7 @@ class SQA::DataFrame
     # since transformations were already applied when the data was first fetched.
     # We only apply them if the CSV has old-format column names that need migration.
     def load(source:, transformers: {}, mapping: {})
-      df = Polars.read_csv(source.to_s)
+      df = Table.read_csv(source)
 
       # Auto-detect if CSV needs migration (has old column names like "open" instead of "open_price")
       # Only apply mapping if explicitly provided (for migration scenarios)
@@ -355,17 +333,7 @@ class SQA::DataFrame
     def from_aofh(aofh, mapping: {}, transformers: {})
       return new({}, mapping: mapping, transformers: transformers) if aofh.empty?
 
-      # Sanitize keys to strings and convert to hash of arrays (Polars-compatible format)
-      aoh_sanitized = aofh.map { |entry| entry.transform_keys(&:to_s) }
-      columns = aoh_sanitized.first.keys
-
-      # Convert array-of-hashes to hash-of-arrays for Polars
-      hofa = columns.to_h do |col|
-        [col, aoh_sanitized.map { |row| row[col] }]
-      end
-
-      df = Polars::DataFrame.new(hofa)
-      new(df, mapping: mapping, transformers: transformers)
+      new(aofh, mapping: mapping, transformers: transformers)
     end
 
     # Creates a DataFrame from a CSV file.
@@ -375,8 +343,7 @@ class SQA::DataFrame
     # @param transformers [Hash] Column transformers to apply
     # @return [SQA::DataFrame] New DataFrame instance
     def from_csv_file(source, mapping: {}, transformers: {})
-      df = Polars.read_csv(source)
-      new(df, mapping: mapping, transformers: transformers)
+      new(Table.read_csv(source), mapping: mapping, transformers: transformers)
     end
 
     # Creates a DataFrame from a JSON file.

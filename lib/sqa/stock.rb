@@ -14,14 +14,20 @@
 class SQA::Stock
   extend Forwardable
 
-  # Fetch source tried when the requested :source's fresh (uncached) fetch
-  # fails and it isn't already this source. Alpha Vantage's free tier is
-  # 25 requests/day (and now caps free-tier history at ~100 trading days),
-  # so :fmp (~250 requests/day, up to ~5 years of history) is the default,
-  # with Yahoo Finance's unofficial API (no key, no official quota, but
-  # liable to its own IP-based rate limiting) as a second attempt before
-  # giving up.
-  FALLBACK_SOURCE = :yahoo_finance
+  # Sources tried, in order, after the requested :source when a fresh
+  # (uncached) fetch fails; the requested source is never tried twice.
+  # :fmp (~250 requests/day, up to ~5 years of history) is the default
+  # source. Yahoo Finance's unofficial API (no key, no official quota, but
+  # liable to IP-based rate limiting) comes next. Alpha Vantage is last: its
+  # free tier is 25 requests/day and ~100 trading days of history, which is
+  # still enough for most indicators when nothing else answers.
+  FALLBACK_SOURCES = %i[yahoo_finance alpha_vantage].freeze
+
+  # @deprecated Use FALLBACK_SOURCES; kept for code that reads the first fallback.
+  FALLBACK_SOURCE = FALLBACK_SOURCES.first
+
+  # Characters of each source's error kept in the all-sources-failed message.
+  FAILURE_TEXT = 100
 
   # Data sources accepted by .new, each naming an SQA::DataFrame adapter.
   SOURCES = %i[alpha_vantage fmp stooq yahoo_finance].freeze
@@ -102,7 +108,7 @@ class SQA::Stock
   #   plain HTTP client)
   # @raise [SQA::BadParameterError] If source is not one of SOURCES
   # @raise [SQA::DataFetchError] If data cannot be fetched (from :source or
-  #   the FALLBACK_SOURCE) and no cached data exists
+  #   any of FALLBACK_SOURCES) and no cached data exists
   #
   # @example
   #   stock = SQA::Stock.new(ticker: 'AAPL')
@@ -149,21 +155,21 @@ class SQA::Stock
   # attempts to fetch an overview from the API.
   #
   # @return [void]
+  #
+  # A stored record with no prices (left by a fetch that failed before
+  # stocks rows were deferred until prices exist) is treated as new, so its
+  # recorded source does not pin the ticker to a source that never worked.
+  # The record is written by #persist_prices once prices are stored.
   def load_or_create_data
     record = store.stock(@ticker)
 
-    if record
+    if record && store.price_count(@ticker).positive?
       @data = SQA::DataFrame::Data.new(record)
     else
-      # Create minimal data structure
       create_data
 
-      # Try to fetch overview data, but don't fail if we can't
-      # This is optional metadata - we can work with just price data
+      # Optional metadata: price data alone is enough, so a failure here is only warned about.
       update
-
-      # Save whatever data we have (even if overview fetch failed)
-      save_data
     end
   end
 
@@ -333,14 +339,53 @@ class SQA::Stock
   #
   # @return [SQA::DataFrame]
   def fetch_fresh_dataframe
-    @klass.recent(@ticker, full: true)
-  rescue StandardError => e
-    fallback_klass = "SQA::DataFrame::#{FALLBACK_SOURCE.to_s.camelize}".constantize
-    raise if @klass == fallback_klass
+    failures = []
+    fetch_sources.each do |source|
+      df = fetch_from(source, failures)
+      return df if df
+    end
+    raise ApiError, "every source failed -- #{failures.join('; ')}"
+  end
 
-    warn "Warning: Could not fetch #{@ticker} from #{@source} (#{e.class}: #{e.message}). " \
-         "Trying #{FALLBACK_SOURCE} instead."
-    fallback_klass.recent(@ticker, full: true)
+  # Fetches full history from one source, adopting it when it isn't the
+  # current one. On failure records "source: message" in `failures`.
+  #
+  # @return [SQA::DataFrame, nil] nil when the source failed
+  def fetch_from(source, failures)
+    df = source_class(source).recent(@ticker, full: true)
+    adopt_source(source) unless source == @source
+    df
+  rescue StandardError => e
+    failures << "#{source}: #{e.message[0, FAILURE_TEXT]}"
+    warn "Warning: Could not fetch #{@ticker} from #{source} (#{e.class}: #{e.message})."
+    nil
+  end
+
+  # @return [Array<Symbol>] the requested source, then each fallback not already tried
+  def fetch_sources
+    [@source, *FALLBACK_SOURCES].uniq
+  end
+
+  # @param source [Symbol]
+  # @return [Class] the SQA::DataFrame adapter for `source`
+  def source_class(source)
+    "SQA::DataFrame::#{source.to_s.camelize}".constantize
+  end
+
+  # Makes `source` this stock's source of record -- in memory and in the
+  # store -- after its history was fetched from there. Without this a ticker
+  # whose first fetch fell back would be recorded under the source that
+  # failed, and every later update would ask that source again and append
+  # its price basis onto the fallback's.
+  #
+  # @param source [Symbol]
+  # @return [Symbol]
+  def adopt_source(source)
+    @source       = source
+    @klass        = source_class(source)
+    @transformers = @klass::TRANSFORMERS
+    @data.source  = source if @data
+    source
   end
 
   # Fetches recent data from API and appends to existing DataFrame.
@@ -373,8 +418,12 @@ class SQA::Stock
   #
   # @param rows [Array<Hash>]
   # @return [Integer] Rows written
+  # Writes the stock's record (with the source its prices really came from)
+  # the first time prices are stored, then the prices.
   def persist_prices(rows)
-    store.save_stock(ticker: @ticker, source: @source) unless store.stock?(@ticker)
+    if store.price_count(@ticker).zero?
+      @data ? save_data : store.save_stock(ticker: @ticker, source: @source)
+    end
     store.save_prices(@ticker, rows)
   end
 

@@ -26,7 +26,6 @@
 #
 require 'faraday'
 require 'json'
-require 'polars'
 
 class SQA::DataFrame
   class Fmp
@@ -91,7 +90,7 @@ class SQA::DataFrame
         ApiError.raise("FMP returned no rows for #{ticker}")
       end
 
-      df = Polars::DataFrame.new(records.map { |r| r.slice("date", "open", "high", "low", "close", "volume") })
+      df = records.map { |r| r.slice("date", "open", "high", "low", "close", "volume") }
       SQA::DataFrame.new(df, transformers: TRANSFORMERS, mapping: HEADER_MAPPING)
     end
     private_class_method :fetch_dataframe

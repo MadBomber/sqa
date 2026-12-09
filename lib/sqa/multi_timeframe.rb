@@ -258,9 +258,9 @@ module SQA
     ##
     # Resample daily data to longer timeframes
     #
-    # @param daily_data [Polars::DataFrame] Daily data
+    # @param daily_data [SQA::DataFrame::Table] Daily data
     # @param period [Integer] Number of days per period
-    # @return [Polars::DataFrame] Resampled data
+    # @return [SQA::DataFrame::Table] Resampled data
     #
     def resample(daily_data, period:)
       prices = daily_data["adj_close_price"].to_a
@@ -366,7 +366,7 @@ module SQA
     ##
     # Create vector for strategy from timeframe data
     #
-    # @param data [Polars::DataFrame] Timeframe data
+    # @param data [SQA::DataFrame::Table] Timeframe data
     # @return [OpenStruct] Vector for strategy
     #
     def create_vector(data)

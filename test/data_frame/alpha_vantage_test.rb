@@ -113,6 +113,25 @@ class AlphaVantageTest < Minitest::Test
     assert_equal 'full', params['outputsize']
   end
 
+  def test_a_refused_full_request_waits_before_the_compact_retry
+    calls  = []
+    pauses = []
+    fetch  = lambda do |_ticker, full:|
+      calls << full
+      raise ApiError, 'The outputsize=full parameter value is a premium feature' if full
+
+      SQA::DataFrame.from_aofh([{ 'timestamp' => '2024-01-02', 'close_price' => 1.0 }])
+    end
+
+    klass = SQA::DataFrame::AlphaVantage
+    klass.stub(:fetch_dataframe, fetch) do
+      klass.stub(:sleep, ->(seconds) { pauses << seconds }) { klass.recent('PAAS', full: true) }
+    end
+
+    assert_equal [true, false], calls
+    assert_equal [klass::RETRY_PAUSE], pauses
+  end
+
   def test_connection_url
     connection = SQA::DataFrame::AlphaVantage::CONNECTION
     assert_equal 'https://www.alphavantage.co', connection.url_prefix.to_s.chomp('/')

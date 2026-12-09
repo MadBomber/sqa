@@ -15,6 +15,10 @@ class SectorAnalyzerTest < Minitest::Test
     FileUtils.rm_rf(@test_dir) if @test_dir && File.exist?(@test_dir)
   end
 
+  def test_default_db_dir_follows_the_configured_data_dir
+    assert_equal (SQA.data_dir + 'sectors').to_s, SQA::SectorAnalyzer.default_db_dir
+  end
+
   def test_initialization
     assert @analyzer.is_a?(SQA::SectorAnalyzer)
     assert @analyzer.blackboards.is_a?(Hash)

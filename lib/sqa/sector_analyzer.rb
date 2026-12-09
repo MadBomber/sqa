@@ -39,7 +39,15 @@ module SQA
 
     attr_reader :blackboards, :stocks_by_sector
 
-    def initialize(db_dir: '/tmp/sqa_sectors')
+    # Where the per-sector KBS blackboard databases live unless a caller says
+    # otherwise: a `sectors/` directory beside sqa.db and portfolio.db, so they
+    # follow SQA_DATA_DIR like every other SQA database.
+    #
+    # @return [String]
+    def self.default_db_dir = (SQA.data_dir + 'sectors').to_s
+
+    # @param db_dir [String, Pathname] Directory for the `<sector>.db` files
+    def initialize(db_dir: self.class.default_db_dir)
       @blackboards = {}
       @stocks_by_sector = Hash.new { |h, k| h[k] = [] }
       @db_dir = db_dir

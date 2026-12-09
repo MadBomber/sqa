@@ -1,6 +1,54 @@
 ## [Unreleased]
 
+### Fixed
+- `SQA::Stock`: when a new ticker's requested source failed and the Yahoo
+  fallback succeeded, the ticker was still recorded under the failed
+  source, so later updates asked that source again. The fallback is now
+  adopted as the ticker's source, in memory and in the store
+  (`Stock#adopt_source`).
+- `SQA::Stock` wrote a ticker's `stocks` row before fetching its prices, so
+  a failed first fetch left a row with no prices that pinned the ticker to
+  the failed source. The row is now written with the first prices, and a
+  row without prices is treated as a new ticker.
+- `SQA::DataFrame::AlphaVantage` retried a refused `outputsize=full` request
+  immediately, tripping the free tier's one-request-per-second limit; it
+  now waits `RETRY_PAUSE` (1.2 s) first.
+- `SQA::Backtest` raised `undefined method 'first' for an instance of Symbol`
+  for a strategy whose `#execute` returns a single signal, as
+  `SQA::Strategy::KBS` does. It now accepts one signal or an array.
+
+### Changed
+- `SQA::Stock::FALLBACK_SOURCES` (`:yahoo_finance`, then `:alpha_vantage`)
+  replaces the single `FALLBACK_SOURCE` (kept as an alias for the first).
+  When every source fails, the error lists each source's reason.
+- **Removed the `polars-df` dependency.** `SQA::DataFrame` now keeps its
+  columns in the pure-Ruby `SQA::DataFrame::Table` / `SQA::DataFrame::Series`
+  (`lib/sqa/data_frame/table.rb`), so the gem has no native DataFrame
+  extension and installs on Rubies Polars has no binary for. `df.data` is a
+  `Table`, not a `Polars::DataFrame`: `[]`, `columns`, `height`, `width`,
+  `shape`, `rows`, `with_columns`, `rename`, `vstack`, `unique`, `sort`,
+  `head`, `tail` and `write_csv` are kept; `filter` takes a block
+  (`filter { |row| ... }`) instead of a `Polars.col` expression, and other
+  Polars-only methods are gone. `Series#map_elements` passes nils through
+  untouched, as Polars did.
+- `SQA::SectorAnalyzer` keeps its per-sector KBS databases in
+  `<data_dir>/sectors` by default (`SectorAnalyzer.default_db_dir`) instead
+  of `/tmp/sqa_sectors`, so they follow `SQA_DATA_DIR`.
+
 ### Added
+- **`SQA::Lab`** — a strategy research workflow that validates a backtest
+  instead of just running it: target-weight engine with next-open fills and
+  a non-zero default per-side cost (`Backtest`, `Pnl`, `Costs`, `Stats`,
+  `Trades`), look-ahead test (`Lookahead`), Monte Carlo permutation test
+  (`Mcpt`), parameter scan with plateau pick (`ParamScan`), stitched
+  walk-forward with efficiency (`WalkForward`), execution sensitivity
+  (`Sensitivity`), regimes, protective exits (`Exits`), ready-made signals
+  (`Signals`), quality gates with a PASS/CAUTION/FAIL verdict (`Quality`),
+  a Markdown report (`Report`), strategy allocation with a random-portfolio
+  benchmark (`Allocator`, `Benchmark`) and a paper-trading account with an
+  audit log and a kill switch only a named human can clear (`Paper`).
+  Entry point: `SQA::Lab.evaluate`. See `docs/advanced/strategy-lab.md` and
+  `examples/10_strategy_lab.rb`. Ideas adapted from Blave Agent (Apache-2.0).
 - **FMP (Financial Modeling Prep) price adapter** (`SQA::DataFrame::Fmp`):
   daily OHLCV history via FMP's `/stable/historical-price-eod/full` endpoint.
   Free tier allows ~250 requests/day and ~5 years of history (vs Alpha

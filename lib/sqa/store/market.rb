@@ -21,7 +21,7 @@ module SQA
     #
     class Market < Base
       # Column names match SQA::DataFrame's convention exactly, so no rename
-      # layer is needed between storage and the Polars frame.
+      # layer is needed between storage and the data frame.
       PRICE_COLUMNS = %w[
         timestamp open_price high_price low_price close_price adj_close_price volume
       ].freeze
@@ -300,7 +300,7 @@ module SQA
       end
 
       # Reads the first present key, accepting either String or Symbol forms so
-      # callers can pass Polars rows, CSV rows, or plain hashes unchanged.
+      # callers can pass data frame rows, CSV rows, or plain hashes unchanged.
       def fetch_any(row, *keys)
         keys.each do |key|
           return row[key]      if row.key?(key)

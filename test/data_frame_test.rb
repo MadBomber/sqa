@@ -70,24 +70,13 @@ class DataFrameTest < Minitest::Test
     $VERBOSE = true
 
     _, err = capture_io do
-      df.apply_transformers!(price: ->(v) { v.to_f }, volume: ->(v) { v.to_i })
+      df.apply_transformers!(price: lambda(&:to_f), volume: lambda(&:to_i))
     end
 
     assert_empty err
-    assert_equal [Polars::Float64, Polars::Int64], df.data.dtypes
     assert_equal({ price: [nil, 1.5, 2.0], volume: [10, 20, 30] }, df.to_h)
   ensure
     $VERBOSE = original_verbose
-  end
-
-  def test_infer_return_dtype
-    series = Polars::Series.new('a', [nil, '3'])
-
-    assert_equal Polars::Float64, SQA::DataFrame.infer_return_dtype(series, ->(v) { v.to_f })
-    assert_equal Polars::Int64, SQA::DataFrame.infer_return_dtype(series, ->(v) { v.to_i })
-    assert_nil SQA::DataFrame.infer_return_dtype(series, ->(v) { v * 2 })
-    assert_nil SQA::DataFrame.infer_return_dtype(series, ->(v) { v.to_sym })
-    assert_nil SQA::DataFrame.infer_return_dtype(Polars::Series.new('b', [nil, nil]), ->(v) { v.to_f })
   end
 
   def test_to_csv
@@ -292,21 +281,21 @@ class DataFrameTest < Minitest::Test
     assert_equal 2, df.nrows
   end
 
-  def test_method_missing_delegates_to_polars
-    # Test that method_missing correctly delegates to Polars DataFrame
+  def test_method_missing_delegates_to_the_table
+    # Test that method_missing correctly delegates to the underlying Table
     df = SQA::DataFrame.new({ 'a' => [1, 2, 3], 'b' => [4, 5, 6] })
 
-    # height is a Polars method
+    # height is a Table method
     assert_equal 3, df.height
 
-    # width is a Polars method
+    # width is a Table method
     assert_equal 2, df.width
   end
 
   def test_respond_to_missing
     df = SQA::DataFrame.new({ 'a' => [1, 2, 3] })
 
-    # Should respond to Polars methods
+    # Should respond to Table methods
     assert df.respond_to?(:height)
     assert df.respond_to?(:width)
 

@@ -19,7 +19,6 @@
 # US equities on STOOQ carry a ".us" market suffix (e.g. "aapl.us"); indices
 # use a "^" prefix (e.g. "^spx"). See .stooq_symbol below.
 #
-require 'polars'
 
 class SQA::DataFrame
   class Stooq
@@ -60,7 +59,7 @@ class SQA::DataFrame
     # Fetches one page of daily price CSV from STOOQ and wraps it as an
     # SQA::DataFrame. Raises ApiError when STOOQ responds with its rate-limit
     # notice or an empty/non-CSV body (bad symbol, throttled, etc.) instead of
-    # letting the CSV parser choke on it later with a confusing Polars error.
+    # letting the CSV parser choke on it later with a confusing parse error.
     def self.fetch_dataframe(ticker, start_date: nil)
       params = { 's' => stooq_symbol(ticker), 'i' => 'd' }
       params['d1'] = start_date.strftime('%Y%m%d') if start_date
@@ -85,18 +84,9 @@ class SQA::DataFrame
         ApiError.raise("STOOQ returned no data for #{ticker}: #{body.strip[0, 120]}")
       end
 
-      # schema_overrides values must be Ruby classes (Float/Integer) or Polars
-      # dtype instances for this polars-df version (same constraint noted in
-      # the Alpha Vantage adapter).
-      df = Polars.read_csv(
+      df = SQA::DataFrame::Table.read_csv(
         StringIO.new(body),
-        schema_overrides: {
-          "Open"   => Float,
-          "High"   => Float,
-          "Low"    => Float,
-          "Close"  => Float,
-          "Volume" => Integer
-        }
+        types: { "Open" => Float, "High" => Float, "Low" => Float, "Close" => Float, "Volume" => Integer }
       )
 
       # Header row present but no data rows -> valid symbol, empty range, or an

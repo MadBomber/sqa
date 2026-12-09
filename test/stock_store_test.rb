@@ -50,6 +50,82 @@ class StockStoreTest < Minitest::Test
     FileUtils.remove_entry(@dir)
   end
 
+  # Every selectable source must satisfy what Stock#initialize resolves.
+  def test_a_yahoo_finance_stock_loads_from_the_store
+    seed_prices
+    stock = SQA::Stock.new(ticker: 'aapl', source: :yahoo_finance, store: @store)
+
+    assert_equal SQA::DataFrame::YahooFinance, stock.klass
+    assert_equal SQA::DataFrame::YahooFinance::TRANSFORMERS, stock.transformers
+    assert_equal 3, stock.df.size
+  end
+
+  # A new ticker whose requested source fails but whose fallback succeeds is
+  # recorded under the fallback, so later updates ask the source that works.
+  def test_a_fallback_fetch_records_the_fallback_as_the_source
+    rows = [{ 'timestamp' => '2024-01-02', 'open_price' => 1.0, 'high_price' => 2.0, 'low_price' => 0.5,
+              'close_price' => 1.5, 'adj_close_price' => 1.5, 'volume' => 10 }]
+    failing = ->(*, **) { raise ApiError, 'FMP HTTP 402: not on your plan' }
+
+    SQA::DataFrame::Fmp.stub(:recent, failing) do
+      SQA::DataFrame::YahooFinance.stub(:recent, SQA::DataFrame.from_aofh(rows)) do
+        stock = capture_io { @stock = SQA::Stock.new(ticker: 'hl', source: :fmp, store: @store) } && @stock
+
+        assert_equal SQA::DataFrame::YahooFinance, stock.klass
+        assert_equal 'yahoo_finance', @store.stock('hl')['source']
+        assert_equal 1, @store.price_count('hl')
+      end
+    end
+  end
+
+  BAR = { 'timestamp' => '2024-01-02', 'open_price' => 1.0, 'high_price' => 2.0, 'low_price' => 0.5,
+          'close_price' => 1.5, 'adj_close_price' => 1.5, 'volume' => 10 }.freeze
+
+  def failing_source(message) = ->(*, **) { raise ApiError, message }
+
+  # Runs the block with each adapter's .recent replaced: a DataFrame to
+  # succeed, or an error message to fail.
+  def with_sources(fmp:, yahoo:, alpha:, &)
+    pick = ->(outcome) { outcome.is_a?(String) ? failing_source(outcome) : outcome }
+    SQA::DataFrame::Fmp.stub(:recent, pick.call(fmp)) do
+      SQA::DataFrame::YahooFinance.stub(:recent, pick.call(yahoo)) do
+        SQA::DataFrame::AlphaVantage.stub(:recent, pick.call(alpha)) { capture_io(&) }
+      end
+    end
+  end
+
+  def test_alpha_vantage_is_the_last_fallback
+    bars = SQA::DataFrame.from_aofh([BAR])
+    with_sources(fmp: 'FMP HTTP 402', yahoo: 'Too Many Requests', alpha: bars) do
+      @stock = SQA::Stock.new(ticker: 'paas', source: :fmp, store: @store)
+    end
+
+    assert_equal SQA::DataFrame::AlphaVantage, @stock.klass
+    assert_equal 'alpha_vantage', @store.stock('paas')['source']
+  end
+
+  def test_when_every_source_fails_no_stock_record_is_left_behind
+    error = assert_raises(SQA::DataFetchError) do
+      with_sources(fmp: 'FMP HTTP 402', yahoo: 'Too Many Requests', alpha: 'premium endpoint') do
+        SQA::Stock.new(ticker: 'paas', source: :fmp, store: @store)
+      end
+    end
+
+    assert_match(/fmp: FMP HTTP 402; yahoo_finance: Too Many Requests; alpha_vantage: premium endpoint/, error.message)
+    refute @store.stock?('paas')
+  end
+
+  def test_a_record_without_prices_does_not_pin_its_source
+    @store.save_stock(ticker: 'paas', source: :yahoo_finance)
+    bars = SQA::DataFrame.from_aofh([BAR])
+    with_sources(fmp: bars, yahoo: 'Too Many Requests', alpha: 'unused') do
+      @stock = SQA::Stock.new(ticker: 'paas', source: :fmp, store: @store)
+    end
+
+    assert_equal 'fmp', @store.stock('paas')['source']
+    assert_equal 1, @store.price_count('paas')
+  end
+
   def seed_prices(ticker = 'aapl', count: 3)
     @store.save_stock(ticker:, source: :fmp, name: 'Apple Inc', exchange: 'NASDAQ')
     rows = (1..count).map do |day|

@@ -4,7 +4,6 @@
 #
 # Using the Alpha Vantage JSON interface
 #
-require 'polars'
 
 class SQA::DataFrame
   class AlphaVantage
@@ -26,6 +25,10 @@ class SQA::DataFrame
     # Transformers applied AFTER column renaming
     # Alpha Vantage CSV doesn't have adjusted_close, so we only transform what exists
     TRANSFORMERS  = YahooFinance::TRANSFORMERS
+
+    # Free keys allow one request per second; the compact retry after a
+    # refused full request waits this long so it isn't refused for bursting.
+    RETRY_PAUSE = 1.2 # seconds
 
     ################################################################
 
@@ -50,6 +53,7 @@ class SQA::DataFrame
           warn "Note: outputsize=full requires a premium Alpha Vantage plan; " \
                "using compact (~100 trading days) for #{ticker} instead."
         end
+        sleep(RETRY_PAUSE)
         fetch_dataframe(ticker, full: false)
       end
 
@@ -57,9 +61,8 @@ class SQA::DataFrame
 
       # Handle date criteria if applicable
       if from_date
-        # Use Polars.col() to create an expression for filtering
         # Use > (not >=) to exclude the from_date itself and prevent duplicates
-        data = data.filter(Polars.col("timestamp") > from_date.to_s)
+        data = data.filter { |row| row["timestamp"] > from_date.to_s }
       end
 
       # Alpha Vantage doesn't split close/adjusted_close, so duplicate for compatibility
@@ -96,25 +99,15 @@ class SQA::DataFrame
       # Alpha Vantage reports rate limits / bad symbols as a JSON body even
       # when datatype=csv was requested. Detect that before handing it to
       # the CSV parser, which would otherwise misparse it as garbage data
-      # and fail later with a confusing Polars column error.
+      # and fail later with a confusing missing-column error.
       if body.lstrip.start_with?('{')
         parsed = JSON.parse(body)
         ApiError.raise(parsed['Information'] || parsed['Note'] || body)
       end
 
-      # Read CSV into Polars DataFrame directly
-      # schema_overrides values must be Ruby classes (Float/Integer) or Polars
-      # dtype instances -- this polars-df version's Utils.parse_rb_type_into_dtype
-      # doesn't accept the old :f64/:i64 symbol shorthand.
-      df = Polars.read_csv(
+      df = SQA::DataFrame::Table.read_csv(
         StringIO.new(body),
-        schema_overrides: {
-          "open" => Float,
-          "high" => Float,
-          "low" => Float,
-          "close" => Float,
-          "volume" => Integer
-        }
+        types: { "open" => Float, "high" => Float, "low" => Float, "close" => Float, "volume" => Integer }
       )
 
       # Wrap in SQA::DataFrame with proper transformers

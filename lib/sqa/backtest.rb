@@ -214,6 +214,14 @@ class SQA::Backtest
     @portfolio.sell(ticker, shares: pos.shares, price: final_price, date: final_date) if pos
   end
 
+  # A strategy's #execute returns one signal per sub-strategy (SQA::Strategy)
+  # or a single signal (SQA::Strategy::KBS). Either way, take the first.
+  # @param signals [Array<Symbol>, Symbol, nil]
+  # @return [Symbol] :buy, :sell, or :hold
+  def primary_signal(signals)
+    Array(signals).first || :hold
+  end
+
   # Generate trading signal from strategy
   # @param historical_prices [Array<Float>] Price history
   # @return [Symbol] :buy, :sell, or :hold
@@ -241,8 +249,7 @@ class SQA::Backtest
         vector.sma_50 = SQAI.sma(historical_prices, period: 50).last rescue nil
       end
 
-      signals = @strategy.execute(vector)
-      signals.first || :hold
+      primary_signal(@strategy.execute(vector))
     elsif @strategy.respond_to?(:call)
       # Proc or lambda
       @strategy.call(historical_prices)

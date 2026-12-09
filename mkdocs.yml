@@ -206,6 +206,7 @@ nav:
       - Overview: advanced/index.md
       - Portfolio Management: advanced/portfolio.md
       - Backtesting: advanced/backtesting.md
+      - Strategy Lab: advanced/strategy-lab.md
       - Strategy Generator: advanced/strategy-generator.md
       - Genetic Programming: genetic_programming.md
       - Real-Time Streaming: advanced/streaming.md

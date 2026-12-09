@@ -26,7 +26,6 @@
 #
 require 'faraday'
 require 'json'
-require 'polars'
 require 'tempfile'
 require 'shellwords'
 
@@ -104,7 +103,7 @@ class SQA::DataFrame
       # Exclude the from_date itself (> not >=) so an incremental update that
       # overlaps the last cached day doesn't reintroduce a duplicate row.
       if from_date
-        sqa_df.data = sqa_df.data.filter(Polars.col("timestamp") > from_date.to_s)
+        sqa_df.data = sqa_df.data.filter { |row| row["timestamp"] > from_date.to_s }
       end
 
       sqa_df.data = sqa_df.data.sort("timestamp", descending: false)
@@ -169,7 +168,7 @@ class SQA::DataFrame
     end
 
     # Convert one chart() result into an array of row Hashes ready for
-    # Polars::DataFrame.new, using SQA's canonical column names directly.
+    # SQA::DataFrame.new, using SQA's canonical column names directly.
     def self.rows_from_chart(result)
       timestamps = Array(result['timestamp'])
       ApiError.raise("Yahoo Finance returned no rows") if timestamps.empty?

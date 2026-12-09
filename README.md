@@ -21,7 +21,7 @@
 ## Features
 
 ### Core Capabilities
-- **High-Performance DataFrames** - Polars-based data structures for time series financial data
+- **DataFrames** - Pure-Ruby columnar data structures for time series financial data
 - **150+ Technical Indicators** - Via the separate [`sqa-tai`](https://github.com/MadBomber/sqa-tai) gem (TA-Lib wrapper)
 - **Trading Strategies** - Framework for building and testing trading strategies
 - **Multiple Data Sources** - FMP (default), Yahoo Finance (fallback), and Alpha Vantage adapters
@@ -171,7 +171,7 @@ aapl = SQA::Stock.new(ticker: 'AAPL')
 
 # Access the DataFrame
 aapl.df
-#=> SQA::DataFrame (wraps Polars::DataFrame)
+#=> SQA::DataFrame (wraps SQA::DataFrame::Table)
 
 # Get column names
 aapl.df.columns
@@ -179,7 +179,7 @@ aapl.df.columns
 
 # Access price data
 aapl.df["adj_close_price"]
-#=> Polars::Series with all adjusted closing prices
+#=> SQA::DataFrame::Series with all adjusted closing prices
 
 # Get recent prices
 prices = aapl.df["adj_close_price"].to_a
@@ -199,7 +199,7 @@ aapl.overview
 
 ### DataFrame Operations
 
-SQA::DataFrame is a wrapper around the high-performance Polars DataFrame:
+SQA::DataFrame is a wrapper around a pure-Ruby columnar table:
 
 ```ruby
 require 'sqa'
@@ -220,8 +220,8 @@ df.ncols       # Number of columns
 df.to_h        # Convert to hash
 df.to_csv('output.csv')  # Save to CSV
 
-# Access underlying Polars DataFrame
-df.data        # Polars::DataFrame
+# Access the underlying table
+df.data        # SQA::DataFrame::Table
 ```
 
 ### Technical Indicators
@@ -944,7 +944,7 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 
 **Core Components:**
 
-- **`SQA::DataFrame`** - High-performance Polars-based data container for time series
+- **`SQA::DataFrame`** - Pure-Ruby columnar data container for time series
 - **`SQA::Stock`** - Represents a stock with price history and metadata
 - **`SQA::Ticker`** - Stock symbol validation and lookup
 - **`SQA::Strategy`** - Trading strategy execution framework
@@ -964,7 +964,7 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 
 1. Create `SQA::Stock` with ticker symbol
 2. Stock fetches data from FMP (default), Yahoo Finance (fallback), or Alpha Vantage
-3. Data stored in Polars-based `SQA::DataFrame`
+3. Data stored in `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI`
 5. Execute trading strategies to generate signals
 6. Analyze results with statistical functions
@@ -973,7 +973,7 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 
 - Plugin architecture for indicators and strategies
 - Data source abstraction (FMP, Yahoo Finance, Alpha Vantage)
-- Delegation to Polars for DataFrame operations
+- Delegation to `SQA::DataFrame::Table` for DataFrame operations
 - Configuration hierarchy: defaults < environment variables < config file
 
 ## Data Sources
