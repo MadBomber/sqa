@@ -76,6 +76,12 @@ Style/GlobalVars:
 # ── Layout ─────────────────────────────────────────────────────────────────
 Layout/LineLength:
   Max: 140
+  Exclude:
+    # sqa-chart's dashboard Vega spec: declarative mark/encoding Hashes whose
+    # Vega expression strings read best unbroken
+    - 'lib/sqa/chart/dashboard/spec.rb'
+    - 'lib/sqa/chart/dashboard/panels.rb'
+    - 'lib/sqa/chart/dashboard/side.rb'
 
 Layout/ExtraSpacing:
   Enabled: false
@@ -108,6 +114,7 @@ Naming/VariableNumber:
     - 'lib/sqa/tai/overlap_studies.rb'
     - 'lib/sqa/tai/momentum_indicators.rb'
     - 'lib/sqa/data_frame/yahoo_finance.rb' # period1/period2 mirror Yahoo's own chart API query params verbatim
+    - 'lib/sqa/chart/dashboard/**/*' # sma20/ema9/cdl_3whitesoldiers: indicator periods and TA-Lib names, also the Vega field names
 
 # sqa-cli's gem entry point must be lib/sqa-cli.rb (hyphen) so that
 # `require 'sqa-cli'` resolves by exact match on the gem name; renaming to
@@ -181,6 +188,9 @@ Metrics/AbcSize:
   Exclude:
     - 'test/**/*'
     - 'bin/**/*'
+    # Vega mark builders: one Hash literal per mark, branchless; size is field count
+    - 'lib/sqa/chart/dashboard/panels.rb'
+    - 'lib/sqa/chart/dashboard/side.rb'
 
 Metrics/ClassLength:
   Max: 650 # matches robot_lab_project: central orchestrator classes are legitimately large
@@ -199,6 +209,9 @@ Metrics/ModuleLength:
     # Cohesive groups of route helpers extracted during the flog complexity pass
     - 'lib/sqa_demo/sinatra/helpers/api_helpers.rb'
     - 'lib/sqa_demo/sinatra/helpers/stock_loader.rb'
+    # sqa-chart's dashboard Vega spec: one module across files, long by breadth (marks, datasets, scales)
+    - 'lib/sqa/chart/dashboard/spec.rb'
+    - 'lib/sqa/chart/dashboard/panels.rb'
 
 Metrics/CyclomaticComplexity:
   Max: 20
