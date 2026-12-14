@@ -241,6 +241,5 @@ nav:
       - Factor Analysis: factors_that_impact_price.md
       - External Tools:
           - FinViz: finviz.md
-          - FX Pro Bit: fx_pro_bit.md
       - Options Trading: options.md
       - Contributing: contributing/index.md
