@@ -508,10 +508,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#high-performance" class="md-nav__link">
+  <a href="#simple-local-fast-enough" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Performance
+        Simple, Local, Fast Enough
       
     </span>
   </a>
@@ -2908,8 +2908,6 @@
       
         
       
-        
-      
     
     
     
@@ -2970,34 +2968,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3108,10 +3078,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#high-performance" class="md-nav__link">
+  <a href="#simple-local-fast-enough" class="md-nav__link">
     <span class="md-ellipsis">
       
-        High Performance
+        Simple, Local, Fast Enough
       
     </span>
   </a>
@@ -3371,9 +3341,9 @@
   <div style="flex: 1;">
     <h2 style="margin-top: 0;">Key Features</h2>
     <ul>
-      <li><strong>High Performance</strong> - Rust-backed Polars DataFrames (30x faster)</li>
+      <li><strong>Pure-Ruby DataFrames</strong> - Immutable columnar tables, no native extension</li>
       <li><strong>150+ Technical Indicators</strong> - TA-Lib integration via sqa-tai</li>
-      <li><strong>13+ Trading Strategies</strong> - RSI, MACD, Bollinger Bands, and more</li>
+      <li><strong>12 Trading Strategies</strong> - RSI, MACD, Bollinger Bands, and more</li>
       <li><strong>Portfolio Management</strong> - Track positions, P&L, commissions</li>
       <li><strong>Backtesting Framework</strong> - Comprehensive performance metrics</li>
       <li><strong>Real-Time Streaming</strong> - Live price data with callbacks</li>
@@ -3387,21 +3357,22 @@
 
 <hr />
 <h2 id="welcome-to-sqa">Welcome to SQA<a class="headerlink" href="#welcome-to-sqa" title="Permanent link">&para;</a></h2>
-<p><strong>SQA (Stock Qualitative Analysis)</strong> is an educational Ruby library designed for stock market technical analysis and trading strategy development. Built with high-performance data structures and seamlessly integrated with TA-Lib, SQA provides a comprehensive toolkit for analyzing historical stock data, implementing trading strategies, and backtesting your ideas.</p>
+<p><strong>SQA (Stock Qualitative Analysis)</strong> is an educational Ruby library designed for stock market technical analysis and trading strategy development. Built on a pure-Ruby columnar DataFrame and a local SQLite price store, and integrated with TA-Lib, SQA provides a comprehensive toolkit for analyzing historical stock data, implementing trading strategies, and backtesting your ideas.</p>
 <div class="admonition warning">
 <p class="admonition-title">Educational Purpose Only</p>
 <p>SQA is designed for <strong>educational purposes</strong> only. It should not be used for actual trading without extensive testing and professional financial advice. Trading stocks involves substantial risk of loss.</p>
 </div>
 <h2 id="why-sqa">Why SQA?<a class="headerlink" href="#why-sqa" title="Permanent link">&para;</a></h2>
-<h3 id="high-performance"><img alt="⚡" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a1.svg" title=":zap:" /> High Performance<a class="headerlink" href="#high-performance" title="Permanent link">&para;</a></h3>
+<h3 id="simple-local-fast-enough"><img alt="⚡" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a1.svg" title=":zap:" /> Simple, Local, Fast Enough<a class="headerlink" href="#simple-local-fast-enough" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Polars DataFrames</strong>: Rust-backed data structures providing 30x faster operations than pure Ruby</li>
+<li><strong>Pure-Ruby DataFrames</strong>: Immutable columnar tables with no native extension to compile</li>
+<li><strong>SQLite Price Store</strong>: Daily bars cached in <code>sqa.db</code> so only new bars are fetched</li>
 <li><strong>TA-Lib Integration</strong>: Access to 150+ battle-tested technical indicators via the <code>sqa-tai</code> gem</li>
 <li><strong>Efficient Algorithms</strong>: Optimized for large historical datasets</li>
 </ul>
 <h3 id="comprehensive-feature-set"><img alt="🧰" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f9f0.svg" title=":toolbox:" /> Comprehensive Feature Set<a class="headerlink" href="#comprehensive-feature-set" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>13+ Trading Strategies</strong>: From simple moving averages to advanced machine learning-based strategies</li>
+<li><strong>12 Trading Strategies</strong>: From simple moving averages to rule-based (KBS) inference</li>
 <li><strong>Portfolio Management</strong>: Track positions, calculate P&amp;L, manage commissions</li>
 <li><strong>Backtesting Framework</strong>: Simulate strategies with comprehensive performance metrics</li>
 <li><strong>Real-Time Streaming</strong>: Process live price data with callback support</li>
@@ -3450,9 +3421,10 @@
 <h2 id="core-features">Core Features<a class="headerlink" href="#core-features" title="Permanent link">&para;</a></h2>
 <h3 id="data-management">Data Management<a class="headerlink" href="#data-management" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Multiple Data Sources</strong>: FMP (default), Yahoo Finance (fallback), Alpha Vantage, CSV imports</li>
-<li><strong>Polars DataFrames</strong>: High-performance time series data manipulation</li>
-<li><strong>Automatic Updates</strong>: Keep historical data current</li>
+<li><strong>Multiple Data Sources</strong>: FMP (default), Yahoo Finance and Alpha Vantage (automatic fallbacks), legacy CSV imports</li>
+<li><strong>SQLite Persistence</strong>: Prices and metadata in <code>sqa.db</code>, portfolios in <code>portfolio.db</code></li>
+<li><strong>Pure-Ruby DataFrames</strong>: Column-oriented time series data manipulation</li>
+<li><strong>Automatic Updates</strong>: Only bars newer than the stored ones are fetched</li>
 </ul>
 <h3 id="technical-analysis">Technical Analysis<a class="headerlink" href="#technical-analysis" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3475,6 +3447,7 @@
 <li><strong>Genetic Programming</strong>: Evolutionary parameter optimization</li>
 <li><strong>FPOP Analysis</strong>: Future Period of Performance calculations</li>
 <li><strong>Real-Time Streaming</strong>: Process live data with event callbacks</li>
+<li><strong>Strategy Lab</strong>: Stress-test a strategy with next-open fills, permutation tests, parameter scans and walk-forward validation (<code>SQA::Lab</code>)</li>
 </ul>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <p><img alt="SQA Architecture" src="assets/images/architecture.svg" /></p>

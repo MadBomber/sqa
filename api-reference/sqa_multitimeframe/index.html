@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2883,10 +2853,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#indicatorsindicator-options" class="md-nav__link">
+  <a href="#indicatorsindicator" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #indicators(indicator:, **options)
+        #indicators(indicator:)
       
     </span>
   </a>
@@ -3023,14 +2993,14 @@
 <p>Returns the value of attribute stock.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L24"><code>lib/sqa/multi_timeframe.rb:24</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L187"><code>lib/sqa/multi_timeframe.rb:187</code></a></p>
 </details>
 <hr />
 <h3 id="timeframes"><code>#timeframes()</code><a class="headerlink" href="#timeframes" title="Permanent link">&para;</a></h3>
 <p>Returns the value of attribute timeframes.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L24"><code>lib/sqa/multi_timeframe.rb:24</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L187"><code>lib/sqa/multi_timeframe.rb:187</code></a></p>
 </details>
 <hr />
 <h3 id="initializestock"><code>#initialize(stock:)</code><a class="headerlink" href="#initializestock" title="Permanent link">&para;</a></h3>
@@ -3061,14 +3031,14 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L31"><code>lib/sqa/multi_timeframe.rb:31</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L194"><code>lib/sqa/multi_timeframe.rb:194</code></a></p>
 </details>
 <hr />
 <h3 id="convert_timeframes"><code>#convert_timeframes()</code><a class="headerlink" href="#convert_timeframes" title="Permanent link">&para;</a></h3>
 <p>Convert daily data to weekly and monthly</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L42"><code>lib/sqa/multi_timeframe.rb:42</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L205"><code>lib/sqa/multi_timeframe.rb:205</code></a></p>
 </details>
 <hr />
 <h3 id="trend_alignmentlookback-20"><code>#trend_alignment(lookback: = 20)</code><a class="headerlink" href="#trend_alignmentlookback-20" title="Permanent link">&para;</a></h3>
@@ -3095,11 +3065,12 @@
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Hash</code></p>
-<p>Trend direction for each timeframe</p>
+<p>Trend direction (:up, :down, :sideways) for each timeframe,</p>
 </div>
+<p>plus aligned: [Boolean] and direction: (:bullish, :bearish or :mixed)</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L56"><code>lib/sqa/multi_timeframe.rb:56</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L220"><code>lib/sqa/multi_timeframe.rb:220</code></a></p>
 </details>
 <hr />
 <h3 id="signalstrategy_class-higher_timeframe-weekly-lower_timeframe-daily"><code>#signal(strategy_class:, higher_timeframe: = :weekly, lower_timeframe: = :daily)</code><a class="headerlink" href="#signalstrategy_class-higher_timeframe-weekly-lower_timeframe-daily" title="Permanent link">&para;</a></h3>
@@ -3141,7 +3112,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L102"><code>lib/sqa/multi_timeframe.rb:102</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L234"><code>lib/sqa/multi_timeframe.rb:234</code></a></p>
 </details>
 <hr />
 <h3 id="support_resistancetolerance-002"><code>#support_resistance(tolerance: = 0.02)</code><a class="headerlink" href="#support_resistancetolerance-002" title="Permanent link">&para;</a></h3>
@@ -3173,10 +3144,10 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L138"><code>lib/sqa/multi_timeframe.rb:138</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L250"><code>lib/sqa/multi_timeframe.rb:250</code></a></p>
 </details>
 <hr />
-<h3 id="indicatorsindicator-options"><code>#indicators(indicator:, **options)</code><a class="headerlink" href="#indicatorsindicator-options" title="Permanent link">&para;</a></h3>
+<h3 id="indicatorsindicator"><code>#indicators(indicator:)</code><a class="headerlink" href="#indicatorsindicator" title="Permanent link">&para;</a></h3>
 <p>Calculate indicators for each timeframe</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
@@ -3205,11 +3176,12 @@
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Hash</code></p>
-<p>Indicator values for each timeframe</p>
+<p>Indicator values for each timeframe (nil values for an</p>
 </div>
+<p>unknown indicator; timeframes too short for the period are left out)</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L167"><code>lib/sqa/multi_timeframe.rb:167</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L269"><code>lib/sqa/multi_timeframe.rb:269</code></a></p>
 </details>
 <hr />
 <h3 id="detect_divergence"><code>#detect_divergence()</code><a class="headerlink" href="#detect_divergence" title="Permanent link">&para;</a></h3>
@@ -3222,7 +3194,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L197"><code>lib/sqa/multi_timeframe.rb:197</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L287"><code>lib/sqa/multi_timeframe.rb:287</code></a></p>
 </details>
 <hr />
 <h3 id="confirmationstrategy_class"><code>#confirmation(strategy_class:)</code><a class="headerlink" href="#confirmationstrategy_class" title="Permanent link">&para;</a></h3>
@@ -3253,7 +3225,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L228"><code>lib/sqa/multi_timeframe.rb:228</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L300"><code>lib/sqa/multi_timeframe.rb:300</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

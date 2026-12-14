@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2806,6 +2776,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .store()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storevalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .store=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#downloadcountry-us" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2896,6 +2888,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="📝 Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#store-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 store read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2944,16 +2953,55 @@
 <p class="admonition-title">Description</p>
 <p>sqa/lib/sqa/ticker.rb</p>
 <p>Stock ticker symbol validation and lookup using the dumbstockapi.com service.
-Downloads and caches a CSV file containing ticker symbols, company names, and exchanges.</p>
+The ticker universe is downloaded once and kept in the market store's
+<code>tickers</code> table, replacing the old scan for <code>dumbstockapi-*.csv</code> files in the
+data directory.</p>
 </div>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L15"><code>lib/sqa/ticker.rb:15</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L17"><code>lib/sqa/ticker.rb:17</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
+<h3 id="store"><code>.store()</code><a class="headerlink" href="#store" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>SQA::Store::Market</code></p>
+<p>The store holding the ticker universe</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L30"><code>lib/sqa/ticker.rb:30</code></a></p>
+</details>
+<hr />
+<h3 id="storevalue"><code>.store=(value)</code><a class="headerlink" href="#storevalue" title="Permanent link">&para;</a></h3>
+<p>Overrides the backing store. Chiefly for tests.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td><code>SQA::Store::Market, nil</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L35"><code>lib/sqa/ticker.rb:35</code></a></p>
+</details>
+<hr />
 <h3 id="downloadcountry-us"><code>.download(country = "US")</code><a class="headerlink" href="#downloadcountry-us" title="Permanent link">&para;</a></h3>
-<p>Downloads ticker data from dumbstockapi.com and saves to data directory.</p>
+<p>Downloads the ticker universe and replaces the stored snapshot.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -2985,24 +3033,26 @@ Downloads and caches a CSV file containing ticker symbols, company names, and ex
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L31"><code>lib/sqa/ticker.rb:31</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L45"><code>lib/sqa/ticker.rb:45</code></a></p>
 </details>
 <hr />
 <h3 id="load"><code>.load()</code><a class="headerlink" href="#load" title="Permanent link">&para;</a></h3>
-<p>Loads ticker data from cached CSV or downloads if not available.
-Retries download up to 3 times if no cached file exists.</p>
+<p>Ensures the universe is present, downloading it if the store is empty.</p>
+<p>The download is attempted at most once per process: a machine with no
+network should answer lookups as "unknown" quickly rather than retrying
+on every single validation.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Hash{String =&gt; Hash}</code></p>
-<p>Hash mapping ticker symbols to info hashes</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+<p>Number of symbols available</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L47"><code>lib/sqa/ticker.rb:47</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L62"><code>lib/sqa/ticker.rb:62</code></a></p>
 </details>
 <hr />
 <h3 id="load_from_csvcsv_path"><code>.load_from_csv(csv_path)</code><a class="headerlink" href="#load_from_csvcsv_path" title="Permanent link">&para;</a></h3>
-<p>Loads ticker data from a specific CSV file.</p>
+<p>Loads ticker data from a CSV file into the store.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3017,27 +3067,29 @@ Retries download up to 3 times if no cached file exists.</p>
 <tr>
 <td><code>csv_path</code></td>
 <td><code>Pathname, String</code></td>
-<td>Path to CSV file</td>
+<td>Path to a dumbstockapi-format CSV</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Hash{String =&gt; Hash}</code></p>
-<p>Hash mapping ticker symbols to info hashes</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+<p>Number of symbols written</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L77"><code>lib/sqa/ticker.rb:77</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L82"><code>lib/sqa/ticker.rb:82</code></a></p>
 </details>
 <hr />
 <h3 id="data"><code>.data()</code><a class="headerlink" href="#data" title="Permanent link">&para;</a></h3>
-<p>Returns the cached ticker data, loading it if necessary.</p>
+<p>The whole ticker universe as a Hash, for backward compatibility.</p>
+<p>Materializes every symbol; {#lookup} and {#valid?} query the store
+directly and should be preferred.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Hash{String =&gt; Hash}</code></p>
-<p>Hash mapping ticker symbols to info hashes</p>
+<p>Symbol to <code>{ name:, exchange: }</code></p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
@@ -3072,17 +3124,17 @@ Retries download up to 3 times if no cached file exists.</p>
 </div>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Ticker</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="w">  </span><span class="c1"># =&gt; { name: "Apple Inc", exchange: "NASDAQ" }</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Ticker</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="w">  </span><span class="c1"># =&gt; { name: "Apple Inc.", exchange: "NASDAQ" }</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Ticker</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="s1">'FAKE'</span><span class="p">)</span><span class="w">  </span><span class="c1"># =&gt; nil</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L106"><code>lib/sqa/ticker.rb:106</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L107"><code>lib/sqa/ticker.rb:107</code></a></p>
 </details>
 <hr />
 <h3 id="validticker"><code>.valid?(ticker)</code><a class="headerlink" href="#validticker" title="Permanent link">&para;</a></h3>
-<p>Checks if a ticker symbol is valid (exists in the data).</p>
+<p>Checks if a ticker symbol is valid (exists in the universe).</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3115,23 +3167,23 @@ Retries download up to 3 times if no cached file exists.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L120"><code>lib/sqa/ticker.rb:120</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L126"><code>lib/sqa/ticker.rb:126</code></a></p>
 </details>
 <hr />
 <h3 id="reset"><code>.reset!()</code><a class="headerlink" href="#reset" title="Permanent link">&para;</a></h3>
-<p>Resets the cached ticker data.
+<p>Clears the memoized store handle and re-arms the download attempt.
 Useful for testing to force a fresh load.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Hash</code></p>
-<p>Empty hash</p>
+<p><strong>Type:</strong> <code>nil</code></p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L129"><code>lib/sqa/ticker.rb:129</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L137"><code>lib/sqa/ticker.rb:137</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
+<h3 id="store-readwrite">🔄 <code>store</code> <small>read/write</small><a class="headerlink" href="#store-readwrite" title="Permanent link">&para;</a></h3>
 
 
 

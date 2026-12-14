@@ -2801,8 +2801,6 @@
       
         
       
-        
-      
     
     
     
@@ -2863,34 +2861,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3184,10 +3154,10 @@
 <p>Reverse-engineer profitable trades to discover patterns and automatically generate executable trading strategies.</p>
 <h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Identify Profitable Points</strong>: Scan historical data for entry points that led to profitable exits</li>
-<li><strong>Capture Indicator States</strong>: Record all indicator values at those profitable points</li>
-<li><strong>Mine Patterns</strong>: Find common combinations of indicator states</li>
-<li><strong>Generate Strategies</strong>: Create executable strategy code from patterns</li>
+<li><strong>Identify Profitable Points</strong>: Find local minima/maxima (inflection points) whose price, within the next <code>fpop</code> bars, rose at least <code>min_gain_percent</code> or fell at least <code>min_loss_percent</code></li>
+<li><strong>Capture Indicator States</strong>: Record indicator states at those points: <code>rsi</code>, <code>stoch</code> (<code>:oversold</code>/<code>:neutral</code>/<code>:overbought</code>), <code>macd_crossover</code> (<code>:bullish</code>/<code>:bearish</code>/<code>:none</code>), <code>macd_position</code>, <code>sma_cross</code> (<code>:golden</code>/<code>:death</code>), <code>bb_position</code>, <code>price_vs_ema</code> and <code>volume</code> (<code>:high</code>/<code>:normal</code>/<code>:low</code>), plus the raw <code>rsi_value</code></li>
+<li><strong>Mine Patterns</strong>: Count every combination of one to three of those states</li>
+<li><strong>Generate Strategies</strong>: Build executable strategies (Proc, Class or KBS) from patterns</li>
 </ol>
 <h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
@@ -3202,25 +3172,38 @@
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="w">                  </span><span class="c1"># Look ahead 10 periods</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Discover patterns</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># Discover patterns (prints progress to STDOUT)</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">discover_patterns</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Generate a strategy (a callable returning :buy or :hold) from the first pattern</span>
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategy</span><span class="p">(</span><span class="ss">pattern_index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">))</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
 </span></code></pre></div>
+<p>A generated strategy returns <code>:buy</code> when every condition of its pattern
+matches the vector, otherwise <code>:hold</code>. It can only read three conditions from
+a vector: <code>rsi</code> (from <code>vector.rsi</code>, a value or a series), <code>stoch</code> (from
+<code>vector.stoch_k</code>) and <code>macd_crossover</code> (from <code>vector.macd</code>, a
+<code>[macd_line, signal_line]</code> pair). A pattern that includes any other condition
+(<code>sma_cross</code>, <code>volume</code>, ...) never matches, so it always holds.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">generator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">StrategyGenerator</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="ss">min_gain_percent</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w">      </span><span class="c1"># Minimum profit required</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="ss">min_loss_percent</span><span class="p">:</span><span class="w"> </span><span class="o">-</span><span class="mi">5</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w">      </span><span class="c1"># Loss threshold (defaults to -min_gain_percent)</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">                    </span><span class="c1"># Future periods to analyze</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="ss">inflection_window</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="w">         </span><span class="c1"># Window for detecting local min/max</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Minimum pattern occurrences is set when discovering patterns</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">discover_patterns</span><span class="p">(</span><span class="ss">min_pattern_frequency</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="ss">inflection_window</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w">        </span><span class="c1"># Window for detecting local min/max</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="ss">max_fpl_risk</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="c1"># Optional: skip points whose FPL risk exceeds this</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="ss">required_fpl_directions</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:UP</span><span class="o">]</span><span class="w">  </span><span class="c1"># Optional: keep only these FPL directions</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Minimum pattern occurrences is set when discovering patterns (default 2)</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">discover_patterns</span><span class="p">(</span><span class="ss">min_pattern_frequency</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
 </span></code></pre></div>
+<p>A point that clears the loss threshold counts as an opportunity too (its gain
+is negative), so a pattern's <code>avg_gain</code> can be below <code>min_gain_percent</code>.</p>
 <h2 id="discovering-patterns">Discovering Patterns<a class="headerlink" href="#discovering-patterns" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">discover_patterns</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
@@ -3236,6 +3219,12 @@
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">end</span>
 </span></code></pre></div>
+<p><code>success_rate</code> is the pattern's frequency as a percentage of all profitable
+points, not a backtested win rate. Patterns are sorted by success rate, then
+average gain. Each pattern also has <code>avg_holding_days</code>, <code>occurrences</code> (the
+profitable points) and <code>context</code>.</p>
+<p><code>generator.print_patterns(max_patterns: 10)</code> prints the same report, and
+<code>generator.export_patterns('patterns.csv')</code> writes it to CSV.</p>
 <h2 id="generating-strategies">Generating Strategies<a class="headerlink" href="#generating-strategies" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># strategy_type: :proc (default), :class, or :kbs</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">strategy_class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategy</span><span class="p">(</span>
@@ -3243,11 +3232,16 @@
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="ss">strategy_type</span><span class="p">:</span><span class="w"> </span><span class="ss">:class</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># The generated class responds to .trade like the built-in strategies</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy_class</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Or generate the top N patterns at once</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">strategies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategies</span><span class="p">(</span><span class="ss">top_n</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">strategy_type</span><span class="p">:</span><span class="w"> </span><span class="ss">:class</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># The generated (anonymous) class responds to .trade like the built-in</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># strategies; .pattern returns its conditions</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy_class</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">strategy_class</span><span class="o">.</span><span class="n">pattern</span><span class="w">  </span><span class="c1"># =&gt; { rsi: :oversold, macd_crossover: :bullish }</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># :kbs returns a SQA::Strategy::KBS with one rule built from the pattern</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">kbs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategy</span><span class="p">(</span><span class="ss">pattern_index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">strategy_type</span><span class="p">:</span><span class="w"> </span><span class="ss">:kbs</span><span class="p">)</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="c1"># Or generate the top N patterns at once</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">strategies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategies</span><span class="p">(</span><span class="ss">top_n</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">strategy_type</span><span class="p">:</span><span class="w"> </span><span class="ss">:class</span><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="context-aware-patterns">Context-Aware Patterns<a class="headerlink" href="#context-aware-patterns" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Include market context in pattern discovery</span>
@@ -3262,7 +3256,14 @@
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Valid in: </span><span class="si">#{</span><span class="n">pattern</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">valid_months</span><span class="si">}</span><span class="s2">"</span><span class="w">      </span><span class="c1"># =&gt; [10, 11, 12]</span>
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Market regime: </span><span class="si">#{</span><span class="n">pattern</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">market_regime</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="c1"># =&gt; :bull</span>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Sector: </span><span class="si">#{</span><span class="n">pattern</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">sector</span><span class="si">}</span><span class="s2">"</span><span class="w">               </span><span class="c1"># =&gt; :technology</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># Check a pattern before using it</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">pattern</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">valid_for?</span><span class="p">(</span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="ss">regime</span><span class="p">:</span><span class="w"> </span><span class="ss">:bull</span><span class="p">,</span><span class="w"> </span><span class="ss">sector</span><span class="p">:</span><span class="w"> </span><span class="ss">:technology</span><span class="p">)</span>
 </span></code></pre></div>
+<p>The regime is the stock's <em>current</em> regime (<code>SQA::MarketRegime.detect</code>), and
+every pattern gets the same context. Valid months and quarters are filled in
+only when <code>SQA::SeasonalAnalyzer</code> finds a seasonal pattern; otherwise they
+stay empty, which <code>valid_for?</code> treats as "any date".</p>
 <h2 id="walk-forward-validation">Walk-Forward Validation<a class="headerlink" href="#walk-forward-validation" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Prevent overfitting with out-of-sample testing</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">walk_forward_validate</span><span class="p">(</span>
@@ -3275,30 +3276,29 @@
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Validated patterns: </span><span class="si">#{</span><span class="n">result</span><span class="o">[</span><span class="ss">:validated_patterns</span><span class="o">].</span><span class="n">size</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">result</span><span class="o">[</span><span class="ss">:validation_results</span><span class="o">]</span><span class="w">  </span><span class="c1"># per-iteration out-of-sample results</span>
 </span></code></pre></div>
+<p>Each iteration discovers patterns on the training window and backtests every
+one on the following test window. Each entry of <code>validation_results</code> has
+<code>:iteration</code>, <code>:pattern</code>, <code>:train_period</code>, <code>:test_period</code>, <code>:test_return</code>,
+<code>:test_sharpe</code> and <code>:test_max_drawdown</code>. A pattern is validated when its test
+return is positive and its test Sharpe ratio is above 0.5. Windows are counted
+in bars, and only windows where <code>train_size + test_size</code> fit inside the data
+are run.</p>
 <h2 id="example-output">Example Output<a class="headerlink" href="#example-output" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Generated strategy example</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">Pattern_1</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">unless</span><span class="w"> </span><span class="n">valid_data?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+<p><code>generate_strategy</code> does not write source code; it builds the strategy in
+memory. A <code>:class</code> strategy behaves like this:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">strategy_class</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">generator</span><span class="o">.</span><span class="n">generate_strategy</span><span class="p">(</span><span class="ss">pattern_index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">strategy_type</span><span class="p">:</span><span class="w"> </span><span class="ss">:class</span><span class="p">)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">strategy_class</span><span class="o">.</span><span class="n">pattern</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># =&gt; { rsi: :oversold, macd_crossover: :bullish }</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="c1"># Pattern: Oversold RSI + Bullish MACD + High Volume</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:trend</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:over_sold</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">       </span><span class="n">vector</span><span class="o">.</span><span class="n">macd</span><span class="o">[</span><span class="ss">:crossover</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:bullish</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">       </span><span class="n">vector</span><span class="o">.</span><span class="n">volume_ratio</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">5</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">      </span><span class="ss">:buy</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="k">else</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">      </span><span class="ss">:hold</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span><span class="kp">private</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">valid_data?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">respond_to?</span><span class="p">(</span><span class="ss">:rsi</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">respond_to?</span><span class="p">(</span><span class="ss">:macd</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">respond_to?</span><span class="p">(</span><span class="ss">:volume_ratio</span><span class="p">)</span>
-</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="k">end</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">macd</span><span class="p">,</span><span class="w"> </span><span class="n">signal_line</span><span class="p">,</span><span class="w"> </span><span class="n">_hist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">macd</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="ss">rsi</span><span class="p">:</span><span class="w">  </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">),</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="ss">macd</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="n">macd</span><span class="p">,</span><span class="w"> </span><span class="n">signal_line</span><span class="o">]</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">)</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">strategy_class</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span><span class="w">  </span><span class="c1"># =&gt; :buy only if RSI is oversold AND MACD just crossed up</span>
 </span></code></pre></div>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <ol>

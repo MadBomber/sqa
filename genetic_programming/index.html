@@ -1953,10 +1953,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example-application-genetic-programming-in-ruby" class="md-nav__link">
+  <a href="#genetic-programming-in-sqa-sqageneticprogram" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example Application: Genetic Programming in Ruby
+        Genetic Programming in SQA: SQA::GeneticProgram
       
     </span>
   </a>
@@ -2776,8 +2776,6 @@
       
         
       
-        
-      
     
     
     
@@ -2838,34 +2836,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3018,10 +2988,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#example-application-genetic-programming-in-ruby" class="md-nav__link">
+  <a href="#genetic-programming-in-sqa-sqageneticprogram" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example Application: Genetic Programming in Ruby
+        Genetic Programming in SQA: SQA::GeneticProgram
       
     </span>
   </a>
@@ -3166,56 +3136,58 @@ fitness_hold = gain.abs &lt; delta &amp;&amp; loss.abs &lt; delta</p>
 <h3 id="how-gp-can-be-applied-to-stock-market-predictions">How GP Can Be Applied to Stock Market Predictions<a class="headerlink" href="#how-gp-can-be-applied-to-stock-market-predictions" title="Permanent link">&para;</a></h3>
 <p>In the domain of stock market predictions, GP can be particularly useful for evolving strategies to make decisions such as buy, sell, or hold based on historical data. Each individual in the population could represent a different trading strategy, where each strategy is a combination of various indicators and decision rules processed to predict future prices or trends.</p>
 <p>The fitness of each program is measured by how well it predicts the stock price movement and could be based on factors such and minimization of loss or maximization of gains during simulated trading.</p>
-<h3 id="example-application-genetic-programming-in-ruby">Example Application: Genetic Programming in Ruby<a class="headerlink" href="#example-application-genetic-programming-in-ruby" title="Permanent link">&para;</a></h3>
-<p>This is a simplified example using the <code>darwinning</code> gem for applying a genetic programming approach to determine the best strategy among signal indicators for stock trading. We will first start by installing the necessary gem and setting up the genetic programming environment using Darwinning.</p>
-<ol>
-<li>
-<p><strong>Installation</strong>: You'll need to install the Darwinning gem first. You can do this using:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gem<span class="w"> </span>install<span class="w"> </span>darwinning
+<h3 id="genetic-programming-in-sqa-sqageneticprogram">Genetic Programming in SQA: <code>SQA::GeneticProgram</code><a class="headerlink" href="#genetic-programming-in-sqa-sqageneticprogram" title="Permanent link">&para;</a></h3>
+<p>SQA ships its own evolutionary optimizer, <code>SQA::GeneticProgram</code>; no extra gem is needed. Strictly it is a genetic <em>algorithm</em>: an individual is a Hash of strategy parameters (genes), not a program tree. Each generation it scores every individual with your fitness block, keeps the best <code>elitism_count</code> unchanged, and fills the rest of the population by tournament selection, uniform crossover (at <code>crossover_rate</code>) and mutation (a child mutates at <code>mutation_rate</code>; each of its genes then has a 30% chance of being re-drawn from its allowed values).</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">gp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">GeneticProgram</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="ss">population_size</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w">   </span><span class="c1"># default 50</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="ss">generations</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">       </span><span class="c1"># default 100</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="ss">mutation_rate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">15</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="ss">crossover_rate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">7</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="ss">elitism_count</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># The parameter space: each gene takes one value from its list</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">gp</span><span class="o">.</span><span class="n">define_genes</span><span class="p">(</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">7</span><span class="o">..</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">to_a</span><span class="p">,</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="ss">buy_threshold</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">20</span><span class="o">..</span><span class="mi">40</span><span class="p">)</span><span class="o">.</span><span class="n">to_a</span><span class="p">,</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="ss">sell_threshold</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">60</span><span class="o">..</span><span class="mi">80</span><span class="p">)</span><span class="o">.</span><span class="n">to_a</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="p">)</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># Fitness: higher is better. Here, the total return of a backtest.</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="n">gp</span><span class="o">.</span><span class="n">fitness</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">genes</span><span class="o">|</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">lambda</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">prices</span><span class="o">|</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="k">next</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">prices</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">genes</span><span class="o">[</span><span class="ss">:period</span><span class="o">]</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span><span class="n">rsi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="n">genes</span><span class="o">[</span><span class="ss">:period</span><span class="o">]</span><span class="p">)</span><span class="o">.</span><span class="n">last</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">rsi</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">genes</span><span class="o">[</span><span class="ss">:buy_threshold</span><span class="o">]</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="ss">:buy</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="k">elsif</span><span class="w"> </span><span class="n">rsi</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">genes</span><span class="o">[</span><span class="ss">:sell_threshold</span><span class="o">]</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="ss">:sell</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="ss">:hold</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">    </span><span class="k">end</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="no">SQA</span><span class="o">::</span><span class="no">Backtest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span><span class="w"> </span><span class="ss">strategy</span><span class="p">:</span><span class="w"> </span><span class="n">strategy</span><span class="p">,</span><span class="w"> </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">total_return</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="k">end</span>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="n">best</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gp</span><span class="o">.</span><span class="n">evolve</span><span class="w">   </span><span class="c1"># prints one line per generation</span>
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="nb">puts</span><span class="w"> </span><span class="n">best</span><span class="o">.</span><span class="n">genes</span><span class="w">    </span><span class="c1"># =&gt; { period: 12, buy_threshold: 33, sell_threshold: 71 }</span>
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="nb">puts</span><span class="w"> </span><span class="n">best</span><span class="o">.</span><span class="n">fitness</span>
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="n">gp</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">last</span><span class="w">    </span><span class="c1"># =&gt; { generation:, best_fitness:, avg_fitness:, best_genes: }</span>
 </span></code></pre></div>
-</li>
-<li>
-<p><strong>Designing the Program</strong>: Assume that our trading decision is based on a simplistic model using standard indicators like moving averages (MA), with parameters evolving to fit historical data for maximum gains.</p>
-</li>
-</ol>
-<p>Here is the Ruby code implementing genetic programming using Darwinning:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'darwinning'</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">TradingStrategy</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Organism</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="vi">@name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Trading Strategy"</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="vi">@genes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Gene</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"moving average short period"</span><span class="p">,</span><span class="w"> </span><span class="ss">value_range</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="o">..</span><span class="mi">15</span><span class="p">)),</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Gene</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"moving average long period"</span><span class="p">,</span><span class="w">  </span><span class="ss">value_range</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">20</span><span class="o">..</span><span class="mi">50</span><span class="p">)),</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Gene</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"buy threshold"</span><span class="p">,</span><span class="w"> </span><span class="ss">value_range</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">.</span><span class="mo">01</span><span class="o">..</span><span class="mi">0</span><span class="o">.</span><span class="mo">05</span><span class="p">)),</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Gene</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"sell threshold"</span><span class="p">,</span><span class="w"> </span><span class="ss">value_range</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="mi">0</span><span class="o">.</span><span class="mo">05</span><span class="o">..-</span><span class="mi">0</span><span class="o">.</span><span class="mo">01</span><span class="p">))</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="o">]</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">fitness</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="c1"># Define how to evaluate the strategy's fitness. Here, simplistic measures could be the paper trading results:</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="n">moving_average_short</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">genotypes</span><span class="o">[</span><span class="s2">"moving average short period"</span><span class="o">]</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="n">moving_accurate_touch_trigger_index_Bigvar</span><span class="o">=</span><span class="w"> </span><span class="o">&gt;</span><span class="n">umbrella_deal</span><span class="p">;</span><span class="w"> </span><span class="n">share_rally_hook</span><span class="o">=</span><span class="s2">"?pelicans"</span><span class="w"> </span><span class="n">surpassing_value_trauma_long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">5000</span><span class="o">..</span><span class="mi">100000</span><span class="p">}</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="c1"># Simplified fitness function calculation for demonstration: assume returns as random for illustration</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="nb">rand</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">50</span><span class="w">  </span><span class="c1"># Random fitness value for demonstration</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="k">end</span>
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="n">population</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">Darwinning</span><span class="o">::</span><span class="no">Population</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">  </span><span class="ss">organism</span><span class="p">:</span><span class="w"> </span><span class="no">TradingStrategy</span><span class="p">,</span><span class="w"> </span><span class="ss">population_size</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
-</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">  </span><span class="ss">fitness_goal</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">generations_limit</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span>
-</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="p">)</span>
-</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">population</span><span class="o">.</span><span class="n">evolve!</span>
-</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Best trading strategy: </span><span class="si">#{</span><span class="n">population</span><span class="o">.</span><span class="n">best_member</span><span class="si">}</span><span class="s2">"</span>
-</span></code></pre></div>
+<p><code>evolve</code> raises unless both <code>define_genes</code> and <code>fitness</code> have been called. A fitness block that raises scores <code>-Infinity</code>, so that individual is bred out. <code>examples/03_genetic_programming.rb</code> is a complete, runnable version.</p>
 <h3 id="considerations">Considerations<a class="headerlink" href="#considerations" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Data and Fitness Function</strong>: The quality and relevance of input data are critical. The fitness function in a real scenario needs to simulate trading with transaction costs, slippage, and potentially more complex strategies including multiple technical indicators.</li>
-<li><strong>Program Representation</strong>: We represented trading strategies using genes corresponding to their strategy parameters.</li>
+<li><strong>Program Representation</strong>: <code>SQA::GeneticProgram</code> represents a trading strategy by the genes corresponding to its parameters.</li>
 <li><strong>Evaluation</strong>: It's important to evaluate your model on unseen data to ensure it generalizes well and doesn't overfit the historical data.</li>
 </ul>
 <h3 id="conclusion">Conclusion<a class="headerlink" href="#conclusion" title="Permanent link">&para;</a></h3>
-<p>Utilizing genetic programming with the Ruby <code>darwinning</code> gem in financial settings requires careful consideration of genetic representation, fitness function design, and evaluation methodologies. While our example is basic, real-world applications require a more robust and thorough implementation providing significant opportunities to discover innovative trading strategies.</p>
+<p>Utilizing genetic programming in financial settings requires careful consideration of genetic representation, fitness function design, and evaluation methodologies. While our example is basic, real-world applications require a more robust and thorough implementation providing significant opportunities to discover innovative trading strategies.</p>
 <p>Despite the basic example, real-world financial applications would need a much more robust and thorough implementation considering various factors like transaction costs, slippage, and more sophisticated financial metrics for performance evaluations. Genetic programming in Ruby or any other language can help discover potentially profitable and creative trading strategies but should be approached with caution, rigorous evaluation, and thorough backtesting.</p>
 
 

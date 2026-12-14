@@ -2932,8 +2932,6 @@
       
         
       
-        
-      
     
     
     
@@ -2994,34 +2992,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3448,7 +3418,7 @@
 <p>This guide walks you through installing SQA and all its dependencies.</p>
 <h2 id="system-requirements">System Requirements<a class="headerlink" href="#system-requirements" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Ruby</strong>: 3.2 or higher</li>
+<li><strong>Ruby</strong>: 4.0 or higher</li>
 <li><strong>Operating System</strong>: Linux, macOS, or Windows (with WSL)</li>
 <li><strong>Disk Space</strong>: ~100MB for gem and dependencies</li>
 <li><strong>Internet</strong>: Required for downloading stock data</li>
@@ -3480,14 +3450,16 @@
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>brew<span class="w"> </span>install<span class="w"> </span>ta-lib
 </span></code></pre></div>
 <h3 id="verify-installation">Verify Installation<a class="headerlink" href="#verify-installation" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Check that TA-Lib is installed</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/usr/local/lib/libta_lib.*
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Linux: check that TA-Lib is installed</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ls<span class="w"> </span>-la<span class="w"> </span>/usr/local/lib/libta*
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Should show files like:</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># libta_lib.a</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># libta_lib.so</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># libta_lib.so.0</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># libta_lib.so.0.0.0</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># libta-lib.so   (the symlink created above; this is the name sqa-tai loads)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># macOS: sqa-tai loads the library from Homebrew's prefix</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>ls<span class="w"> </span>-la<span class="w"> </span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="k">)</span>/lib/libta-lib.*
 </span></code></pre></div>
 <h2 id="step-2-install-sqa-gem">Step 2: Install SQA Gem<a class="headerlink" href="#step-2-install-sqa-gem" title="Permanent link">&para;</a></h2>
 <h3 id="from-rubygems-recommended">From RubyGems (Recommended)<a class="headerlink" href="#from-rubygems-recommended" title="Permanent link">&para;</a></h3>
@@ -3501,9 +3473,12 @@
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Install dependencies</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>bundle<span class="w"> </span>install
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Install the gem locally</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>rake<span class="w"> </span>install
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Build and install the gem locally</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>gem<span class="w"> </span>build<span class="w"> </span>sqa.gemspec
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>gem<span class="w"> </span>install<span class="w"> </span>./sqa-*.gem
 </span></code></pre></div>
+<p>There is no Rakefile. Inside the SQA workspace the same steps are
+<code>asgard build</code> and <code>asgard install</code>.</p>
 <h2 id="step-3-verify-installation">Step 3: Verify Installation<a class="headerlink" href="#step-3-verify-installation" title="Permanent link">&para;</a></h2>
 <p>Test that SQA is installed correctly:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Launch the SQA console</span>
@@ -3512,11 +3487,14 @@
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># In the console, try:</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>SQA::VERSION<span class="w">  </span><span class="c1"># Should display the version number</span>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>SQAI.methods.grep<span class="o">(</span>/^<span class="o">[</span>a-z<span class="o">]</span>/<span class="o">)</span>.sort<span class="w">  </span><span class="c1"># List available indicators</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>SQAI.sma<span class="o">([</span><span class="m">1</span>.0,<span class="w"> </span><span class="m">2</span>.0,<span class="w"> </span><span class="m">3</span>.0,<span class="w"> </span><span class="m">4</span>.0,<span class="w"> </span><span class="m">5</span>.0<span class="o">]</span>,<span class="w"> </span>period:<span class="w"> </span><span class="m">3</span><span class="o">)</span><span class="w">  </span><span class="c1"># Confirms TA-Lib loads</span>
 </span></code></pre></div>
 <p>Expected output:
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"0.0.31"</span><span class="w">  </span><span class="c1"># Version number</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"0.4.1"</span><span class="w">  </span><span class="c1"># Version number (yours may differ)</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="o">=&gt;</span><span class="w"> </span><span class="o">[</span><span class="ss">:acos</span><span class="p">,</span><span class="w"> </span><span class="ss">:ad</span><span class="p">,</span><span class="w"> </span><span class="ss">:add</span><span class="p">,</span><span class="w"> </span><span class="ss">:adosc</span><span class="p">,</span><span class="w"> </span><span class="ss">:adx</span><span class="p">,</span><span class="w"> </span><span class="ss">:adxr</span><span class="p">,</span><span class="w"> </span><span class="o">...]</span><span class="w">  </span><span class="c1"># 150+ indicators</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="o">=&gt;</span><span class="w"> </span><span class="o">[</span><span class="ss">:accbands</span><span class="p">,</span><span class="w"> </span><span class="ss">:ad</span><span class="p">,</span><span class="w"> </span><span class="ss">:adosc</span><span class="p">,</span><span class="w"> </span><span class="ss">:adx</span><span class="p">,</span><span class="w"> </span><span class="ss">:adxr</span><span class="p">,</span><span class="w"> </span><span class="o">...]</span><span class="w">  </span><span class="c1"># 150+ indicators</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="o">=&gt;</span><span class="w"> </span><span class="o">[</span><span class="mi">2</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="o">.</span><span class="mi">0</span><span class="o">]</span><span class="w">  </span><span class="c1"># TA-Lib is working</span>
 </span></code></pre></div></p>
 <h2 id="step-4-configure-api-access-optional">Step 4: Configure API Access (Optional)<a class="headerlink" href="#step-4-configure-api-access-optional" title="Permanent link">&para;</a></h2>
 <p>To download live stock data, you'll need an FMP (Financial Modeling Prep)
@@ -3540,15 +3518,19 @@ fallback and needs no key.</p>
 <code>AV_API_KEY</code> (or <code>ALPHAVANTAGE_API_KEY</code>) if you want to use it.</p>
 <h3 id="alternative-configuration-file">Alternative: Configuration File<a class="headerlink" href="#alternative-configuration-file" title="Permanent link">&para;</a></h3>
 <p>Create <code>~/.config/sqa/sqa.yml</code>:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">data_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/sqa_data</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">data_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/sqa_data</span><span class="w">      </span><span class="c1"># holds sqa.db (market data) and portfolio.db</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nt">debug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nt">verbose</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </span></code></pre></div>
 <p>API keys are read from environment variables, not the config file.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="ta-lib-not-found">TA-Lib Not Found<a class="headerlink" href="#ta-lib-not-found" title="Permanent link">&para;</a></h3>
-<p><strong>Error</strong>: <code>cannot load such file -- sqa/tai (LoadError)</code></p>
-<p><strong>Solution</strong>: Make sure TA-Lib is installed and <code>LD_LIBRARY_PATH</code> is set:</p>
+<p><strong>Error</strong>: <code>Technical indicators require TA-Lib to be installed. Please install libta-lib system library.</code></p>
+<p>SQA still loads without TA-Lib (so stock data can be fetched), but any
+<code>SQAI</code> call raises this error. Run with <code>ruby -w</code> to see why the library
+failed to load.</p>
+<p><strong>Solution</strong>: Make sure TA-Lib is installed (see Step 1) and, on Linux, that
+<code>libta-lib.so</code> exists and <code>LD_LIBRARY_PATH</code> is set:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LD_LIBRARY_PATH</span><span class="o">=</span>/usr/local/lib:<span class="nv">$LD_LIBRARY_PATH</span>
 </span></code></pre></div>
 <h3 id="permission-denied-during-installation">Permission Denied During Installation<a class="headerlink" href="#permission-denied-during-installation" title="Permanent link">&para;</a></h3>
@@ -3560,15 +3542,15 @@ fallback and needs no key.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>gem<span class="w"> </span>install<span class="w"> </span>--user-install<span class="w"> </span>sqa
 </span></code></pre></div>
 <h3 id="ruby-version-too-old">Ruby Version Too Old<a class="headerlink" href="#ruby-version-too-old" title="Permanent link">&para;</a></h3>
-<p><strong>Error</strong>: <code>Required Ruby version is &gt;= 3.2.0</code></p>
+<p><strong>Error</strong>: <code>sqa requires Ruby version &gt;= 4.0</code></p>
 <p><strong>Solution</strong>: Update Ruby using rbenv or rvm:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Using rbenv</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>rbenv<span class="w"> </span>install<span class="w"> </span><span class="m">3</span>.3.6
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>rbenv<span class="w"> </span>global<span class="w"> </span><span class="m">3</span>.3.6
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>rbenv<span class="w"> </span>install<span class="w"> </span><span class="m">4</span>.0.0
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>rbenv<span class="w"> </span>global<span class="w"> </span><span class="m">4</span>.0.0
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
 </span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Using rvm</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>rvm<span class="w"> </span>install<span class="w"> </span><span class="m">3</span>.3.6
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>rvm<span class="w"> </span>use<span class="w"> </span><span class="m">3</span>.3.6<span class="w"> </span>--default
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>rvm<span class="w"> </span>install<span class="w"> </span><span class="m">4</span>.0.0
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>rvm<span class="w"> </span>use<span class="w"> </span><span class="m">4</span>.0.0<span class="w"> </span>--default
 </span></code></pre></div>
 <h3 id="bundle-install-fails">Bundle Install Fails<a class="headerlink" href="#bundle-install-fails" title="Permanent link">&para;</a></h3>
 <p><strong>Error</strong>: Various dependency errors</p>
@@ -3587,19 +3569,22 @@ fallback and needs no key.</p>
 <h2 id="additional-dependencies">Additional Dependencies<a class="headerlink" href="#additional-dependencies" title="Permanent link">&para;</a></h2>
 <p>SQA automatically installs these dependencies:</p>
 <ul>
-<li><code>polars-df</code> - High-performance DataFrames</li>
 <li><code>sqa-tai</code> - TA-Lib wrapper for indicators</li>
+<li><code>sqlite3</code> - Backing store for <code>sqa.db</code> and <code>portfolio.db</code></li>
 <li><code>faraday</code> - HTTP client for API calls</li>
+<li><code>myway_config</code> - XDG-aware configuration (YAML/TOML/JSON, <code>SQA_*</code> env vars)</li>
 <li><code>hashie</code> - Enhanced hash objects</li>
+<li><code>lite-statistics</code> - Statistics helpers on Arrays</li>
 <li><code>tty-table</code> - Terminal table formatting</li>
-<li><code>kbs</code> - Knowledge-based strategy framework</li>
+<li><code>kbs</code> - Knowledge-based strategy framework (RETE engine and blackboards)</li>
 <li><code>toml-rb</code> - TOML configuration support</li>
 </ul>
+<p><code>SQA::DataFrame</code> is pure Ruby; there is no Polars or Rust dependency.</p>
 <p>For development, you may also want:</p>
 <ul>
 <li><code>amazing_print</code> - Pretty printing</li>
 <li><code>debug_me</code> - Debugging utilities</li>
-<li><code>minitest</code> - Testing framework</li>
+<li><code>minitest</code> / <code>minitest-mock</code> - Testing framework</li>
 <li><code>simplecov</code> - Code coverage</li>
 </ul>
 <h2 id="supported-platforms">Supported Platforms<a class="headerlink" href="#supported-platforms" title="Permanent link">&para;</a></h2>

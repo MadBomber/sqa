@@ -2112,6 +2112,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#indicators-per-timeframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicators per Timeframe
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2735,8 +2746,6 @@
       
         
       
-        
-      
     
     
     
@@ -2797,34 +2806,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2966,6 +2947,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#indicators-per-timeframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicators per Timeframe
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3052,7 +3044,13 @@
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">mta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">MultiTimeframe</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">)</span>
 </span></code></pre></div>
+<p>The daily bars are resampled by bar count: each weekly bar is the last
+adjusted close of 5 daily bars and each monthly bar the last of 21 (volume is
+summed). <code>mta.timeframes</code> holds the <code>:daily</code>, <code>:weekly</code> and <code>:monthly</code> tables.</p>
 <h2 id="trend-alignment">Trend Alignment<a class="headerlink" href="#trend-alignment" title="Permanent link">&para;</a></h2>
+<p>Each timeframe's trend compares its latest price with the mean of its last
+<code>lookback</code> prices (default 20): more than 2% above is <code>:up</code>, more than 2%
+below is <code>:down</code>, otherwise <code>:sideways</code>.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">alignment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">trend_alignment</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># {</span>
@@ -3077,25 +3075,41 @@
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Only takes trades aligned with higher timeframe trend</span>
 </span></code></pre></div>
+<p>The higher timeframe's trend is <code>:up</code> when its latest price is above the mean
+of its last 10 prices, else <code>:down</code>. A <code>:buy</code> from the strategy passes only in
+an up trend and a <code>:sell</code> only in a down trend; everything else is <code>:hold</code>.</p>
+<p>To see every timeframe's signal at once:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">mta</span><span class="o">.</span><span class="n">confirmation</span><span class="p">(</span><span class="ss">strategy_class</span><span class="p">:</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="p">)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># =&gt; { signals: { daily: :hold, weekly: :hold, monthly: :hold },</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#      confirmed: false, consensus: :hold }   # 2+ agreeing signals confirm</span>
+</span></code></pre></div>
 <h2 id="supportresistance">Support/Resistance<a class="headerlink" href="#supportresistance" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Find levels that appear across multiple timeframes</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">levels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">support_resistance</span><span class="p">(</span><span class="ss">tolerance</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="p">)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">levels</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">level</span><span class="o">|</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Strong level at </span><span class="si">#{</span><span class="n">level</span><span class="o">[</span><span class="ss">:price</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"  Appears in: </span><span class="si">#{</span><span class="n">level</span><span class="o">[</span><span class="ss">:timeframes</span><span class="o">].</span><span class="n">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Find levels that appear across multiple timeframes</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">levels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">support_resistance</span><span class="p">(</span><span class="ss">tolerance</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># =&gt; { support: [...], resistance: [...], current_price: 338.65 }</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Each list is sorted strongest (most occurrences) first</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">levels</span><span class="o">[</span><span class="ss">:support</span><span class="o">].</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">level</span><span class="o">|</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Strong level at </span><span class="si">#{</span><span class="n">level</span><span class="o">[</span><span class="ss">:price</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"  Appears in: </span><span class="si">#{</span><span class="n">level</span><span class="o">[</span><span class="ss">:timeframes</span><span class="o">].</span><span class="n">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="s2"> (</span><span class="si">#{</span><span class="n">level</span><span class="o">[</span><span class="ss">:count</span><span class="o">]</span><span class="si">}</span><span class="s2">x)"</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="divergence-detection">Divergence Detection<a class="headerlink" href="#divergence-detection" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Price makes new high but indicator doesn't (bearish)</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">divergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">detect_divergence</span><span class="p">(</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="ss">indicator</span><span class="p">:</span><span class="w"> </span><span class="ss">:rsi</span><span class="p">,</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="ss">lookback</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">)</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">if</span><span class="w"> </span><span class="n">divergence</span><span class="o">[</span><span class="ss">:type</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:bearish</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Bearish divergence detected - potential reversal"</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="k">end</span>
+<p><code>detect_divergence</code> compares the direction of price and RSI(14) over the last
+10 bars on each timeframe. A timeframe is left out when it has too few bars
+for that comparison.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Price rises but RSI falls (bearish), or the reverse (bullish)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">divergence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">detect_divergence</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># =&gt; { daily: :no_divergence, weekly: :bearish_divergence }</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">if</span><span class="w"> </span><span class="n">divergence</span><span class="o">[</span><span class="ss">:daily</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:bearish_divergence</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Bearish divergence detected - potential reversal"</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">end</span>
+</span></code></pre></div>
+<h2 id="indicators-per-timeframe">Indicators per Timeframe<a class="headerlink" href="#indicators-per-timeframe" title="Permanent link">&para;</a></h2>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># :sma, :ema, :rsi or :macd; options pass through to SQAI</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">sma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mta</span><span class="o">.</span><span class="n">indicators</span><span class="p">(</span><span class="ss">indicator</span><span class="p">:</span><span class="w"> </span><span class="ss">:sma</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">sma</span><span class="o">[</span><span class="ss">:weekly</span><span class="o">].</span><span class="n">last</span>
 </span></code></pre></div>
 
 

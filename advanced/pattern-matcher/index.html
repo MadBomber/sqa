@@ -2140,6 +2140,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#pattern-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pattern Quality
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2735,8 +2746,6 @@
       
         
       
-        
-      
     
     
     
@@ -2797,34 +2806,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2966,6 +2947,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#pattern-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pattern Quality
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3055,58 +3047,83 @@
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Find historical patterns similar to current</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">similar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">find_similar</span><span class="p">(</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="ss">lookback</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w">           </span><span class="c1"># 10-period pattern</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="ss">num_matches</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">          </span><span class="c1"># Find 5 best matches</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="ss">num_matches</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w">         </span><span class="c1"># Find 5 best matches</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nb">method</span><span class="p">:</span><span class="w"> </span><span class="ss">:euclidean</span><span class="w">      </span><span class="c1"># Distance metric</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">similar</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">match</span><span class="o">|</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Distance: </span><span class="si">#{</span><span class="n">match</span><span class="o">[</span><span class="ss">:distance</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Future return: </span><span class="si">#{</span><span class="n">match</span><span class="o">[</span><span class="ss">:future_return</span><span class="o">]</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Future return: </span><span class="si">#{</span><span class="p">(</span><span class="n">match</span><span class="o">[</span><span class="ss">:future_return</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">end</span>
 </span></code></pre></div>
+<p>The current pattern is the last <code>lookback</code> adjusted closes. Patterns are
+normalized to a 0-1 range before comparison (<code>normalize: false</code> to compare raw
+prices). Each match is a Hash with <code>:start_index</code>, <code>:end_index</code>, <code>:distance</code>
+(lower is closer), <code>:pattern</code>, <code>:pattern_start_price</code>, <code>:pattern_end_price</code>,
+<code>:future_return</code> (a fraction, measured over the <code>lookback</code> periods after the
+match) and <code>:future_prices</code>. Returns <code>[]</code> with fewer than <code>lookback * 2</code> prices.</p>
 <h2 id="distance-methods">Distance Methods<a class="headerlink" href="#distance-methods" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>:euclidean</code> - Standard distance</li>
+<li><code>:euclidean</code> - Standard distance (the default)</li>
 <li><code>:dtw</code> - Dynamic Time Warping (handles compression/stretching)</li>
-<li><code>:correlation</code> - Correlation-based similarity</li>
+<li><code>:correlation</code> - Correlation-based similarity (distance is the negated Pearson correlation)</li>
 </ul>
 <h2 id="forecasting">Forecasting<a class="headerlink" href="#forecasting" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">forecast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="ss">lookback</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="ss">forecast_periods</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nb">method</span><span class="p">:</span><span class="w"> </span><span class="ss">:dtw</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="ss">num_matches</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">)</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Forecast price: </span><span class="si">#{</span><span class="n">forecast</span><span class="o">[</span><span class="ss">:forecast_price</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Expected return: </span><span class="si">#{</span><span class="n">forecast</span><span class="o">[</span><span class="ss">:forecast_return</span><span class="o">]</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Expected return: </span><span class="si">#{</span><span class="p">(</span><span class="n">forecast</span><span class="o">[</span><span class="ss">:forecast_return</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"95% CI: </span><span class="si">#{</span><span class="n">forecast</span><span class="o">[</span><span class="ss">:confidence_interval_95</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
 </span></code></pre></div>
+<p><code>forecast</code> uses Euclidean matching. It averages what happened in the
+<code>forecast_periods</code> after each match, and also returns <code>:num_matches</code>,
+<code>:similar_patterns</code> and <code>:current_price</code>. It returns <code>nil</code> when no similar
+pattern is found.</p>
 <h2 id="chart-pattern-detection">Chart Pattern Detection<a class="headerlink" href="#chart-pattern-detection" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Detect double top/bottom</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:double_top</span><span class="p">)</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Detect head &amp; shoulders</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:head_and_shoulders</span><span class="p">)</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Detect triangles</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:triangle</span><span class="p">)</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">patterns</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">pattern</span><span class="o">|</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">pattern</span><span class="o">[</span><span class="ss">:type</span><span class="o">]</span><span class="si">}</span><span class="s2"> at index </span><span class="si">#{</span><span class="n">pattern</span><span class="o">[</span><span class="ss">:index</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Confidence: </span><span class="si">#{</span><span class="n">pattern</span><span class="o">[</span><span class="ss">:confidence</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:double_bottom</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Detect head &amp; shoulders</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:head_and_shoulders</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Detect triangles (over the last 60 bars)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">patterns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">detect_chart_pattern</span><span class="p">(</span><span class="ss">:triangle</span><span class="p">)</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">patterns</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">pattern</span><span class="o">|</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="n">pattern</span><span class="o">[</span><span class="ss">:type</span><span class="o">]</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">end</span>
 </span></code></pre></div>
+<p>Each type returns its own keys (indices are positions in the price array);
+an unknown type returns <code>[]</code>:</p>
+<ul>
+<li><code>:double_top</code> - <code>peak1_index</code>, <code>peak2_index</code>, <code>peak_price</code>, <code>valley_price</code>, <code>strength</code></li>
+<li><code>:double_bottom</code> - <code>valley1_index</code>, <code>valley2_index</code>, <code>valley_price</code>, <code>peak_price</code>, <code>strength</code></li>
+<li><code>:head_and_shoulders</code> - <code>left_shoulder</code>, <code>head</code>, <code>right_shoulder</code> (indices), <code>neckline</code></li>
+<li><code>:triangle</code> - <code>type: :symmetrical_triangle</code>, <code>apex</code></li>
+</ul>
 <h2 id="pattern-clustering">Pattern Clustering<a class="headerlink" href="#pattern-clustering" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Group similar patterns</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Group similar patterns with k-means</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">clusters</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matcher</span><span class="o">.</span><span class="n">cluster_patterns</span><span class="p">(</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="ss">num_clusters</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="ss">lookback</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="ss">pattern_length</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="ss">num_clusters</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">clusters</span><span class="o">.</span><span class="n">each_with_index</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">cluster</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">|</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Cluster </span><span class="si">#{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">cluster</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> patterns"</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"  Avg future return: </span><span class="si">#{</span><span class="n">cluster</span><span class="o">[</span><span class="ss">:avg_return</span><span class="o">]</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"  First starts at index </span><span class="si">#{</span><span class="n">cluster</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:start_index</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">end</span>
+</span></code></pre></div>
+<p>Each cluster is an Array of Hashes with <code>:start_index</code>, <code>:pattern</code>
+(normalized) and <code>:raw_pattern</code>. Empty clusters are dropped, and the starting
+centroids are random, so results vary between runs.</p>
+<h2 id="pattern-quality">Pattern Quality<a class="headerlink" href="#pattern-quality" title="Permanent link">&para;</a></h2>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">matcher</span><span class="o">.</span><span class="n">pattern_quality</span><span class="p">(</span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span><span class="o">.</span><span class="n">last</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># =&gt; { trend: -0.049, volatility: 0.012, smoothness: 0.449, strength: 0.443 }</span>
 </span></code></pre></div>
 
 

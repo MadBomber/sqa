@@ -2644,8 +2644,6 @@
       
         
       
-        
-      
     
     
     
@@ -2706,34 +2704,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3026,10 +2996,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-performance-first" class="md-nav__link">
+  <a href="#3-column-oriented-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Performance First
+        3. Column-Oriented Data
       
     </span>
   </a>
@@ -3180,9 +3150,9 @@
 <h3 id="1-stock-object-sqastock">1. Stock Object (<code>SQA::Stock</code>)<a class="headerlink" href="#1-stock-object-sqastock" title="Permanent link">&para;</a></h3>
 <p>The primary domain object representing a stock with all its associated data.</p>
 <p><strong>Responsibilities:</strong>
-- Load and cache historical price data
+- Load historical price data from the market store, fetching only what is missing
 - Fetch company overview information
-- Manage data persistence (JSON metadata + CSV prices)
+- Persist metadata and daily bars in the SQLite market store (<code>sqa.db</code>)
 - Provide access to DataFrame for analysis</p>
 <p><strong>Example:</strong>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
@@ -3195,12 +3165,13 @@
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">stock</span><span class="o">.</span><span class="n">overview</span><span class="w">    </span><span class="c1"># =&gt; Hash with company details</span>
 </span></code></pre></div></p>
 <h3 id="2-dataframe-sqadataframe">2. DataFrame (<code>SQA::DataFrame</code>)<a class="headerlink" href="#2-dataframe-sqadataframe" title="Permanent link">&para;</a></h3>
-<p>High-performance wrapper around Polars for time series data manipulation.</p>
+<p>Column-oriented container for time series data, backed by the pure-Ruby
+<code>SQA::DataFrame::Table</code>.</p>
 <p><strong>Key Features:</strong>
-- Rust-backed Polars engine (30x faster than pure Ruby)
-- Columnar operations for efficiency
-- CSV/JSON import/export
-- Method delegation to Polars</p>
+- Pure Ruby, no native extension
+- Immutable tables: <code>sort</code>, <code>filter</code>, <code>unique</code>, <code>vstack</code>, <code>rename</code> return a new table
+- CSV/JSON import, CSV export
+- Unknown methods are delegated to the underlying <code>Table</code> (<code>df.data</code>)</p>
 <p><strong>Standard Columns:</strong>
 | Column | Description |
 |--------|-------------|
@@ -3218,7 +3189,7 @@
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">volumes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">to_a</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Statistics (via Polars)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Statistics (each column is an Enumerable SQA::DataFrame::Series)</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">mean</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">sum</span>
 </span></code></pre></div></p>
@@ -3289,7 +3260,7 @@
 <p>Simulate strategies on historical data.</p>
 <p><strong>Metrics Generated:</strong>
 - Total return, annualized return
-- Sharpe ratio, Sortino ratio
+- Sharpe ratio
 - Maximum drawdown
 - Win rate, profit factor
 - Number of trades</p>
@@ -3344,32 +3315,45 @@
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SQA_DEBUG</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div></p>
 <h2 id="file-storage">File Storage<a class="headerlink" href="#file-storage" title="Permanent link">&para;</a></h2>
-<p>SQA stores data in the configured data directory (default: <code>~/sqa_data</code>):</p>
+<p>SQA stores data in two SQLite databases in the configured data directory
+(default: <code>~/sqa_data</code>):</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>~/sqa_data/
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>├── aapl.csv              # Price/volume data
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>├── aapl.json             # Stock metadata
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>├── msft.csv
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>├── msft.json
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>└── dumbstockapi-*.csv    # Ticker validation data
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>├── sqa.db           # SQA::Store.market: stocks (metadata), prices (daily bars),
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>│                    #   tickers (symbol universe), price_checks
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>└── portfolio.db     # SQA::Store.portfolio: portfolios, trades, positions, valuations
+</span></code></pre></div>
+<p><code>sqa.db</code> holds only re-fetchable market data and can be deleted safely;
+<code>portfolio.db</code> is kept separate because it cannot be re-fetched. The file
+names come from the <code>database_filename</code> and <code>portfolio_database_filename</code>
+settings. A pre-SQLite <code>&lt;ticker&gt;.csv</code> found in the data directory is imported
+automatically the first time that ticker is loaded.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Store</span><span class="o">.</span><span class="n">market</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="s1">'aapl'</span><span class="p">)</span><span class="o">.</span><span class="n">last</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># =&gt; {"timestamp" =&gt; "2026-12-11", "open_price" =&gt; 341.42, ..., "volume" =&gt; 41328814}</span>
 </span></code></pre></div>
 <h2 id="module-structure">Module Structure<a class="headerlink" href="#module-structure" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>SQA
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>├── Stock                 # Primary domain object
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>├── DataFrame             # Time series data wrapper
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>│   ├── Data              # Stock metadata class
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>│   ├── AlphaVantage      # Alpha Vantage adapter
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>│   └── YahooFinance      # Yahoo Finance adapter
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>├── Strategy              # Strategy framework
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>│   ├── RSI               # RSI strategy
-</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>│   ├── MACD              # MACD strategy
-</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>│   ├── BollingerBands    # Bollinger Bands strategy
-</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>│   ├── KBS               # Knowledge-based system
-</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>│   └── ...               # Other strategies
-</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>├── Portfolio             # Position tracking
-</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>├── Backtest              # Historical simulation
-</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>├── Config                # Configuration management
-</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>├── Ticker                # Symbol validation
-</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>└── FPOP                  # Future Period analysis
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>SQA
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>├── Stock                 # Primary domain object
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>├── Store                 # SQLite persistence
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>│   ├── Market            # sqa.db
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>│   └── Portfolio         # portfolio.db
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>├── DataFrame             # Time series data wrapper
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>│   ├── Table             # Pure-Ruby columnar table
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>│   ├── Data              # Stock metadata class
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>│   ├── Fmp               # FMP adapter (default)
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>│   ├── YahooFinance      # Yahoo Finance adapter (fallback)
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>│   ├── AlphaVantage      # Alpha Vantage adapter (fallback)
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>│   └── Stooq             # Stooq adapter (currently unreachable)
+</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>├── Strategy              # Strategy framework
+</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>│   ├── RSI               # RSI strategy
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>│   ├── MACD              # MACD strategy
+</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>│   ├── BollingerBands    # Bollinger Bands strategy
+</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>│   ├── KBS               # Knowledge-based system
+</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>│   └── ...               # Other strategies
+</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>├── Portfolio             # Position tracking
+</span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>├── Backtest              # Historical simulation
+</span><span id="__span-13-21"><a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>├── Config                # Configuration management
+</span><span id="__span-13-22"><a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>├── Ticker                # Symbol validation
+</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>└── FPOP                  # Future Period analysis
 </span></code></pre></div>
 <h2 id="learn-more">Learn More<a class="headerlink" href="#learn-more" title="Permanent link">&para;</a></h2>
 <div class="grid cards">
@@ -3377,7 +3361,7 @@
 <li>
 <p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m0 4v4h6V8zm8 0v4h6V8zm-8 6v4h6v-4zm8 0v4h6v-4z"/></svg></span> <strong>DataFrames</strong></p>
 <hr />
-<p>High-performance data structures powered by Polars</p>
+<p>Pure-Ruby columnar time series tables</p>
 <p><a href="../data_frame/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> DataFrame Guide</a></p>
 </li>
 <li>
@@ -3416,9 +3400,9 @@
 <h3 id="1-plugin-architecture">1. Plugin Architecture<a class="headerlink" href="#1-plugin-architecture" title="Permanent link">&para;</a></h3>
 <p>Strategies are pluggable modules that follow a common interface. Add new strategies without modifying core code.</p>
 <h3 id="2-data-source-abstraction">2. Data Source Abstraction<a class="headerlink" href="#2-data-source-abstraction" title="Permanent link">&para;</a></h3>
-<p>Multiple data providers (Alpha Vantage, Yahoo Finance, CSV) share a common interface. Easy to add new sources.</p>
-<h3 id="3-performance-first">3. Performance First<a class="headerlink" href="#3-performance-first" title="Permanent link">&para;</a></h3>
-<p>Polars DataFrame operations are vectorized and Rust-backed. Avoid Ruby loops over data.</p>
+<p>Multiple data providers (FMP, Yahoo Finance, Alpha Vantage) share a common <code>recent(ticker, full:, from_date:)</code> interface. Easy to add new sources.</p>
+<h3 id="3-column-oriented-data">3. Column-Oriented Data<a class="headerlink" href="#3-column-oriented-data" title="Permanent link">&para;</a></h3>
+<p>Pull a column out once with <code>df["col"].to_a</code> and work on the Array rather than looping over rows.</p>
 <h3 id="4-educational-focus">4. Educational Focus<a class="headerlink" href="#4-educational-focus" title="Permanent link">&para;</a></h3>
 <p>Clear documentation, transparent algorithms, and honest risk disclaimers.</p>
 <h3 id="5-separation-of-concerns">5. Separation of Concerns<a class="headerlink" href="#5-separation-of-concerns" title="Permanent link">&para;</a></h3>

@@ -2879,8 +2879,6 @@
       
         
       
-        
-      
     
     
     
@@ -2941,34 +2939,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3403,6 +3373,10 @@ investment advice. Trading can lose all of your money.</p>
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nb">puts</span><span class="w"> </span><span class="n">evaluation</span><span class="o">.</span><span class="n">to_markdown</span><span class="w">   </span><span class="c1"># the full report</span>
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">evaluation</span><span class="o">.</span><span class="n">to_h</span><span class="w">               </span><span class="c1"># headline numbers for JSON</span>
 </span></code></pre></div>
+<p>The scan and walk-forward need several years of bars, far more than the
+slowest window (200 here); with too little history walk-forward is skipped and
+flagged. <code>examples/10_strategy_lab.rb</code> runs this evaluation offline on
+synthetic bars. <code>fee:</code>, <code>warmup:</code>, <code>mcpt_n:</code> and <code>seed:</code> are optional.</p>
 <h2 id="the-model">The model<a class="headerlink" href="#the-model" title="Permanent link">&para;</a></h2>
 <h3 id="signals-are-target-positions">Signals are target positions<a class="headerlink" href="#signals-are-target-positions" title="Permanent link">&para;</a></h3>
 <p>A signal function takes bars and returns <strong>one target weight per bar</strong>:

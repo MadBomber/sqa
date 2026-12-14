@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2806,10 +2776,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#tradevector" class="md-nav__link">
+  <a href="#trade_vector" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .trade(vector)
+        .trade(_vector)
       
     </span>
   </a>
@@ -3032,7 +3002,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#tradevector_1" class="md-nav__link">
+  <a href="#tradevector" class="md-nav__link">
     <span class="md-ellipsis">
       
         #trade(vector)
@@ -3155,8 +3125,9 @@
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
-<h3 id="tradevector"><code>.trade(vector)</code><a class="headerlink" href="#tradevector" title="Permanent link">&para;</a></h3>
-<p>Make ensemble compatible with Backtest (acts like a strategy)</p>
+<h3 id="trade_vector"><code>.trade(_vector)</code><a class="headerlink" href="#trade_vector" title="Permanent link">&para;</a></h3>
+<p>Not supported at class level: an ensemble needs its strategies, so use
+an instance's #trade.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3169,21 +3140,16 @@
 </thead>
 <tbody>
 <tr>
-<td><code>vector</code></td>
+<td><code>_vector</code></td>
 <td><code>OpenStruct</code></td>
-<td>Market data</td>
+<td>Market data (ignored)</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="admonition success">
-<p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Symbol</code></p>
-<p>Trading signal</p>
-</div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L275"><code>lib/sqa/ensemble.rb:275</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L242"><code>lib/sqa/ensemble.rb:242</code></a></p>
 </details>
 <hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
@@ -3324,7 +3290,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L32"><code>lib/sqa/ensemble.rb:32</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L38"><code>lib/sqa/ensemble.rb:38</code></a></p>
 </details>
 <hr />
 <h3 id="signalvector"><code>#signal(vector)</code><a class="headerlink" href="#signalvector" title="Permanent link">&para;</a></h3>
@@ -3355,7 +3321,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L46"><code>lib/sqa/ensemble.rb:46</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L52"><code>lib/sqa/ensemble.rb:52</code></a></p>
 </details>
 <hr />
 <h3 id="majority_votevector"><code>#majority_vote(vector)</code><a class="headerlink" href="#majority_votevector" title="Permanent link">&para;</a></h3>
@@ -3386,7 +3352,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L67"><code>lib/sqa/ensemble.rb:67</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L72"><code>lib/sqa/ensemble.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="weighted_votevector"><code>#weighted_vote(vector)</code><a class="headerlink" href="#weighted_votevector" title="Permanent link">&para;</a></h3>
@@ -3417,7 +3383,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L84"><code>lib/sqa/ensemble.rb:84</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L83"><code>lib/sqa/ensemble.rb:83</code></a></p>
 </details>
 <hr />
 <h3 id="unanimous_votevector"><code>#unanimous_vote(vector)</code><a class="headerlink" href="#unanimous_votevector" title="Permanent link">&para;</a></h3>
@@ -3448,7 +3414,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L104"><code>lib/sqa/ensemble.rb:104</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L94"><code>lib/sqa/ensemble.rb:94</code></a></p>
 </details>
 <hr />
 <h3 id="confidence_votevector"><code>#confidence_vote(vector)</code><a class="headerlink" href="#confidence_votevector" title="Permanent link">&para;</a></h3>
@@ -3480,7 +3446,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L125"><code>lib/sqa/ensemble.rb:125</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L109"><code>lib/sqa/ensemble.rb:109</code></a></p>
 </details>
 <hr />
 <h3 id="update_weightstrategy_index-performance"><code>#update_weight(strategy_index, performance)</code><a class="headerlink" href="#update_weightstrategy_index-performance" title="Permanent link">&para;</a></h3>
@@ -3512,7 +3478,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L147"><code>lib/sqa/ensemble.rb:147</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L121"><code>lib/sqa/ensemble.rb:121</code></a></p>
 </details>
 <hr />
 <h3 id="update_confidencestrategy_class-correct"><code>#update_confidence(strategy_class, correct)</code><a class="headerlink" href="#update_confidencestrategy_class-correct" title="Permanent link">&para;</a></h3>
@@ -3543,7 +3509,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L160"><code>lib/sqa/ensemble.rb:160</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L134"><code>lib/sqa/ensemble.rb:134</code></a></p>
 </details>
 <hr />
 <h3 id="select_strategymarket_regime-volatility-medium"><code>#select_strategy(market_regime:, volatility: = :medium)</code><a class="headerlink" href="#select_strategymarket_regime-volatility-medium" title="Permanent link">&para;</a></h3>
@@ -3580,7 +3546,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L181"><code>lib/sqa/ensemble.rb:181</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L150"><code>lib/sqa/ensemble.rb:150</code></a></p>
 </details>
 <hr />
 <h3 id="rotatestock"><code>#rotate(stock)</code><a class="headerlink" href="#rotatestock" title="Permanent link">&para;</a></h3>
@@ -3611,7 +3577,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L213"><code>lib/sqa/ensemble.rb:213</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L182"><code>lib/sqa/ensemble.rb:182</code></a></p>
 </details>
 <hr />
 <h3 id="statistics"><code>#statistics()</code><a class="headerlink" href="#statistics" title="Permanent link">&para;</a></h3>
@@ -3623,7 +3589,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L227"><code>lib/sqa/ensemble.rb:227</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L193"><code>lib/sqa/ensemble.rb:193</code></a></p>
 </details>
 <hr />
 <h3 id="backtest_comparisonstock-initial_capital-10_000"><code>#backtest_comparison(stock, initial_capital: = 10_000)</code><a class="headerlink" href="#backtest_comparisonstock-initial_capital-10_000" title="Permanent link">&para;</a></h3>
@@ -3659,14 +3625,14 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L245"><code>lib/sqa/ensemble.rb:245</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L211"><code>lib/sqa/ensemble.rb:211</code></a></p>
 </details>
 <hr />
-<h3 id="tradevector_1"><code>#trade(vector)</code><a class="headerlink" href="#tradevector_1" title="Permanent link">&para;</a></h3>
+<h3 id="tradevector"><code>#trade(vector)</code><a class="headerlink" href="#tradevector" title="Permanent link">&para;</a></h3>
 <p>Instance method for compatibility</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L283"><code>lib/sqa/ensemble.rb:283</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L250"><code>lib/sqa/ensemble.rb:250</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

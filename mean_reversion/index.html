@@ -2643,8 +2643,6 @@
       
         
       
-        
-      
     
     
     
@@ -2705,34 +2703,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2911,7 +2881,8 @@
 
 
 <h1 id="mean-reversion">Mean Reversion<a class="headerlink" href="#mean-reversion" title="Permanent link">&para;</a></h1>
-<p>Determines if a stock exhibits mean reversion behavior based on a given price series.</p>
+<p>An idea note: a method to determine whether a stock exhibits mean reversion behavior from a given price series.</p>
+<p>SQA does not include such a detector. The related <code>SQA::Strategy::MR</code> strategy only reads a precomputed flag: its <code>trade(vector)</code> returns <code>:sell</code> when <code>vector.mr</code> is truthy and <code>:hold</code> otherwise, so the caller has to supply <code>mr</code>.</p>
 <p>Mean Reversion Strategies: Mean reversion strategies aim to capitalize on the tendency of prices to revert to their mean or average value. These strategies involve identifying overextended price movements and taking positions that anticipate a return to the mean.</p>
 
 

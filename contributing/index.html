@@ -2626,8 +2626,6 @@
       
         
       
-        
-      
     
     
     
@@ -2691,34 +2689,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2986,29 +2956,39 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>sqa
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>bundle<span class="w"> </span>install
 </span></code></pre></div>
+<p>Requires Ruby 4.0+ and the TA-Lib C library (see the
+<a href="../getting-started/installation/">Installation Guide</a>). There is no
+Rakefile: development tasks run through <a href="https://github.com/MadBomber/asgard">asgard</a>
+(<code>asgard help</code> lists them), with plain <code>bundle exec</code> equivalents shown below.</p>
 <h2 id="running-tests">Running Tests<a class="headerlink" href="#running-tests" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Run all tests</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rake<span class="w"> </span><span class="nb">test</span>
+<p>Tests use minitest 6 (never rake).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Run all tests (SimpleCov coverage report written to coverage/)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>asgard<span class="w"> </span><span class="nb">test</span><span class="w">            </span><span class="c1"># or: bundle exec minitest</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Run specific test file</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>ruby<span class="w"> </span>-Ilib:test<span class="w"> </span>test/strategy/rsi_test.rb
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># With coverage</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>rake<span class="w"> </span><span class="nb">test</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>open<span class="w"> </span>coverage/index.html
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># View coverage</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>open<span class="w"> </span>coverage/index.html
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Run every quality gate (tests, RuboCop, Flog, Flay, Reek, ...); must show no FAIL</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>asgard<span class="w"> </span>quality
 </span></code></pre></div>
+<p>Integration tests that hit the network are skipped unless
+<code>RUN_INTEGRATION_TESTS=1</code> is set.</p>
 <h2 id="code-style">Code Style<a class="headerlink" href="#code-style" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Follow Ruby community style guidelines</li>
+<li>Follow Ruby community style guidelines (<code>asgard rubocop_check</code>; <code>asgard rubocop_fix</code> auto-corrects)</li>
 <li>Use meaningful variable names</li>
 <li>Add comments for complex logic</li>
 <li>Keep methods focused and small</li>
+<li>New technical indicators belong in the <a href="https://github.com/MadBomber/sqa-tai">sqa-tai</a> gem, not in sqa</li>
 </ul>
 <h2 id="pull-request-process">Pull Request Process<a class="headerlink" href="#pull-request-process" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Update documentation</li>
 <li>Add tests for new features</li>
-<li>Ensure all tests pass</li>
+<li>Ensure all tests pass and <code>asgard quality</code> shows no FAIL</li>
 <li>Update CHANGELOG.md</li>
 <li>Submit PR with clear description</li>
 </ol>

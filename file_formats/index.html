@@ -901,10 +901,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stock-metadata-json-format" class="md-nav__link">
+  <a href="#stock-metadata-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stock Metadata JSON Format
+        Stock Metadata Format
       
     </span>
   </a>
@@ -2776,8 +2776,6 @@
       
         
       
-        
-      
     
     
     
@@ -2838,34 +2836,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3003,10 +2973,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stock-metadata-json-format" class="md-nav__link">
+  <a href="#stock-metadata-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stock Metadata JSON Format
+        Stock Metadata Format
       
     </span>
   </a>
@@ -3143,9 +3113,18 @@
 
 
 <h1 id="file-formats">File Formats<a class="headerlink" href="#file-formats" title="Permanent link">&para;</a></h1>
-<p>This document describes the CSV file formats used by SQA for data import and export.</p>
+<p>This document describes the file formats SQA uses for data import and export.</p>
+<p>SQA's own persistence is two SQLite databases in the data directory
+(<code>~/sqa_data</code> by default): <code>sqa.db</code> for market data (<code>SQA::Store.market</code>)
+and <code>portfolio.db</code> for portfolios and trades (<code>SQA::Store.portfolio</code>). The CSV
+formats below are for exchanging data with other tools and for importing
+pre-SQLite data.</p>
 <h2 id="portfolio-csv-formats">Portfolio CSV Formats<a class="headerlink" href="#portfolio-csv-formats" title="Permanent link">&para;</a></h2>
 <p>The <code>SQA::Portfolio</code> class supports two CSV file formats for different purposes: positions (holdings) and trade history.</p>
+<p>To keep a portfolio between runs, save it to <code>portfolio.db</code> instead:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Store</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">save_portfolio</span><span class="p">(</span><span class="n">portfolio</span><span class="p">,</span><span class="w"> </span><span class="ss">as</span><span class="p">:</span><span class="w"> </span><span class="s1">'My Paper Portfolio'</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Store</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">load_portfolio</span><span class="p">(</span><span class="s1">'My Paper Portfolio'</span><span class="p">)</span>
+</span></code></pre></div>
 <h3 id="portfolio-positions-csv">Portfolio Positions CSV<a class="headerlink" href="#portfolio-positions-csv" title="Permanent link">&para;</a></h3>
 <p>This format is used to save and load current portfolio holdings.</p>
 <p><strong>Methods:</strong>
@@ -3184,25 +3163,25 @@
 </tbody>
 </table>
 <p><strong>Example File (<code>portfolio.csv</code>):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ticker,shares,avg_cost,total_cost
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>AAPL,100,150.0,15000.0
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>MSFT,50,300.0,15000.0
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>GOOG,25,120.0,3000.0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ticker,shares,avg_cost,total_cost
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>AAPL,100,150.0,15000.0
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>MSFT,50,300.0,15000.0
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>GOOG,25,120.0,3000.0
 </span></code></pre></div>
 <p><strong>Usage:</strong></p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Save current positions to CSV</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">100_000</span><span class="p">)</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">save_to_csv</span><span class="p">(</span><span class="s1">'my_portfolio.csv'</span><span class="p">)</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Load positions from CSV</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">loaded_portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">load_from_csv</span><span class="p">(</span><span class="s1">'my_portfolio.csv'</span><span class="p">)</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">loaded_portfolio</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="o">.</span><span class="n">shares</span><span class="w">  </span><span class="c1"># =&gt; 100</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Save current positions to CSV</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">100_000</span><span class="p">)</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">save_to_csv</span><span class="p">(</span><span class="s1">'my_portfolio.csv'</span><span class="p">)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Load positions from CSV</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">loaded_portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">load_from_csv</span><span class="p">(</span><span class="s1">'my_portfolio.csv'</span><span class="p">)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">loaded_portfolio</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="o">.</span><span class="n">shares</span><span class="w">  </span><span class="c1"># =&gt; 100</span>
 </span></code></pre></div>
 <p><strong>Notes:</strong>
 - The CSV includes only current positions (open holdings)
-- Cash balance is NOT saved in the CSV (set via <code>initial_cash</code> parameter when loading)
+- Cash balance is NOT saved in the CSV; a loaded portfolio starts with zero cash (set it with <code>portfolio.cash = ...</code>)
 - Use this format for portfolio snapshots and position tracking</p>
 <hr />
 <h3 id="trade-history-csv">Trade History CSV<a class="headerlink" href="#trade-history-csv" title="Permanent link">&para;</a></h3>
@@ -3257,22 +3236,22 @@
 </tbody>
 </table>
 <p><strong>Example File (<code>trades.csv</code>):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>date,ticker,action,shares,price,total,commission
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2024-01-15,AAPL,buy,100,150.0,15000.0,1.0
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2024-01-20,MSFT,buy,50,300.0,15000.0,1.0
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2024-02-05,AAPL,sell,50,160.0,8000.0,1.0
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2024-02-15,GOOG,buy,25,120.0,3000.0,1.0
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2024-03-01,MSFT,sell,25,310.0,7750.0,1.0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>date,ticker,action,shares,price,total,commission
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2024-01-15,AAPL,buy,100,150.0,15000.0,1.0
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2024-01-20,MSFT,buy,50,300.0,15000.0,1.0
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-02-05,AAPL,sell,50,160.0,8000.0,1.0
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2024-02-15,GOOG,buy,25,120.0,3000.0,1.0
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024-03-01,MSFT,sell,25,310.0,7750.0,1.0
 </span></code></pre></div>
 <p><strong>Usage:</strong></p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Execute some trades</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">100_000</span><span class="p">,</span><span class="w"> </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-01-15'</span><span class="p">))</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-01-20'</span><span class="p">))</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-02-05'</span><span class="p">))</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Export complete trade history</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">save_trades_to_csv</span><span class="p">(</span><span class="s1">'trade_history.csv'</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Execute some trades</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">100_000</span><span class="p">,</span><span class="w"> </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-01-15'</span><span class="p">))</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-01-20'</span><span class="p">))</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">'2024-02-05'</span><span class="p">))</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Export complete trade history</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">save_trades_to_csv</span><span class="p">(</span><span class="s1">'trade_history.csv'</span><span class="p">)</span>
 </span></code></pre></div>
 <p><strong>Notes:</strong>
 - This format is write-only (no corresponding <code>load_trades_from_csv()</code> method)
@@ -3281,7 +3260,9 @@
 - The <code>total</code> column does NOT include commission (commission is tracked separately)</p>
 <hr />
 <h2 id="stock-data-csv-format">Stock Data CSV Format<a class="headerlink" href="#stock-data-csv-format" title="Permanent link">&para;</a></h2>
-<p>Stock price and volume data is stored in CSV format with the following schema:</p>
+<p>Stock price and volume data is stored in the <code>prices</code> table of <code>sqa.db</code>. The
+same columns are used when a DataFrame is exported to CSV, and when a CSV is
+imported:</p>
 <p><strong>Schema:</strong></p>
 <table>
 <thead>
@@ -3330,62 +3311,70 @@
 </tbody>
 </table>
 <p><strong>Example File (<code>aapl.csv</code>):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>2023-01-03,130.28,130.90,124.17,125.07,124.38,112117500
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>2023-01-04,126.89,128.66,125.08,126.36,125.66,89113600
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>2023-01-05,127.13,127.77,124.76,125.02,124.33,80962700
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>2023-01-03,130.28,130.90,124.17,125.07,124.38,112117500
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>2023-01-04,126.89,128.66,125.08,126.36,125.66,89113600
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>2023-01-05,127.13,127.77,124.76,125.02,124.33,80962700
 </span></code></pre></div>
-<p><strong>Location:</strong>
-- Stock CSV files are stored in <code>~/sqa_data/</code> by default (configurable via <code>SQA::Config</code>)
-- File naming convention: <code>{ticker}.csv</code> (e.g., <code>aapl.csv</code>, <code>msft.csv</code>)</p>
+<p><strong>Importing a CSV:</strong>
+- Place it in the data directory (<code>~/sqa_data/</code> by default) named <code>{ticker}.csv</code> (e.g., <code>aapl.csv</code>)
+- The first time that ticker is loaded and <code>sqa.db</code> holds no prices for it, the file is imported into the store; the file is left untouched
+- Lowercase headers only: SQA's names above, or the short forms <code>date</code>, <code>open</code>, <code>high</code>, <code>low</code>, <code>close</code>, <code>adjusted_close</code>; a missing adjusted close falls back to the close
+- <code>SQA::Store::Importer.new(data_dir: '~/sqa_data').run</code> imports a whole legacy directory at once</p>
 <p><strong>Data Ordering:</strong>
 - <strong>CRITICAL:</strong> Data MUST be in ascending chronological order (oldest first, newest last)
 - This ordering is required for TA-Lib compatibility
 - Index [0] = oldest data point, Index [last] = newest data point</p>
 <p><strong>Usage:</strong></p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Stock data is automatically loaded/saved</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'aapl_export.csv'</span><span class="p">)</span><span class="w">  </span><span class="c1"># Export to custom location</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Load from custom CSV</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s1">'path/to/custom.csv'</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Stock data is automatically loaded from / saved to sqa.db</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'aapl_export.csv'</span><span class="p">)</span><span class="w">  </span><span class="c1"># Export to a CSV file</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Load a DataFrame from a CSV file (does not touch the store)</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s1">'aapl_export.csv'</span><span class="p">)</span>
 </span></code></pre></div>
 <p><strong>Notes:</strong>
-- Data is automatically fetched from FMP (default), with Yahoo Finance fallback, on first load
-- Updates are appended and deduplicated using <code>concat_and_deduplicate!</code>
+- Data is automatically fetched from FMP (default), with Yahoo Finance and then Alpha Vantage as fallbacks, on first load
+- Later updates fetch only newer bars; the <code>(ticker, timestamp)</code> primary key absorbs any overlap
+- FMP has no adjusted close, so for FMP-sourced data <code>adj_close_price</code> equals <code>close_price</code>
 - Use <code>adj_close_price</code> for calculations that need to account for corporate actions</p>
 <hr />
-<h2 id="stock-metadata-json-format">Stock Metadata JSON Format<a class="headerlink" href="#stock-metadata-json-format" title="Permanent link">&para;</a></h2>
-<p>Stock metadata (company information) is stored in JSON format alongside CSV files.</p>
-<p><strong>Location:</strong> <code>~/sqa_data/{ticker}.json</code></p>
-<p><strong>Example File (<code>aapl.json</code>):</strong></p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"ticker"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aapl"</span><span class="p">,</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Apple Inc."</span><span class="p">,</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">"exchange"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NASDAQ"</span><span class="p">,</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"alpha_vantage"</span><span class="p">,</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="nt">"indicators"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="nt">"overview"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="nt">"symbol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AAPL"</span><span class="p">,</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="nt">"asset_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Common Stock"</span><span class="p">,</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Apple Inc."</span><span class="p">,</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="nt">"exchange"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NASDAQ"</span><span class="p">,</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="nt">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USD"</span><span class="p">,</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USA"</span><span class="p">,</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span><span class="nt">"sector"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TECHNOLOGY"</span><span class="p">,</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">    </span><span class="nt">"industry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ELECTRONIC COMPUTERS"</span><span class="p">,</span>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">    </span><span class="nt">"market_capitalization"</span><span class="p">:</span><span class="w"> </span><span class="mi">2500000000000</span><span class="p">,</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">    </span><span class="nt">"pe_ratio"</span><span class="p">:</span><span class="w"> </span><span class="mf">28.5</span><span class="p">,</span>
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">    </span><span class="nt">"eps"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.05</span><span class="p">,</span>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">    </span><span class="nt">"dividend_per_share"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.92</span><span class="p">,</span>
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">    </span><span class="nt">"dividend_yield"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0055</span>
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="p">}</span>
+<h2 id="stock-metadata-format">Stock Metadata Format<a class="headerlink" href="#stock-metadata-format" title="Permanent link">&para;</a></h2>
+<p>Stock metadata (company information) is stored in the <code>stocks</code> table of
+<code>sqa.db</code>: <code>ticker</code>, <code>name</code>, <code>exchange</code> and <code>source</code> as columns, with
+<code>overview</code> and <code>indicators</code> as JSON documents. <code>SQA::DataFrame::Data#to_json</code>
+produces the same shape, and a legacy <code>{ticker}.json</code> file in this shape is
+picked up by <code>SQA::Store::Importer</code>.</p>
+<p><strong>Example (<code>stock.data.to_json</code>):</strong></p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"ticker"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aapl"</span><span class="p">,</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Apple Inc."</span><span class="p">,</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">"exchange"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NASDAQ"</span><span class="p">,</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fmp"</span><span class="p">,</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nt">"indicators"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nt">"overview"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="nt">"symbol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AAPL"</span><span class="p">,</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="nt">"asset_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Common Stock"</span><span class="p">,</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Apple Inc."</span><span class="p">,</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nt">"exchange"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NASDAQ"</span><span class="p">,</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USD"</span><span class="p">,</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="nt">"country"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USA"</span><span class="p">,</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="nt">"sector"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TECHNOLOGY"</span><span class="p">,</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">    </span><span class="nt">"industry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ELECTRONIC COMPUTERS"</span><span class="p">,</span>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="nt">"market_capitalization"</span><span class="p">:</span><span class="w"> </span><span class="mi">2500000000000</span><span class="p">,</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">    </span><span class="nt">"pe_ratio"</span><span class="p">:</span><span class="w"> </span><span class="mf">28.5</span><span class="p">,</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="nt">"eps"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.05</span><span class="p">,</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">    </span><span class="nt">"dividend_per_share"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.92</span><span class="p">,</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">    </span><span class="nt">"dividend_yield"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0055</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="p">}</span>
 </span></code></pre></div>
 <p><strong>Usage:</strong></p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">stock</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">overview</span><span class="o">[</span><span class="s1">'market_capitalization'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 2500000000000</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">stock</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">overview</span><span class="o">[</span><span class="s1">'pe_ratio'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 28.5</span>
+<p>The overview comes from Alpha Vantage's <code>OVERVIEW</code> call (when <code>AV_API_KEY</code>
+is set) and can be enriched from FMP with <code>stock.merge_fmp_overview</code>.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">stock</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">overview</span><span class="o">[</span><span class="s1">'market_capitalization'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 2500000000000</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">stock</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">overview</span><span class="o">[</span><span class="s1">'pe_ratio'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 28.5</span>
 </span></code></pre></div>
 <hr />
 <h2 id="configuration-file-format">Configuration File Format<a class="headerlink" href="#configuration-file-format" title="Permanent link">&para;</a></h2>
@@ -3393,20 +3382,20 @@
 is <strong><code>~/.config/sqa/sqa.yml</code></strong> (XDG); a project config at <code>./config/sqa.yml</code>
 overrides it. Bundled defaults live in <code>lib/sqa/config/defaults.yml</code>.</p>
 <p><strong>Example YAML (<code>~/.config/sqa/sqa.yml</code>):</strong></p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">data_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/sqa_data</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nt">lazy_update</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nt">log_level</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nt">plotting_library</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gnuplot</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">data_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/sqa_data</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nt">lazy_update</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nt">log_level</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nt">plotting_library</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gruff</span>
 </span></code></pre></div>
 <p>You can also load an <strong>explicit</strong> config file of any supported type
 (YAML/TOML/JSON) at an arbitrary path via <code>config.config_file = "..."</code>
 followed by <code>config.from_file</code>, and write the current config back out with
 <code>config.dump_file</code>.</p>
 <p><strong>Example TOML:</strong></p>
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/sqa_data"</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">lazy_update</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">log_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"info"</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">plotting_library</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"gnuplot"</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/sqa_data"</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">lazy_update</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">log_level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"info"</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">plotting_library</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"gruff"</span>
 </span></code></pre></div>
 <p><strong>Available Configuration Options:</strong></p>
 <table>
@@ -3423,32 +3412,77 @@ followed by <code>config.from_file</code>, and write the current config back out
 <td><code>data_dir</code></td>
 <td>String</td>
 <td><code>~/sqa_data</code></td>
-<td>Directory for storing stock data files</td>
+<td>Directory holding the SQLite databases</td>
+</tr>
+<tr>
+<td><code>database_filename</code></td>
+<td>String</td>
+<td><code>sqa.db</code></td>
+<td>Market database, relative to <code>data_dir</code></td>
+</tr>
+<tr>
+<td><code>portfolio_database_filename</code></td>
+<td>String</td>
+<td><code>portfolio.db</code></td>
+<td>Portfolio database, relative to <code>data_dir</code></td>
 </tr>
 <tr>
 <td><code>lazy_update</code></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>If true, skip automatic data updates</td>
+<td>If true, never ask a source for new bars when data is stored</td>
+</tr>
+<tr>
+<td><code>price_recheck_minutes</code></td>
+<td>Integer</td>
+<td><code>30</code></td>
+<td>Minutes before asking a source again about a ticker (0 disables)</td>
+</tr>
+<tr>
+<td><code>portfolio_filename</code></td>
+<td>String</td>
+<td><code>portfolio.csv</code></td>
+<td>Positions CSV name for import/export</td>
+</tr>
+<tr>
+<td><code>trades_filename</code></td>
+<td>String</td>
+<td><code>trades.csv</code></td>
+<td>Trades CSV name for import/export</td>
 </tr>
 <tr>
 <td><code>log_level</code></td>
 <td>Symbol</td>
 <td><code>:info</code></td>
-<td>Logging level (<code>:debug</code>, <code>:info</code>, <code>:warn</code>, <code>:error</code>)</td>
+<td>Logging level (<code>:debug</code>, <code>:info</code>, <code>:warn</code>, <code>:error</code>, <code>:fatal</code>)</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>Enable debug mode</td>
+</tr>
+<tr>
+<td><code>verbose</code></td>
+<td>Boolean</td>
+<td><code>false</code></td>
+<td>Enable verbose output</td>
 </tr>
 <tr>
 <td><code>plotting_library</code></td>
 <td>Symbol</td>
-<td><code>:gnuplot</code></td>
+<td><code>:gruff</code></td>
 <td>Plotting library to use</td>
 </tr>
 </tbody>
 </table>
+<p>Each option can also be set with an <code>SQA_</code>-prefixed environment variable
+(e.g. <code>SQA_DATA_DIR</code>, <code>SQA_LAZY_UPDATE</code>).</p>
 <p><strong>Usage:</strong></p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Load custom configuration</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Config</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">data_dir</span><span class="p">:</span><span class="w"> </span><span class="s1">'/path/to/data'</span><span class="p">,</span><span class="w"> </span><span class="ss">lazy_update</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Adjust configuration at runtime, after SQA.init</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s1">'/path/to/data'</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">lazy_update</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kp">true</span>
 </span></code></pre></div>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

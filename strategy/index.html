@@ -1046,10 +1046,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#consensus-strategy" class="md-nav__link">
+  <a href="#majority-vote" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Consensus Strategy
+        Majority Vote
       
     </span>
   </a>
@@ -3093,8 +3093,6 @@
       
         
       
-        
-      
     
     
     
@@ -3155,34 +3153,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3493,10 +3463,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#consensus-strategy" class="md-nav__link">
+  <a href="#majority-vote" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Consensus Strategy
+        Majority Vote
       
     </span>
   </a>
@@ -3792,17 +3762,19 @@
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">end</span>
 </span></code></pre></div>
 <h3 id="the-vector">The Vector<a class="headerlink" href="#the-vector" title="Permanent link">&para;</a></h3>
-<p>The vector is an <code>OpenStruct</code> containing all the data a strategy needs to make a decision:</p>
+<p>The vector is an <code>OpenStruct</code> containing all the data a strategy needs to make a decision. Prices are oldest-first and indicator values come from <code>SQAI</code>:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'ostruct'</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">trend</span><span class="p">:</span><span class="w"> </span><span class="ss">:over_sold</span><span class="p">,</span><span class="w"> </span><span class="ss">value</span><span class="p">:</span><span class="w"> </span><span class="mi">28</span><span class="o">.</span><span class="mi">5</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="ss">macd</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">crossover</span><span class="p">:</span><span class="w"> </span><span class="ss">:bullish</span><span class="p">,</span><span class="w"> </span><span class="ss">histogram</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">5</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="n">prices_array</span><span class="p">,</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="ss">sma_20</span><span class="p">:</span><span class="w"> </span><span class="n">sma_20</span><span class="o">.</span><span class="n">last</span><span class="p">,</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="ss">sma_50</span><span class="p">:</span><span class="w"> </span><span class="n">sma_50</span><span class="o">.</span><span class="n">last</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="ss">prices</span><span class="p">:</span><span class="w">  </span><span class="n">prices</span><span class="p">,</span><span class="w">                              </span><span class="c1"># used by SMA, EMA, MACD, Bollinger Bands, Stochastic</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="ss">volumes</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">to_a</span><span class="p">,</span><span class="w">             </span><span class="c1"># used by Volume Breakout</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="ss">rsi</span><span class="p">:</span><span class="w">     </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">last</span><span class="w">    </span><span class="c1"># used by RSI</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
 </span></code></pre></div>
+<p>Each built-in strategy reads only the fields it needs and returns <code>:hold</code> when they are missing or there is not enough history. Most compute their indicator from <code>vector.prices</code> themselves; see each strategy's page for the fields it reads.</p>
+<p>When a strategy class is handed to <code>SQA::Backtest</code>, the vector it receives on each bar holds only <code>prices</code> (the history up to that bar) and <code>rsi</code> (the latest RSI(14), once there are 14 prices). An <code>SQA::Strategy</code> instance given to <code>SQA::Backtest</code> also gets <code>sma_20</code> and <code>sma_50</code>.</p>
 <h2 id="using-the-strategy-framework">Using the Strategy Framework<a class="headerlink" href="#using-the-strategy-framework" title="Permanent link">&para;</a></h2>
 <h3 id="managing-multiple-strategies">Managing Multiple Strategies<a class="headerlink" href="#managing-multiple-strategies" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create a strategy manager</span>
@@ -3813,32 +3785,37 @@
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">MACD</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">BollingerBands</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Execute all strategies</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Execute all strategies (one signal per strategy, in the order added)</span>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">signals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># =&gt; [:buy, :hold, :sell]</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="c1"># =&gt; [:hold, :hold, :buy]</span>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Count votes for consensus</span>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">buy_votes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">signals</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="ss">:buy</span><span class="p">)</span>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">sell_votes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">signals</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="ss">:sell</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="auto-loading-strategies">Auto-Loading Strategies<a class="headerlink" href="#auto-loading-strategies" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Load all built-in strategies</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">.</span><span class="n">new</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Load specific strategies only</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">only</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="ss">:macd</span><span class="o">]</span><span class="p">)</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Load all except certain strategies</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">except</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:random</span><span class="p">,</span><span class="w"> </span><span class="ss">:common</span><span class="o">]</span><span class="p">)</span>
+<p><code>auto_load</code> (re)loads the strategy source files in <code>lib/sqa/strategy/</code>, printing <code>loading &lt;name&gt; ... done</code> for each. It does <strong>not</strong> add anything to the strategy collection; use <code>add</code> for that. All built-in strategies are already loaded by <code>require 'sqa'</code>.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">.</span><span class="n">new</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Load every strategy file except common.rb (the default)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Load specific strategy files only (names are file basenames)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">only</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="ss">:macd</span><span class="o">]</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Load all except certain files</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">except</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:random</span><span class="p">,</span><span class="w"> </span><span class="ss">:common</span><span class="o">]</span><span class="p">)</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">strategy</span><span class="o">.</span><span class="n">strategies</span><span class="w">  </span><span class="c1"># =&gt; [] -- still empty until you call add</span>
 </span></code></pre></div>
 <h3 id="listing-available-strategies">Listing Available Strategies<a class="headerlink" href="#listing-available-strategies" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">.</span><span class="n">new</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">available</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">available</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># =&gt; [SQA::Strategy::RSI, SQA::Strategy::MACD, ...]</span>
 </span></code></pre></div>
+<p><code>available</code> returns every loaded class whose name starts with <code>SQA::Strategy::</code>, in no particular order.</p>
 <h2 id="built-in-strategies">Built-in Strategies<a class="headerlink" href="#built-in-strategies" title="Permanent link">&para;</a></h2>
-<p>SQA includes 13+ built-in trading strategies:</p>
+<p>SQA includes 12 built-in trading strategies:</p>
 <h3 id="trend-following">Trend-Following<a class="headerlink" href="#trend-following" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3851,17 +3828,17 @@
 <tbody>
 <tr>
 <td><strong>SMA</strong></td>
-<td>Simple Moving Average crossovers</td>
+<td>Price above/below its 20-period SMA</td>
 <td>Trending markets</td>
 </tr>
 <tr>
 <td><strong>EMA</strong></td>
-<td>Exponential Moving Average crossovers</td>
+<td>Price above/below its 20-period EMA</td>
 <td>Faster trend detection</td>
 </tr>
 <tr>
 <td><strong>MACD</strong></td>
-<td>Moving Average Convergence Divergence</td>
+<td>MACD line / signal line crossovers</td>
 <td>Momentum + trend</td>
 </tr>
 </tbody>
@@ -3927,13 +3904,23 @@
 </tr>
 <tr>
 <td><strong>Consensus</strong></td>
-<td>Aggregates multiple strategy signals</td>
-<td>Reducing noise</td>
+<td>Majority vote of five internal votes (currently random placeholders)</td>
+<td>Demonstration only</td>
 </tr>
 <tr>
-<td><strong>Mean Reversion</strong></td>
-<td>Statistical mean reversion</td>
+<td><strong>Mean Reversion</strong> (<code>MR</code>)</td>
+<td>Sells when the caller sets <code>vector.mr</code></td>
 <td>Range-bound markets</td>
+</tr>
+<tr>
+<td><strong>Market Profile</strong> (<code>MP</code>)</td>
+<td>Buys at <code>:support</code>, sells at <code>:resistance</code></td>
+<td>Range-bound markets</td>
+</tr>
+<tr>
+<td><strong>Random</strong></td>
+<td>Random signal (about &#8531; each)</td>
+<td>Testing</td>
 </tr>
 </tbody>
 </table>
@@ -3943,28 +3930,36 @@
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="c1"># Your trading logic here</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">buy_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="ss">:buy</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="k">elsif</span><span class="w"> </span><span class="n">sell_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">      </span><span class="ss">:sell</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="k">else</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">      </span><span class="ss">:hold</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="kp">private</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">unless</span><span class="w"> </span><span class="n">usable?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="c1"># Your trading logic here</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">buy_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">      </span><span class="ss">:buy</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="k">elsif</span><span class="w"> </span><span class="n">sell_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">      </span><span class="ss">:sell</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="k">else</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">      </span><span class="ss">:hold</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">    </span><span class="k">end</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">buy_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:value</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">macd</span><span class="o">[</span><span class="ss">:crossover</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:bullish</span>
-</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">sell_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:value</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">70</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">macd</span><span class="o">[</span><span class="ss">:crossover</span><span class="o">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="ss">:bearish</span>
-</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="k">end</span>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">usable?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="o">.</span><span class="n">to_a</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">50</span>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">above_trend?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="o">.</span><span class="n">last</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">sma</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">last</span>
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="w">  </span><span class="c1"># Oversold dip in an uptrend</span>
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">buy_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">above_trend?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>
+</span><span id="__span-5-30"><a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="w">  </span><span class="c1"># Overbought rally in a downtrend</span>
+</span><span id="__span-5-31"><a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">sell_condition?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-32"><a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a><span class="w">    </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">70</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">above_trend?</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-5-33"><a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-5-34"><a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a><span class="k">end</span>
 </span></code></pre></div>
 <h3 id="using-your-strategy">Using Your Strategy<a class="headerlink" href="#using-your-strategy" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">require_relative</span><span class="w"> </span><span class="s1">'my_strategies/awesome_strategy'</span>
@@ -3985,26 +3980,27 @@
 </span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="kp">attr_accessor</span><span class="w"> </span><span class="ss">:oversold_threshold</span><span class="p">,</span><span class="w"> </span><span class="ss">:overbought_threshold</span>
 </span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
 </span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="k">def</span><span class="w"> </span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:value</span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">oversold_threshold</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">        </span><span class="ss">:buy</span>
-</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">      </span><span class="k">elsif</span><span class="w"> </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">overbought_threshold</span>
-</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">        </span><span class="ss">:sell</span>
-</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">      </span><span class="k">else</span>
-</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">        </span><span class="ss">:hold</span>
-</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">      </span><span class="k">end</span>
-</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="k">end</span>
-</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>
-</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="c1"># Configure before using</span>
-</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">ConfigurableRSI</span><span class="o">.</span><span class="n">oversold_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">25</span>
-</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">ConfigurableRSI</span><span class="o">.</span><span class="n">overbought_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">75</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">rsi_value</span><span class="o">.</span><span class="n">nil?</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">oversold_threshold</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">        </span><span class="ss">:buy</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">      </span><span class="k">elsif</span><span class="w"> </span><span class="n">rsi_value</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">overbought_threshold</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">        </span><span class="ss">:sell</span>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">      </span><span class="k">else</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">        </span><span class="ss">:hold</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">      </span><span class="k">end</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">    </span><span class="k">end</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="k">end</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="c1"># Configure before using</span>
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">ConfigurableRSI</span><span class="o">.</span><span class="n">oversold_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">25</span>
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">ConfigurableRSI</span><span class="o">.</span><span class="n">overbought_threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">75</span>
 </span></code></pre></div>
 <h2 id="combining-strategies">Combining Strategies<a class="headerlink" href="#combining-strategies" title="Permanent link">&para;</a></h2>
-<h3 id="consensus-strategy">Consensus Strategy<a class="headerlink" href="#consensus-strategy" title="Permanent link">&para;</a></h3>
-<p>The built-in Consensus strategy aggregates signals from multiple strategies:</p>
+<h3 id="majority-vote">Majority Vote<a class="headerlink" href="#majority-vote" title="Permanent link">&para;</a></h3>
+<p><code>SQA::Strategy#execute</code> returns one signal per strategy, so a majority vote is a tally away. (The built-in <code>SQA::Strategy::Consensus</code> class does not combine other strategies; its votes are currently random placeholders. See <a href="../strategies/consensus/">Consensus</a>. For ready-made voting use <a href="../advanced/ensemble/"><code>SQA::Ensemble</code></a>.)</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Simple majority vote</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">signals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># =&gt; [:buy, :buy, :hold, :sell]</span>
@@ -4025,12 +4021,11 @@
 </span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
 </span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Calculate weighted consensus</span>
 </span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">weighted_votes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">buy</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">sell</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">hold</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">signals</span><span class="o">.</span><span class="n">each_with_index</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">|</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span><span class="n">weight</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weights</span><span class="o">.</span><span class="n">values</span><span class="o">[</span><span class="n">i</span><span class="o">]</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span><span class="n">weighted_votes</span><span class="o">[</span><span class="n">signal</span><span class="o">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">weight</span>
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="k">end</span>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>
-</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="n">final_signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weighted_votes</span><span class="o">.</span><span class="n">max_by</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">}</span><span class="o">.</span><span class="n">first</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">weights</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">strategy_class</span><span class="p">,</span><span class="w"> </span><span class="n">weight</span><span class="o">|</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span><span class="n">weighted_votes</span><span class="o">[</span><span class="n">strategy_class</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span><span class="o">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">weight</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="k">end</span>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="n">final_signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">weighted_votes</span><span class="o">.</span><span class="n">max_by</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="p">}</span><span class="o">.</span><span class="n">first</span>
 </span></code></pre></div>
 <h2 id="testing-strategies">Testing Strategies<a class="headerlink" href="#testing-strategies" title="Permanent link">&para;</a></h2>
 <h3 id="unit-testing">Unit Testing<a class="headerlink" href="#unit-testing" title="Permanent link">&para;</a></h3>
@@ -4039,22 +4034,22 @@
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'ostruct'</span>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
 </span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">AwesomeStrategyTest</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="no">Minitest</span><span class="o">::</span><span class="no">Test</span>
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">test_buy_signal_on_oversold</span>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">      </span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">value</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="ss">trend</span><span class="p">:</span><span class="w"> </span><span class="ss">:over_sold</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">      </span><span class="ss">macd</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">crossover</span><span class="p">:</span><span class="w"> </span><span class="ss">:bullish</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="p">)</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">test_buy_signal_on_oversold_uptrend</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="o">..</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:to_f</span><span class="p">))</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="n">assert_equal</span><span class="w"> </span><span class="ss">:buy</span><span class="p">,</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>
-</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span><span class="n">assert_equal</span><span class="w"> </span><span class="ss">:buy</span><span class="p">,</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">test_sell_signal_on_overbought_downtrend</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="o">..</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:to_f</span><span class="p">)</span><span class="o">.</span><span class="n">reverse</span><span class="p">)</span>
 </span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>
-</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">test_sell_signal_on_overbought</span>
-</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">    </span><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">      </span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">value</span><span class="p">:</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="ss">trend</span><span class="p">:</span><span class="w"> </span><span class="ss">:over_bought</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">      </span><span class="ss">macd</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">crossover</span><span class="p">:</span><span class="w"> </span><span class="ss">:bearish</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">    </span><span class="p">)</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">    </span><span class="n">assert_equal</span><span class="w"> </span><span class="ss">:sell</span><span class="p">,</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>
+</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">test_hold_without_enough_history</span>
+</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">    </span><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">rsi</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="mi">100</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">101</span><span class="o">.</span><span class="mi">0</span><span class="o">]</span><span class="p">)</span>
 </span><span id="__span-10-20"><a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>
-</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">    </span><span class="n">assert_equal</span><span class="w"> </span><span class="ss">:sell</span><span class="p">,</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">    </span><span class="n">assert_equal</span><span class="w"> </span><span class="ss">:hold</span><span class="p">,</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">AwesomeStrategy</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
 </span><span id="__span-10-22"><a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-10-23"><a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="k">end</span>
 </span></code></pre></div>
@@ -4093,12 +4088,12 @@
 <h3 id="1-keep-strategies-simple">1. Keep Strategies Simple<a class="headerlink" href="#1-keep-strategies-simple" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># GOOD: Clear, single-purpose logic</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:value</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="ss">:buy</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="ss">:hold</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="ss">:buy</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="ss">:hold</span>
 </span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="k">end</span>
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># BAD: Complex nested conditions</span>
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">[</span><span class="ss">:value</span><span class="o">]</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span>
 </span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">macd</span><span class="o">[</span><span class="ss">:histogram</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
 </span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">volume</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">avg_volume</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">5</span>
 </span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">        </span><span class="c1"># ... more nesting ...</span>
@@ -4126,7 +4121,7 @@
 <h3 id="3-handle-edge-cases">3. Handle Edge Cases<a class="headerlink" href="#3-handle-edge-cases" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">rsi</span><span class="o">.</span><span class="n">nil?</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="o">.</span><span class="n">empty?</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ss">:hold</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="o">.</span><span class="n">nil?</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">vector</span><span class="o">.</span><span class="n">prices</span><span class="o">.</span><span class="n">empty?</span>
 </span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
 </span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="c1"># Main logic here</span>
 </span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="k">end</span>

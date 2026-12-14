@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2817,6 +2787,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#scored_regimeprices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .scored_regime(prices)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labeledname-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .labeled(name, data)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lookback_periodlookback-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .lookback_period(lookback, window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#detect_historystock-window-60" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2828,10 +2831,76 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#regime_startsprices-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .regime_starts(prices, window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#window_trendprices-i-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .window_trend(prices, i, window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regime_periodprices-type-start-next_start-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .regime_period(prices, type, start, next_start, window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#detect_trend_with_scoreprices" class="md-nav__link">
     <span class="md-ellipsis">
       
         .detect_trend_with_score(prices)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trend_typepct_above_sma-sma_short-sma_long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .trend_type(pct_above_sma, sma_short, sma_long)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#percent_aboveprice-average" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .percent_above(price, average)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meanvalues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .mean(values)
       
     </span>
   </a>
@@ -2861,6 +2930,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#volatility_typeavg_volatility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .volatility_type(avg_volatility)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#detect_volatilityprices" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2883,6 +2963,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#directional_percentprices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .directional_percent(prices)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#up_day_countprices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .up_day_count(prices)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#strength_typedirectional_pct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .strength_type(directional_pct)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#detect_strengthprices" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2898,6 +3011,17 @@
     <span class="md-ellipsis">
       
         .split_by_regime(stock)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regime_sliceprices-regime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .regime_slice(prices, regime)
       
     </span>
   </a>
@@ -3008,6 +3132,85 @@
 <p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L26"><code>lib/sqa/market_regime.rb:26</code></a></p>
 </details>
 <hr />
+<h3 id="scored_regimeprices"><code>.scored_regime(prices)</code><a class="headerlink" href="#scored_regimeprices" title="Permanent link">&para;</a></h3>
+<p>Symbolic and numeric trend, volatility and strength classifications
+of +prices+.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Price array</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash</code></p>
+<p>{ type:, trend_score:, volatility:, volatility_score:, strength:, strength_score: }</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L40"><code>lib/sqa/market_regime.rb:40</code></a></p>
+</details>
+<hr />
+<h3 id="labeledname-data"><code>.labeled(name, data)</code><a class="headerlink" href="#labeledname-data" title="Permanent link">&para;</a></h3>
+<p>A { type:, score: } classification keyed as +name+ and "+name+_score".</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>Symbol</code></td>
+<td>e.g. :volatility</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>Hash</code></td>
+<td>{ type: Symbol, score: Float }</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L54"><code>lib/sqa/market_regime.rb:54</code></a></p>
+</details>
+<hr />
+<h3 id="lookback_periodlookback-window"><code>.lookback_period(lookback, window)</code><a class="headerlink" href="#lookback_periodlookback-window" title="Permanent link">&para;</a></h3>
+<p>Accept both lookback and window for backward compatibility:
+lookback takes precedence if both are provided; 60 when neither is.</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L63"><code>lib/sqa/market_regime.rb:63</code></a></p>
+</details>
+<hr />
 <h3 id="detect_historystock-window-60"><code>.detect_history(stock, window: = 60)</code><a class="headerlink" href="#detect_historystock-window-60" title="Permanent link">&para;</a></h3>
 <p>Detect market regimes across entire history</p>
 <p>Splits historical data into regime periods</p>
@@ -3042,7 +3245,109 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L61"><code>lib/sqa/market_regime.rb:61</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L75"><code>lib/sqa/market_regime.rb:75</code></a></p>
+</details>
+<hr />
+<h3 id="regime_startsprices-window"><code>.regime_starts(prices, window)</code><a class="headerlink" href="#regime_startsprices-window" title="Permanent link">&para;</a></h3>
+<p>Where each trend regime begins: the trend of every rolling window of
+window + 1 prices, kept only where it differs from the previous one.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Price array</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td><code>Integer</code></td>
+<td>Rolling window size</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Array&lt;Array(Integer, Symbol)&gt;</code></p>
+<p>[start_index, regime_type] pairs</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L91"><code>lib/sqa/market_regime.rb:91</code></a></p>
+</details>
+<hr />
+<h3 id="window_trendprices-i-window"><code>.window_trend(prices, i, window)</code><a class="headerlink" href="#window_trendprices-i-window" title="Permanent link">&para;</a></h3>
+<p>Trend of the window + 1 prices ending at index +i+.</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L101"><code>lib/sqa/market_regime.rb:101</code></a></p>
+</details>
+<hr />
+<h3 id="regime_periodprices-type-start-next_start-window"><code>.regime_period(prices, type, start, next_start, window)</code><a class="headerlink" href="#regime_periodprices-type-start-next_start-window" title="Permanent link">&para;</a></h3>
+<p>One regime period running from +start+ up to the next regime's start
+(or the end of +prices+). Its volatility is that of the rolling window
+where the next regime begins, or of the remaining prices for the last
+regime.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Price array</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>Symbol</code></td>
+<td>Regime type</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td><code>Integer</code></td>
+<td>Index where this regime begins</td>
+</tr>
+<tr>
+<td><code>next_start</code></td>
+<td><code>Integer, nil</code></td>
+<td>Index where the next regime begins</td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td><code>Integer</code></td>
+<td>Rolling window size</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash</code></p>
+<p>Regime period</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L117"><code>lib/sqa/market_regime.rb:117</code></a></p>
 </details>
 <hr />
 <h3 id="detect_trend_with_scoreprices"><code>.detect_trend_with_score(prices)</code><a class="headerlink" href="#detect_trend_with_scoreprices" title="Permanent link">&para;</a></h3>
@@ -3073,7 +3378,90 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L109"><code>lib/sqa/market_regime.rb:109</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L135"><code>lib/sqa/market_regime.rb:135</code></a></p>
+</details>
+<hr />
+<h3 id="trend_typepct_above_sma-sma_short-sma_long"><code>.trend_type(pct_above_sma, sma_short, sma_long)</code><a class="headerlink" href="#trend_typepct_above_sma-sma_short-sma_long" title="Permanent link">&para;</a></h3>
+<p>Bull when price is &gt;5% above the long SMA and the short SMA leads,
+bear when &gt;5% below and the short SMA trails, sideways otherwise.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pct_above_sma</code></td>
+<td><code>Float</code></td>
+<td>Percent of price above the long SMA</td>
+</tr>
+<tr>
+<td><code>sma_short</code></td>
+<td><code>Float</code></td>
+<td>Short simple moving average</td>
+</tr>
+<tr>
+<td><code>sma_long</code></td>
+<td><code>Float</code></td>
+<td>Long simple moving average</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+<p>:bull, :bear, or :sideways</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L160"><code>lib/sqa/market_regime.rb:160</code></a></p>
+</details>
+<hr />
+<h3 id="percent_aboveprice-average"><code>.percent_above(price, average)</code><a class="headerlink" href="#percent_aboveprice-average" title="Permanent link">&para;</a></h3>
+<p>Percent by which +price+ is above +average+ (negative when below).</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Float</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L174"><code>lib/sqa/market_regime.rb:174</code></a></p>
+</details>
+<hr />
+<h3 id="meanvalues"><code>.mean(values)</code><a class="headerlink" href="#meanvalues" title="Permanent link">&para;</a></h3>
+<p>Arithmetic mean of +values+.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>values</code></td>
+<td><code>Array&lt;Numeric&gt;</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Float</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L183"><code>lib/sqa/market_regime.rb:183</code></a></p>
 </details>
 <hr />
 <h3 id="detect_trendprices"><code>.detect_trend(prices)</code><a class="headerlink" href="#detect_trendprices" title="Permanent link">&para;</a></h3>
@@ -3104,7 +3492,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L136"><code>lib/sqa/market_regime.rb:136</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L192"><code>lib/sqa/market_regime.rb:192</code></a></p>
 </details>
 <hr />
 <h3 id="detect_volatility_with_scoreprices"><code>.detect_volatility_with_score(prices)</code><a class="headerlink" href="#detect_volatility_with_scoreprices" title="Permanent link">&para;</a></h3>
@@ -3135,7 +3523,37 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L145"><code>lib/sqa/market_regime.rb:145</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L201"><code>lib/sqa/market_regime.rb:201</code></a></p>
+</details>
+<hr />
+<h3 id="volatility_typeavg_volatility"><code>.volatility_type(avg_volatility)</code><a class="headerlink" href="#volatility_typeavg_volatility" title="Permanent link">&para;</a></h3>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>avg_volatility</code></td>
+<td><code>Float</code></td>
+<td>Average absolute daily return, in percent</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+<p>:low (&lt;1), :medium (&lt;2.5), or :high</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L214"><code>lib/sqa/market_regime.rb:214</code></a></p>
 </details>
 <hr />
 <h3 id="detect_volatilityprices"><code>.detect_volatility(prices)</code><a class="headerlink" href="#detect_volatilityprices" title="Permanent link">&para;</a></h3>
@@ -3166,7 +3584,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L170"><code>lib/sqa/market_regime.rb:170</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L229"><code>lib/sqa/market_regime.rb:229</code></a></p>
 </details>
 <hr />
 <h3 id="detect_strength_with_scoreprices"><code>.detect_strength_with_score(prices)</code><a class="headerlink" href="#detect_strength_with_scoreprices" title="Permanent link">&para;</a></h3>
@@ -3197,7 +3615,79 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L179"><code>lib/sqa/market_regime.rb:179</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L238"><code>lib/sqa/market_regime.rb:238</code></a></p>
+</details>
+<hr />
+<h3 id="directional_percentprices"><code>.directional_percent(prices)</code><a class="headerlink" href="#directional_percentprices" title="Permanent link">&para;</a></h3>
+<p>Percent of day-over-day moves in the dominant direction (a flat day
+counts as down).</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Price array (at least 2)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Float</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L253"><code>lib/sqa/market_regime.rb:253</code></a></p>
+</details>
+<hr />
+<h3 id="up_day_countprices"><code>.up_day_count(prices)</code><a class="headerlink" href="#up_day_countprices" title="Permanent link">&para;</a></h3>
+<p>Number of day-over-day price increases.</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L263"><code>lib/sqa/market_regime.rb:263</code></a></p>
+</details>
+<hr />
+<h3 id="strength_typedirectional_pct"><code>.strength_type(directional_pct)</code><a class="headerlink" href="#strength_typedirectional_pct" title="Permanent link">&para;</a></h3>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>directional_pct</code></td>
+<td><code>Float</code></td>
+<td>Percent of days moving in the dominant direction</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+<p>:strong (&gt;70), :moderate (&gt;55), or :weak</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L270"><code>lib/sqa/market_regime.rb:270</code></a></p>
 </details>
 <hr />
 <h3 id="detect_strengthprices"><code>.detect_strength(prices)</code><a class="headerlink" href="#detect_strengthprices" title="Permanent link">&para;</a></h3>
@@ -3228,7 +3718,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L211"><code>lib/sqa/market_regime.rb:211</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L285"><code>lib/sqa/market_regime.rb:285</code></a></p>
 </details>
 <hr />
 <h3 id="split_by_regimestock"><code>.split_by_regime(stock)</code><a class="headerlink" href="#split_by_regimestock" title="Permanent link">&para;</a></h3>
@@ -3259,7 +3749,43 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L220"><code>lib/sqa/market_regime.rb:220</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L294"><code>lib/sqa/market_regime.rb:294</code></a></p>
+</details>
+<hr />
+<h3 id="regime_sliceprices-regime"><code>.regime_slice(prices, regime)</code><a class="headerlink" href="#regime_sliceprices-regime" title="Permanent link">&para;</a></h3>
+<p>A regime period's prices with its index range and duration.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Full price array</td>
+</tr>
+<tr>
+<td><code>regime</code></td>
+<td><code>Hash</code></td>
+<td>Period from .detect_history</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash</code></p>
+<p>{ prices:, start_index:, end_index:, duration: }</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/market_regime.rb#L309"><code>lib/sqa/market_regime.rb:309</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

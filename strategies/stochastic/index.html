@@ -1400,8 +1400,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2800,8 +2822,6 @@
       
         
       
-        
-      
     
     
     
@@ -2862,34 +2882,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3032,8 +3024,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3215,34 +3229,43 @@
 - <strong>%D Line</strong>: 3-period SMA of %K</p>
 <p>Range: 0-100</p>
 <h2 id="trading-signals">Trading Signals<a class="headerlink" href="#trading-signals" title="Permanent link">&para;</a></h2>
+<p>The crossover is checked over the last two bars, so a signal fires only on the bar where it happens.</p>
 <h3 id="buy-signal">Buy Signal<a class="headerlink" href="#buy-signal" title="Permanent link">&para;</a></h3>
 <ul>
-<li>%K crosses above %D</li>
-<li>Both below 20 (oversold zone)</li>
+<li>%K crosses above %D (previous %K &lt;= previous %D, current %K &gt; current %D)</li>
+<li>Current %K below 20 (oversold zone)</li>
 </ul>
 <h3 id="sell-signal">Sell Signal<a class="headerlink" href="#sell-signal" title="Permanent link">&para;</a></h3>
 <ul>
-<li>%K crosses below %D</li>
-<li>Both above 80 (overbought zone)</li>
+<li>%K crosses below %D (previous %K &gt;= previous %D, current %K &lt; current %D)</li>
+<li>Current %K above 80 (overbought zone)</li>
 </ul>
+<h3 id="hold-signal">Hold Signal<a class="headerlink" href="#hold-signal" title="Permanent link">&para;</a></h3>
+<p>Anything else, including too little history or an indicator error.</p>
+<h2 id="vector-fields">Vector Fields<a class="headerlink" href="#vector-fields" title="Permanent link">&para;</a></h2>
+<p>The strategy reads only <code>vector.prices</code> (oldest first, at least 14 values) and computes the oscillator itself with <code>SQAI.stoch</code>, requesting <code>fastk_period: 14, slowk_period: 3, slowd_period: 3</code>. Because the vector carries no highs or lows, the closing price series stands in for high, low and close. <code>stoch_k</code> / <code>stoch_d</code> fields on the vector are ignored.</p>
+<blockquote>
+<p><strong>Note:</strong> the current <code>sqa-tai</code> <code>stoch</code> ignores its <code>fastk_period:</code> / <code>slowk_period:</code> / <code>slowd_period:</code> keywords and always uses TA-Lib's defaults (5, 3, 3). This affects both the strategy and direct <code>SQAI.stoch</code> calls like the one below.</p>
+</blockquote>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"high_price"</span><span class="o">].</span><span class="n">to_a</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">low</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"low_price"</span><span class="o">].</span><span class="n">to_a</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">close</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">stoch_k</span><span class="p">,</span><span class="w"> </span><span class="n">stoch_d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">stoch</span><span class="p">(</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="n">high</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">close</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="ss">fastk_period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="ss">slowk_period</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="ss">slowd_period</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="ss">stoch_k</span><span class="p">:</span><span class="w"> </span><span class="n">stoch_k</span><span class="p">,</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="ss">stoch_d</span><span class="p">:</span><span class="w"> </span><span class="n">stoch_d</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">)</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">Stochastic</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">Stochastic</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># =&gt; :buy, :sell, or :hold</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="c1"># To inspect %K and %D from real highs and lows (two Arrays, oldest first)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">high</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"high_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">low</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"low_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">close</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">stoch_k</span><span class="p">,</span><span class="w"> </span><span class="n">stoch_d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">stoch</span><span class="p">(</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="n">high</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">close</span><span class="p">,</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="ss">fastk_period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="ss">slowk_period</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="ss">slowd_period</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">)</span>
 </span></code></pre></div>
 <h2 id="characteristics">Characteristics<a class="headerlink" href="#characteristics" title="Permanent link">&para;</a></h2>
 <ul>

@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2806,10 +2776,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#registered_properties" class="md-nav__link">
+  <a href="#registered_propertiesvalue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .registered_properties()
+        .registered_properties=(value)
       
     </span>
   </a>
@@ -2817,10 +2787,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#registered_propertiesvalue" class="md-nav__link">
+  <a href="#registered_properties" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .registered_properties=(value)
+        .registered_properties()
       
     </span>
   </a>
@@ -2919,13 +2889,6 @@
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
-<h3 id="registered_properties"><code>.registered_properties()</code><a class="headerlink" href="#registered_properties" title="Permanent link">&para;</a></h3>
-<p>Returns the value of attribute registered_properties.</p>
-<details class="info">
-<summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L11"><code>lib/sqa/plugin_manager.rb:11</code></a></p>
-</details>
-<hr />
 <h3 id="registered_propertiesvalue"><code>.registered_properties=(value)</code><a class="headerlink" href="#registered_propertiesvalue" title="Permanent link">&para;</a></h3>
 <p>Sets the attribute registered_properties</p>
 <div class="admonition info">
@@ -2949,19 +2912,29 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L11"><code>lib/sqa/plugin_manager.rb:11</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L9"><code>lib/sqa/plugin_manager.rb:9</code></a></p>
+</details>
+<hr />
+<h3 id="registered_properties"><code>.registered_properties()</code><a class="headerlink" href="#registered_properties" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash{Symbol =&gt; Hash}</code></p>
+<p>property name to its options</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L12"><code>lib/sqa/plugin_manager.rb:12</code></a></p>
 </details>
 <hr />
 <h3 id="new_propertyname-options"><code>.new_property(name, options = {})</code><a class="headerlink" href="#new_propertyname-options" title="Permanent link">&para;</a></h3>
 <p>name (Symbol)</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L15"><code>lib/sqa/plugin_manager.rb:15</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L16"><code>lib/sqa/plugin_manager.rb:16</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
 <h3 id="registered_properties-readwrite">🔄 <code>registered_properties</code> <small>read/write</small><a class="headerlink" href="#registered_properties-readwrite" title="Permanent link">&para;</a></h3>
-<p>Returns the value of attribute registered_properties.</p>
 
 
 

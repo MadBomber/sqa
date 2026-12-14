@@ -2643,8 +2643,6 @@
       
         
       
-        
-      
     
     
     
@@ -2705,34 +2703,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2911,8 +2881,8 @@
 
 
 <h1 id="libsvm-file-format">libsvm File Format<a class="headerlink" href="#libsvm-file-format" title="Permanent link">&para;</a></h1>
-<p>This file format is used by rumale.</p>
-<p>We're choosing the "Adj Close" column as the one that we want to predict.</p>
+<p>This file format is used by rumale. Neither rumale nor libsvm files are used by SQA itself (rumale is not a dependency); this note describes how to prepare data for such a tool.</p>
+<p>We're choosing the "Adj Close" column as the one that we want to predict. The script below reads a CSV with Yahoo-style headers (<code>Date</code>, <code>Adj Close</code>, ...). A CSV written by SQA (<code>stock.df.to_csv(path)</code>) uses SQA's column names instead (<code>timestamp</code>, <code>adj_close_price</code>, ...), so change the two names accordingly.</p>
 <p>The libsvm file format is simple.  All values are numeric.</p>
 <p>The first entry on a line is the thing that we want to predict.  In this case it is the adjusted closing price.  This is followed by a space.</p>
 <p>What follows is a series of data pairs separated by spaces in the form:</p>

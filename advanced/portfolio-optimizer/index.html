@@ -2746,8 +2746,6 @@
       
         
       
-        
-      
     
     
     
@@ -2808,34 +2806,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3088,13 +3058,21 @@
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"  MSFT: </span><span class="si">#{</span><span class="p">(</span><span class="n">result</span><span class="o">[</span><span class="ss">:weights</span><span class="o">][</span><span class="mi">2</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="se">\n</span><span class="s2">Expected Sharpe: </span><span class="si">#{</span><span class="n">result</span><span class="o">[</span><span class="ss">:sharpe</span><span class="o">].</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 </span></code></pre></div>
+<p>Each row of <code>returns_matrix</code> is one asset's periodic returns; all rows must
+cover the same periods. <code>maximum_sharpe</code>, <code>minimum_variance</code> and
+<code>multi_objective</code> search 10,000 random weight sets, so results vary a little
+between runs. <code>maximum_sharpe</code> returns <code>{ weights:, sharpe:, return:,
+volatility: }</code> (return and volatility annualized over 252 periods) and
+accepts <code>risk_free_rate:</code> (default <code>0.02</code>) and
+<code>constraints: { min_weight:, max_weight: }</code>.</p>
 <h2 id="minimum-variance-portfolio">Minimum Variance Portfolio<a class="headerlink" href="#minimum-variance-portfolio" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">PortfolioOptimizer</span><span class="o">.</span><span class="n">minimum_variance</span><span class="p">(</span><span class="n">returns_matrix</span><span class="p">)</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Lowest risk allocation</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Lowest risk allocation =&gt; { weights:, variance:, volatility: }</span>
 </span></code></pre></div>
 <h2 id="risk-parity">Risk Parity<a class="headerlink" href="#risk-parity" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">PortfolioOptimizer</span><span class="o">.</span><span class="n">risk_parity</span><span class="p">(</span><span class="n">returns_matrix</span><span class="p">)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Equal risk contribution from each asset</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Inverse-volatility weights (an approximation of equal risk contribution)</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># =&gt; { weights:, volatility: }</span>
 </span></code></pre></div>
 <h2 id="efficient-frontier">Efficient Frontier<a class="headerlink" href="#efficient-frontier" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">frontier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">PortfolioOptimizer</span><span class="o">.</span><span class="n">efficient_frontier</span><span class="p">(</span>
@@ -3106,6 +3084,8 @@
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Return: </span><span class="si">#{</span><span class="n">portfolio</span><span class="o">[</span><span class="ss">:return</span><span class="o">]</span><span class="si">}</span><span class="s2">, Risk: </span><span class="si">#{</span><span class="n">portfolio</span><span class="o">[</span><span class="ss">:volatility</span><span class="o">]</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">end</span>
 </span></code></pre></div>
+<p>The frontier is <code>num_portfolios</code> random portfolios (each with <code>:weights</code>,
+<code>:return</code>, <code>:volatility</code>, <code>:sharpe</code>), sorted by volatility.</p>
 <h2 id="multi-objective-optimization">Multi-Objective Optimization<a class="headerlink" href="#multi-objective-optimization" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">PortfolioOptimizer</span><span class="o">.</span><span class="n">multi_objective</span><span class="p">(</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="n">returns_matrix</span><span class="p">,</span>
@@ -3115,7 +3095,10 @@
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="ss">minimize_drawdown</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">3</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p">}</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="c1"># =&gt; { weights:, return:, volatility:, max_drawdown:, sharpe:, composite_score: }</span>
 </span></code></pre></div>
+<p>Objective weights are normalized to sum to 1.0; with no <code>objectives:</code> the
+three are weighted about equally.</p>
 <h2 id="rebalancing">Rebalancing<a class="headerlink" href="#rebalancing" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">current_values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">5_000</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s1">'MSFT'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">3_000</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s1">'GOOGL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2_000</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">target_weights</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="s1">'MSFT'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="s1">'GOOGL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
@@ -3131,6 +3114,7 @@
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># trades =&gt; { 'AAPL' =&gt; { action: :sell, shares: 7, value: -1050.0, current_weight: 0.5, target_weight: 0.4 },</span>
 </span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1">#             'MSFT' =&gt; { action: :buy, shares: 3, value: 900.0, current_weight: 0.3, target_weight: 0.4 } }</span>
 </span></code></pre></div>
+<p>Holdings already within $1 of their target (GOOGL here) are left out.</p>
 
 
 

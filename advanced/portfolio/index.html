@@ -1922,6 +1922,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#saving-and-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saving and Loading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#advanced-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2874,8 +2885,6 @@
       
         
       
-        
-      
     
     
     
@@ -2936,34 +2945,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3195,6 +3176,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#saving-and-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saving and Loading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#advanced-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3327,7 +3319,10 @@
 
 <h1 id="portfolio-management">Portfolio Management<a class="headerlink" href="#portfolio-management" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The Portfolio class tracks positions, calculates P&amp;L, manages commissions, and monitors portfolio performance over time.</p>
+<p>The Portfolio class tracks positions, calculates P&amp;L, and manages commissions.
+It is an in-memory object (it is what <code>SQA::Backtest</code> trades with); to keep
+one, save it to the portfolio database explicitly (see
+<a href="#saving-and-loading">Saving and Loading</a>).</p>
 <h2 id="creating-a-portfolio">Creating a Portfolio<a class="headerlink" href="#creating-a-portfolio" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -3341,15 +3336,15 @@
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Deducts: (10 × $150) + $1 commission = $1,501</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">  </span><span class="c1"># =&gt; 8,499.0</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="o">[</span><span class="s1">'AAPL'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 10 shares</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">                    </span><span class="c1"># =&gt; 8499.0</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="o">.</span><span class="n">shares</span><span class="w"> </span><span class="c1"># =&gt; 10</span>
 </span></code></pre></div>
 <h3 id="sell-stock">Sell Stock<a class="headerlink" href="#sell-stock" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Adds: (5 × $160) - $1 commission = $799</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">  </span><span class="c1"># =&gt; 9,298.0</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="o">[</span><span class="s1">'AAPL'</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; 5 shares</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">                    </span><span class="c1"># =&gt; 9298.0</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nb">puts</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span><span class="o">.</span><span class="n">shares</span><span class="w"> </span><span class="c1"># =&gt; 5</span>
 </span></code></pre></div>
 <h3 id="calculate-portfolio-value">Calculate Portfolio Value<a class="headerlink" href="#calculate-portfolio-value" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">current_prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -3358,7 +3353,8 @@
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">}</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">total_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">current_prices</span><span class="p">)</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Cash + (positions × current prices)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Cash + (positions × current prices); a position with no price in the</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># hash is valued at its average cost</span>
 </span></code></pre></div>
 <h2 id="complete-example">Complete Example<a class="headerlink" href="#complete-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Initialize</span>
@@ -3369,24 +3365,29 @@
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'GOOGL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">2750</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Check positions</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Positions: </span><span class="si">#{</span><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># =&gt; {"AAPL"=&gt;10, "GOOGL"=&gt;2}</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Calculate current value</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s1">'GOOGL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2800</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Portfolio Value: $</span><span class="si">#{</span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
-</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Sell some shares</span>
-</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="o">|</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">ticker</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">pos</span><span class="o">.</span><span class="n">shares</span><span class="si">}</span><span class="s2"> shares @ $</span><span class="si">#{</span><span class="n">pos</span><span class="o">.</span><span class="n">avg_cost</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="k">end</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># AAPL: 10 shares @ $150.0</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># GOOGL: 2 shares @ $2750.0</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Calculate current value</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s1">'GOOGL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2800</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Portfolio Value: $</span><span class="si">#{</span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># View trade history</span>
-</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">trades</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">trade</span><span class="o">|</span>
-</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">action</span><span class="si">}</span><span class="s2"> </span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">shares</span><span class="si">}</span><span class="s2"> </span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">ticker</span><span class="si">}</span><span class="s2"> @ $</span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">price</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="k">end</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1"># Sell some shares</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="c1"># View trade history</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">trades</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">trade</span><span class="o">|</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">action</span><span class="si">}</span><span class="s2"> </span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">shares</span><span class="si">}</span><span class="s2"> </span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">ticker</span><span class="si">}</span><span class="s2"> @ $</span><span class="si">#{</span><span class="n">trade</span><span class="o">.</span><span class="n">price</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="pl-tracking">P&amp;L Tracking<a class="headerlink" href="#pl-tracking" title="Permanent link">&para;</a></h2>
 <h3 id="realized-pl">Realized P&amp;L<a class="headerlink" href="#realized-pl" title="Permanent link">&para;</a></h3>
-<p>Profit/loss from closed positions (sold shares).</p>
+<p>Profit/loss from closed positions (sold shares). <code>SQA::Portfolio</code> does not
+keep a separate realized figure; work it out from the trades, or use
+<code>profit_loss</code> for the whole portfolio.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Buy 10 shares @ $150</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -3400,8 +3401,13 @@
 <p>Paper profit/loss on open positions.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Still holding 5 shares bought @ $150</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Current price: $165</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">unrealized_pnl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w">  </span><span class="c1"># =&gt; $75</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">pos</span><span class="o">.</span><span class="n">profit_loss</span><span class="p">(</span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span><span class="w">          </span><span class="c1"># =&gt; 75.0</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">pos</span><span class="o">.</span><span class="n">profit_loss_percent</span><span class="p">(</span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span><span class="w">  </span><span class="c1"># =&gt; 10.0</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Whole portfolio, against initial_cash</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">profit_loss</span><span class="p">({</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">})</span><span class="w">   </span><span class="c1"># =&gt; 123.0</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">total_return</span><span class="p">({</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">})</span><span class="w">  </span><span class="c1"># =&gt; 0.0123</span>
 </span></code></pre></div>
 <h2 id="portfolio-methods">Portfolio Methods<a class="headerlink" href="#portfolio-methods" title="Permanent link">&para;</a></h2>
 <table>
@@ -3413,31 +3419,49 @@
 </thead>
 <tbody>
 <tr>
-<td><code>buy(ticker, shares:, price:)</code></td>
-<td>Purchase shares</td>
+<td><code>buy(ticker, shares:, price:, date: Date.today)</code></td>
+<td>Purchase shares; returns the <code>Trade</code></td>
 </tr>
 <tr>
-<td><code>sell(ticker, shares:, price:)</code></td>
-<td>Sell shares</td>
+<td><code>sell(ticker, shares:, price:, date: Date.today)</code></td>
+<td>Sell shares; returns the <code>Trade</code></td>
 </tr>
 <tr>
-<td><code>value(current_prices)</code></td>
+<td><code>value(current_prices = {})</code></td>
 <td>Calculate total portfolio value</td>
 </tr>
 <tr>
-<td><code>positions</code></td>
-<td>Hash of ticker → share count</td>
+<td><code>position(ticker)</code></td>
+<td>The <code>Position</code> (<code>shares</code>, <code>avg_cost</code>, <code>total_cost</code>) or <code>nil</code></td>
 </tr>
 <tr>
-<td><code>trades</code></td>
-<td>Array of all trades</td>
+<td><code>positions</code></td>
+<td>Hash of ticker → <code>Position</code></td>
+</tr>
+<tr>
+<td><code>trades</code> / <code>trade_history</code></td>
+<td>Array of <code>Trade</code> (<code>ticker</code>, <code>action</code>, <code>shares</code>, <code>price</code>, <code>date</code>, <code>total</code>, <code>commission</code>)</td>
 </tr>
 <tr>
 <td><code>cash</code></td>
 <td>Available cash balance</td>
 </tr>
+<tr>
+<td><code>profit_loss(prices)</code> / <code>profit_loss_percent(prices)</code> / <code>total_return(prices)</code></td>
+<td>P&amp;L against <code>initial_cash</code></td>
+</tr>
+<tr>
+<td><code>summary(prices)</code></td>
+<td>Hash of cash, value, P&amp;L and trade counts</td>
+</tr>
+<tr>
+<td><code>save_to_csv(file)</code> / <code>save_trades_to_csv(file)</code> / <code>Portfolio.load_from_csv(file)</code></td>
+<td>CSV export/import of positions and trades</td>
+</tr>
 </tbody>
 </table>
+<p>A buy raises if cash cannot cover it plus commission; a sell raises if the
+position does not hold enough shares. The commission is a flat fee per trade.</p>
 <h2 id="usage-with-backtesting">Usage with Backtesting<a class="headerlink" href="#usage-with-backtesting" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">backtest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Backtest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>
@@ -3448,30 +3472,50 @@
 </span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
 </span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backtest</span><span class="o">.</span><span class="n">run</span>
 </span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Final Value: $</span><span class="si">#{</span><span class="n">results</span><span class="o">.</span><span class="n">portfolio_value</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Final Value: $</span><span class="si">#{</span><span class="n">results</span><span class="o">.</span><span class="n">final_value</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Total Return: </span><span class="si">#{</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">total_return</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Total Trades: </span><span class="si">#{</span><span class="n">results</span><span class="o">.</span><span class="n">num_trades</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Total Trades: </span><span class="si">#{</span><span class="n">results</span><span class="o">.</span><span class="n">total_trades</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="n">backtest</span><span class="o">.</span><span class="n">portfolio</span><span class="w">  </span><span class="c1"># =&gt; the SQA::Portfolio the backtest traded with</span>
 </span></code></pre></div>
+<h2 id="saving-and-loading">Saving and Loading<a class="headerlink" href="#saving-and-loading" title="Permanent link">&para;</a></h2>
+<p>Portfolios persist in SQLite, in <code>portfolio.db</code> under <code>SQA.config.data_dir</code>
+(file name from <code>SQA.config.portfolio_database_filename</code>). Nothing is saved
+implicitly.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Store</span><span class="o">.</span><span class="n">portfolio</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># kind: 'real', 'simulated' (default) or 'watchlist'; replace: true overwrites</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="o">.</span><span class="n">save_portfolio</span><span class="p">(</span><span class="n">portfolio</span><span class="p">,</span><span class="w"> </span><span class="ss">as</span><span class="p">:</span><span class="w"> </span><span class="s1">'Paper Account'</span><span class="p">)</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">restored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="o">.</span><span class="n">load_portfolio</span><span class="p">(</span><span class="s1">'Paper Account'</span><span class="p">)</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">restored</span><span class="o">.</span><span class="n">cash</span><span class="w">       </span><span class="c1"># =&gt; 9298.0</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">restored</span><span class="o">.</span><span class="n">positions</span><span class="w">  </span><span class="c1"># =&gt; { "aapl" =&gt; #&lt;struct ... shares=5.0, avg_cost=150.0 ...&gt; }</span>
+</span></code></pre></div>
+<p>The store keeps tickers in lower case. It can also record trades directly
+(<code>create_portfolio</code>, <code>record_trade</code>, <code>watch</code>, <code>positions</code>, <code>trades</code>); see
+<code>SQA::Store::Portfolio</code>.</p>
 <h2 id="advanced-features">Advanced Features<a class="headerlink" href="#advanced-features" title="Permanent link">&para;</a></h2>
 <h3 id="position-sizing">Position Sizing<a class="headerlink" href="#position-sizing" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Risk-based position sizing</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">risk_per_trade</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="w">  </span><span class="c1"># 2% risk</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">shares</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">risk_per_trade</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">stop_loss_distance</span><span class="p">)</span><span class="o">.</span><span class="n">to_i</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="n">shares</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="n">current_price</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Risk-based position sizing</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">current_price</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">stop_loss_distance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="o">.</span><span class="mi">50</span><span class="w">                   </span><span class="c1"># $ per share to the stop</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">risk_per_trade</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="w">  </span><span class="c1"># 2% risk</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">shares</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">risk_per_trade</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">stop_loss_distance</span><span class="p">)</span><span class="o">.</span><span class="n">to_i</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="n">shares</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="n">current_price</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="diversification-check">Diversification Check<a class="headerlink" href="#diversification-check" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_diversification</span><span class="p">(</span><span class="n">portfolio</span><span class="p">,</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="n">total_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="n">shares</span><span class="o">|</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="n">position_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shares</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">prices</span><span class="o">[</span><span class="n">ticker</span><span class="o">]</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="n">percentage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">position_value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total_value</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">ticker</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">percentage</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="nb">warn</span><span class="w"> </span><span class="s2">"⚠️  </span><span class="si">#{</span><span class="n">ticker</span><span class="si">}</span><span class="s2"> exceeds 20%"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">percentage</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_diversification</span><span class="p">(</span><span class="n">portfolio</span><span class="p">,</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="n">total_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="n">portfolio</span><span class="o">.</span><span class="n">positions</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="o">|</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="o">|</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="n">position_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pos</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">prices</span><span class="o">[</span><span class="n">ticker</span><span class="o">]</span><span class="p">)</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="n">percentage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">position_value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total_value</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"</span><span class="si">#{</span><span class="n">ticker</span><span class="si">}</span><span class="s2">: </span><span class="si">#{</span><span class="n">percentage</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="nb">warn</span><span class="w"> </span><span class="s2">"⚠️  </span><span class="si">#{</span><span class="n">ticker</span><span class="si">}</span><span class="s2"> exceeds 20%"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">percentage</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
 <ul>

@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2865,6 +2835,28 @@
     <span class="md-ellipsis">
       
         .key()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fmp_api_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .fmp_api_key()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fmp_api_keykey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .fmp_api_key=(key)
       
     </span>
   </a>
@@ -3035,7 +3027,7 @@ end
 </div>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L34"><code>lib/sqa/gp.rb:34</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/lab.rb#L29"><code>lib/sqa/lab.rb:29</code></a></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
 <h3 id="configvalue"><code>.config=(value)</code><a class="headerlink" href="#configvalue" title="Permanent link">&para;</a></h3>
@@ -3081,11 +3073,12 @@ Should be called once at application startup.</p>
 <tr>
 <td><code>argv</code></td>
 <td><code>Array&lt;String&gt;, String</code></td>
-<td>Command line arguments (default: ARGV)</td>
+<td>Command line arguments (default: ARGV).</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>Currently ignored: nothing parses it. |</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>SQA::Config</code></p>
@@ -3099,7 +3092,7 @@ Should be called once at application startup.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L34"><code>lib/sqa/init.rb:34</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L35"><code>lib/sqa/init.rb:35</code></a></p>
 </details>
 <hr />
 <h3 id="av_api_key"><code>.av_api_key()</code><a class="headerlink" href="#av_api_key" title="Permanent link">&para;</a></h3>
@@ -3112,7 +3105,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L61"><code>lib/sqa/init.rb:61</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L57"><code>lib/sqa/init.rb:57</code></a></p>
 </details>
 <hr />
 <h3 id="av_api_keykey"><code>.av_api_key=(key)</code><a class="headerlink" href="#av_api_keykey" title="Permanent link">&para;</a></h3>
@@ -3143,7 +3136,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L70"><code>lib/sqa/init.rb:70</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L67"><code>lib/sqa/init.rb:67</code></a></p>
 </details>
 <hr />
 <h3 id="av"><code>.av()</code><a class="headerlink" href="#av" title="Permanent link">&para;</a></h3>
@@ -3155,7 +3148,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L77"><code>lib/sqa/init.rb:77</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L74"><code>lib/sqa/init.rb:74</code></a></p>
 </details>
 <hr />
 <h3 id="key"><code>.key()</code><a class="headerlink" href="#key" title="Permanent link">&para;</a></h3>
@@ -3167,7 +3160,52 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L85"><code>lib/sqa/init.rb:85</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L82"><code>lib/sqa/init.rb:82</code></a></p>
+</details>
+<hr />
+<h3 id="fmp_api_key"><code>.fmp_api_key()</code><a class="headerlink" href="#fmp_api_key" title="Permanent link">&para;</a></h3>
+<p>Returns the Financial Modeling Prep (FMP) API key.
+Reads from the FMP_API_KEY environment variable (env-only, like the
+Alpha Vantage key). Used by SQA::FMP for company fundamentals.</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>The FMP API key</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L92"><code>lib/sqa/init.rb:92</code></a></p>
+</details>
+<hr />
+<h3 id="fmp_api_keykey"><code>.fmp_api_key=(key)</code><a class="headerlink" href="#fmp_api_keykey" title="Permanent link">&para;</a></h3>
+<p>Sets the Financial Modeling Prep API key.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td><code>String</code></td>
+<td>The API key to set</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>The key that was set</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L102"><code>lib/sqa/init.rb:102</code></a></p>
 </details>
 <hr />
 <h3 id="debug"><code>.debug?()</code><a class="headerlink" href="#debug" title="Permanent link">&para;</a></h3>
@@ -3179,7 +3217,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L91"><code>lib/sqa/init.rb:91</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L108"><code>lib/sqa/init.rb:108</code></a></p>
 </details>
 <hr />
 <h3 id="verbose"><code>.verbose?()</code><a class="headerlink" href="#verbose" title="Permanent link">&para;</a></h3>
@@ -3191,7 +3229,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L95"><code>lib/sqa/init.rb:95</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L112"><code>lib/sqa/init.rb:112</code></a></p>
 </details>
 <hr />
 <h3 id="homifyfilepath"><code>.homify(filepath)</code><a class="headerlink" href="#homifyfilepath" title="Permanent link">&para;</a></h3>
@@ -3222,7 +3260,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L101"><code>lib/sqa/init.rb:101</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L118"><code>lib/sqa/init.rb:118</code></a></p>
 </details>
 <hr />
 <h3 id="data_dir"><code>.data_dir()</code><a class="headerlink" href="#data_dir" title="Permanent link">&para;</a></h3>
@@ -3234,7 +3272,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L106"><code>lib/sqa/init.rb:106</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L123"><code>lib/sqa/init.rb:123</code></a></p>
 </details>
 <hr />
 <h3 id="config"><code>.config()</code><a class="headerlink" href="#config" title="Permanent link">&para;</a></h3>
@@ -3246,7 +3284,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L111"><code>lib/sqa/init.rb:111</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L128"><code>lib/sqa/init.rb:128</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

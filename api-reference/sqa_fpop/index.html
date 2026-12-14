@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2817,6 +2787,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delta_rangeprices-index-fpop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .delta_range(prices, index, fpop)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#percent_deltascurrent_price-future_prices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .percent_deltas(current_price, future_prices)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fpl_analysisprice-fpop-14" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2861,10 +2853,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-up-down-uncertain-flat" class="md-nav__link">
+  <a href="#filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-iup-down-uncertain-flat" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = [:UP, :DOWN, :UNCERTAIN, :FLAT])
+        .filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = %i[UP DOWN UNCERTAIN FLAT]))
       
     </span>
   </a>
@@ -2987,7 +2979,83 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L44"><code>lib/sqa/fpop.rb:44</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L52"><code>lib/sqa/fpop.rb:52</code></a></p>
+</details>
+<hr />
+<h3 id="delta_rangeprices-index-fpop"><code>.delta_range(prices, index, fpop)</code><a class="headerlink" href="#delta_rangeprices-index-fpop" title="Permanent link">&para;</a></h3>
+<p>[min, max] percentage change from prices[index] over the next +fpop+ prices.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Price series</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td><code>Integer</code></td>
+<td>Position of the reference price (not the last)</td>
+</tr>
+<tr>
+<td><code>fpop</code></td>
+<td><code>Integer</code></td>
+<td>Future Period of Performance</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Array&lt;Float, Float&gt;</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L68"><code>lib/sqa/fpop.rb:68</code></a></p>
+</details>
+<hr />
+<h3 id="percent_deltascurrent_price-future_prices"><code>.percent_deltas(current_price, future_prices)</code><a class="headerlink" href="#percent_deltascurrent_price-future_prices" title="Permanent link">&para;</a></h3>
+<p>Percentage change from +current_price+ to each of +future_prices+.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>current_price</code></td>
+<td><code>Float</code></td>
+<td>Reference price</td>
+</tr>
+<tr>
+<td><code>future_prices</code></td>
+<td><code>Array&lt;Float&gt;</code></td>
+<td>Prices to compare against it</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Array&lt;Float&gt;</code></p>
+<p>Percentage deltas</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L78"><code>lib/sqa/fpop.rb:78</code></a></p>
 </details>
 <hr />
 <h3 id="fpl_analysisprice-fpop-14"><code>.fpl_analysis(price, fpop: = 14)</code><a class="headerlink" href="#fpl_analysisprice-fpop-14" title="Permanent link">&para;</a></h3>
@@ -3045,11 +3113,14 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L85"><code>lib/sqa/fpop.rb:85</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L106"><code>lib/sqa/fpop.rb:106</code></a></p>
 </details>
 <hr />
 <h3 id="determine_directionmin_delta-max_delta"><code>.determine_direction(min_delta, max_delta)</code><a class="headerlink" href="#determine_directionmin_delta-max_delta" title="Permanent link">&para;</a></h3>
 <p>Determine directional bias from min/max deltas</p>
+<p>A delta of exactly zero means the price touched (but did not cross)
+the current price, so a window that only rises is :UP and one that
+only falls is :DOWN. Only (0, 0) is :FLAT.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3081,7 +3152,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L108"><code>lib/sqa/fpop.rb:108</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L133"><code>lib/sqa/fpop.rb:133</code></a></p>
 </details>
 <hr />
 <h3 id="calculate_magnitudemin_delta-max_delta"><code>.calculate_magnitude(min_delta, max_delta)</code><a class="headerlink" href="#calculate_magnitudemin_delta-max_delta" title="Permanent link">&para;</a></h3>
@@ -3117,7 +3188,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L126"><code>lib/sqa/fpop.rb:126</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L143"><code>lib/sqa/fpop.rb:143</code></a></p>
 </details>
 <hr />
 <h3 id="build_interpretationmin_delta-max_delta"><code>.build_interpretation(min_delta, max_delta)</code><a class="headerlink" href="#build_interpretationmin_delta-max_delta" title="Permanent link">&para;</a></h3>
@@ -3153,10 +3224,10 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L136"><code>lib/sqa/fpop.rb:136</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L153"><code>lib/sqa/fpop.rb:153</code></a></p>
 </details>
 <hr />
-<h3 id="filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-up-down-uncertain-flat"><code>.filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = [:UP, :DOWN, :UNCERTAIN, :FLAT])</code><a class="headerlink" href="#filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-up-down-uncertain-flat" title="Permanent link">&para;</a></h3>
+<h3 id="filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-iup-down-uncertain-flat"><code>.filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = %i[UP DOWN UNCERTAIN FLAT]))</code><a class="headerlink" href="#filter_by_qualityanalysis-min_magnitude-nil-max_risk-nil-directions-iup-down-uncertain-flat" title="Permanent link">&para;</a></h3>
 <p>Filter FPL analysis results by criteria</p>
 <p>Useful for finding high-quality trading opportunities</p>
 <div class="admonition info">
@@ -3211,7 +3282,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L163"><code>lib/sqa/fpop.rb:163</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L180"><code>lib/sqa/fpop.rb:180</code></a></p>
 </details>
 <hr />
 <h3 id="risk_reward_ratiosanalysis"><code>.risk_reward_ratios(analysis)</code><a class="headerlink" href="#risk_reward_ratiosanalysis" title="Permanent link">&para;</a></h3>
@@ -3242,7 +3313,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L182"><code>lib/sqa/fpop.rb:182</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L199"><code>lib/sqa/fpop.rb:199</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

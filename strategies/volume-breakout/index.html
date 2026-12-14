@@ -1428,8 +1428,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2800,8 +2822,6 @@
       
         
       
-        
-      
     
     
     
@@ -2862,34 +2882,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3032,8 +3024,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3213,17 +3227,43 @@
 <p>Looks for:
 1. Price breaking above recent high or below recent low
 2. Volume exceeding 1.5x the average volume</p>
+<p>The recent high and low are taken over the 20 prices <em>before</em> the latest one. The average volume is the mean of the last 20 volumes (including the latest).</p>
 <h2 id="trading-signals">Trading Signals<a class="headerlink" href="#trading-signals" title="Permanent link">&para;</a></h2>
 <h3 id="buy-signal">Buy Signal<a class="headerlink" href="#buy-signal" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Price breaks above 20-period high</li>
-<li>Volume &gt; 1.5× average volume</li>
+<li>Latest price closes above the prior 20-period high, and the previous price was at or below it (a fresh breakout)</li>
+<li>Latest volume &gt; 1.5× average volume</li>
 </ul>
 <h3 id="sell-signal">Sell Signal<a class="headerlink" href="#sell-signal" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Price breaks below 20-period low</li>
-<li>Volume &gt; 1.5× average volume</li>
+<li>Latest price closes below the prior 20-period low, and the previous price was at or above it</li>
+<li>Latest volume &gt; 1.5× average volume</li>
 </ul>
+<h3 id="hold-signal">Hold Signal<a class="headerlink" href="#hold-signal" title="Permanent link">&para;</a></h3>
+<p>Anything else, including fewer than 20 prices or volumes.</p>
+<h2 id="vector-fields">Vector Fields<a class="headerlink" href="#vector-fields" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td>Yes</td>
+<td>Price history, oldest first (20+ values)</td>
+</tr>
+<tr>
+<td><code>volumes</code></td>
+<td>Yes</td>
+<td>Volume history aligned with <code>prices</code> (20+ values)</td>
+</tr>
+</tbody>
+</table>
+<p><code>SQA::Backtest</code> passes strategy classes a vector without <code>volumes</code>, so this strategy always holds there; use it with your own vectors or <code>SQA::Stream</code> (whose vectors include <code>volumes</code>).</p>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">volumes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">to_a</span>

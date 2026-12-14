@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3234,7 +3204,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L236"><code>lib/sqa/portfolio.rb:236</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L257"><code>lib/sqa/portfolio.rb:257</code></a></p>
 </details>
 <hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
@@ -3411,7 +3381,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L41"><code>lib/sqa/portfolio.rb:41</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L71"><code>lib/sqa/portfolio.rb:71</code></a></p>
 </details>
 <hr />
 <h3 id="buyticker-shares-price-date-datetoday"><code>#buy(ticker, shares:, price:, date: = Date.today)</code><a class="headerlink" href="#buyticker-shares-price-date-datetoday" title="Permanent link">&para;</a></h3>
@@ -3470,7 +3440,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L55"><code>lib/sqa/portfolio.rb:55</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L98"><code>lib/sqa/portfolio.rb:98</code></a></p>
 </details>
 <hr />
 <h3 id="sellticker-shares-price-date-datetoday"><code>#sell(ticker, shares:, price:, date: = Date.today)</code><a class="headerlink" href="#sellticker-shares-price-date-datetoday" title="Permanent link">&para;</a></h3>
@@ -3520,7 +3490,7 @@
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">trade</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">trade</span><span class="o">.</span><span class="n">total</span><span class="w">  </span><span class="c1"># =&gt; 1600.0</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">  </span><span class="c1"># =&gt; 8498.0 + 1599.0 = 10097.0 (after commissions)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">cash</span><span class="w">  </span><span class="c1"># =&gt; 10098.0 (8499.0 after the buy + 1600.0 - 1.0 commission)</span>
 </span></code></pre></div>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span><span class="w">  </span><span class="c1"># Sell half</span>
@@ -3529,7 +3499,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L98"><code>lib/sqa/portfolio.rb:98</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L129"><code>lib/sqa/portfolio.rb:129</code></a></p>
 </details>
 <hr />
 <h3 id="positionticker"><code>#position(ticker)</code><a class="headerlink" href="#positionticker" title="Permanent link">&para;</a></h3>
@@ -3560,7 +3530,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L135"><code>lib/sqa/portfolio.rb:135</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L144"><code>lib/sqa/portfolio.rb:144</code></a></p>
 </details>
 <hr />
 <h3 id="all_positions"><code>#all_positions()</code><a class="headerlink" href="#all_positions" title="Permanent link">&para;</a></h3>
@@ -3572,7 +3542,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L141"><code>lib/sqa/portfolio.rb:141</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L150"><code>lib/sqa/portfolio.rb:150</code></a></p>
 </details>
 <hr />
 <h3 id="valuecurrent_prices"><code>#value(current_prices = {})</code><a class="headerlink" href="#valuecurrent_prices" title="Permanent link">&para;</a></h3>
@@ -3615,7 +3585,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L148"><code>lib/sqa/portfolio.rb:148</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L169"><code>lib/sqa/portfolio.rb:169</code></a></p>
 </details>
 <hr />
 <h3 id="profit_losscurrent_prices"><code>#profit_loss(current_prices = {})</code><a class="headerlink" href="#profit_losscurrent_prices" title="Permanent link">&para;</a></h3>
@@ -3646,7 +3616,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L160"><code>lib/sqa/portfolio.rb:160</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L181"><code>lib/sqa/portfolio.rb:181</code></a></p>
 </details>
 <hr />
 <h3 id="profit_loss_percentcurrent_prices"><code>#profit_loss_percent(current_prices = {})</code><a class="headerlink" href="#profit_loss_percentcurrent_prices" title="Permanent link">&para;</a></h3>
@@ -3677,7 +3647,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L167"><code>lib/sqa/portfolio.rb:167</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L188"><code>lib/sqa/portfolio.rb:188</code></a></p>
 </details>
 <hr />
 <h3 id="total_returncurrent_prices"><code>#total_return(current_prices = {})</code><a class="headerlink" href="#total_returncurrent_prices" title="Permanent link">&para;</a></h3>
@@ -3708,7 +3678,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L175"><code>lib/sqa/portfolio.rb:175</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L196"><code>lib/sqa/portfolio.rb:196</code></a></p>
 </details>
 <hr />
 <h3 id="trade_history"><code>#trade_history()</code><a class="headerlink" href="#trade_history" title="Permanent link">&para;</a></h3>
@@ -3720,7 +3690,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L182"><code>lib/sqa/portfolio.rb:182</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L203"><code>lib/sqa/portfolio.rb:203</code></a></p>
 </details>
 <hr />
 <h3 id="summarycurrent_prices"><code>#summary(current_prices = {})</code><a class="headerlink" href="#summarycurrent_prices" title="Permanent link">&para;</a></h3>
@@ -3756,11 +3726,11 @@
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">summary</span><span class="p">({</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">})</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:initial_cash</span><span class="o">]</span><span class="w">        </span><span class="c1"># =&gt; 10_000.0</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:current_cash</span><span class="o">]</span><span class="w">        </span><span class="c1"># =&gt; 8798.0</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:initial_cash</span><span class="o">]</span><span class="w">        </span><span class="c1"># =&gt; 10_000</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:current_cash</span><span class="o">]</span><span class="w">        </span><span class="c1"># =&gt; 9298.0</span>
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:positions_count</span><span class="o">]</span><span class="w">     </span><span class="c1"># =&gt; 1</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:total_value</span><span class="o">]</span><span class="w">         </span><span class="c1"># =&gt; 9623.0</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:profit_loss_percent</span><span class="o">]</span><span class="w"> </span><span class="c1"># =&gt; -3.77%</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:total_value</span><span class="o">]</span><span class="w">         </span><span class="c1"># =&gt; 10123.0</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:profit_loss_percent</span><span class="o">]</span><span class="w"> </span><span class="c1"># =&gt; 1.23</span>
 </span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:total_trades</span><span class="o">]</span><span class="w">        </span><span class="c1"># =&gt; 2</span>
 </span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:buy_trades</span><span class="o">]</span><span class="w">          </span><span class="c1"># =&gt; 1</span>
 </span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">summary</span><span class="o">[</span><span class="ss">:sell_trades</span><span class="o">]</span><span class="w">         </span><span class="c1"># =&gt; 1</span>
@@ -3768,7 +3738,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L189"><code>lib/sqa/portfolio.rb:189</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L226"><code>lib/sqa/portfolio.rb:226</code></a></p>
 </details>
 <hr />
 <h3 id="save_to_csvfilename"><code>#save_to_csv(filename)</code><a class="headerlink" href="#save_to_csvfilename" title="Permanent link">&para;</a></h3>
@@ -3794,7 +3764,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L206"><code>lib/sqa/portfolio.rb:206</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L243"><code>lib/sqa/portfolio.rb:243</code></a></p>
 </details>
 <hr />
 <h3 id="save_trades_to_csvfilename"><code>#save_trades_to_csv(filename)</code><a class="headerlink" href="#save_trades_to_csvfilename" title="Permanent link">&para;</a></h3>
@@ -3820,7 +3790,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L217"><code>lib/sqa/portfolio.rb:217</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L250"><code>lib/sqa/portfolio.rb:250</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

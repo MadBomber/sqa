@@ -2644,8 +2644,6 @@
       
         
       
-        
-      
     
     
     
@@ -2706,34 +2704,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2903,6 +2873,17 @@
     <span class="md-ellipsis">
       
         Advanced Strategies
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing
       
     </span>
   </a>
@@ -3085,14 +3066,14 @@
 <h1 id="trading-strategies">Trading Strategies<a class="headerlink" href="#trading-strategies" title="Permanent link">&para;</a></h1>
 <p>Explore SQA's comprehensive suite of trading strategies.</p>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>SQA provides 13+ built-in trading strategies, from simple moving average crossovers to advanced rule-based systems. All strategies follow a common interface and can be easily backtested or combined.</p>
+<p>SQA provides 12 built-in trading strategies, from simple moving average trend filters to advanced rule-based systems. All strategies follow a common interface and can be easily backtested or combined.</p>
 <h2 id="strategy-categories">Strategy Categories<a class="headerlink" href="#strategy-categories" title="Permanent link">&para;</a></h2>
 <h3 id="trend-following-strategies">Trend-Following Strategies<a class="headerlink" href="#trend-following-strategies" title="Permanent link">&para;</a></h3>
 <p>Strategies that identify and follow market trends:</p>
 <ul>
-<li><strong>SMA Strategy</strong> - Simple Moving Average crossovers</li>
-<li><strong>EMA Strategy</strong> - Exponential Moving Average crossovers</li>
-<li><strong>MACD Strategy</strong> - Moving Average Convergence Divergence</li>
+<li><strong>SMA Strategy</strong> - Price above/below its 20-period Simple Moving Average</li>
+<li><strong>EMA Strategy</strong> - Price above/below its 20-period Exponential Moving Average</li>
+<li><strong>MACD Strategy</strong> - MACD line / signal line crossovers</li>
 </ul>
 <h3 id="momentum-strategies">Momentum Strategies<a class="headerlink" href="#momentum-strategies" title="Permanent link">&para;</a></h3>
 <p>Strategies based on price momentum and oscillators:</p>
@@ -3104,7 +3085,6 @@
 <p>Strategies that use volatility measures:</p>
 <ul>
 <li><strong>Bollinger Bands Strategy</strong> - Price touches bands</li>
-<li><strong>ATR-based Strategies</strong> - Average True Range volatility</li>
 </ul>
 <h3 id="volume-strategies">Volume Strategies<a class="headerlink" href="#volume-strategies" title="Permanent link">&para;</a></h3>
 <p>Strategies incorporating volume analysis:</p>
@@ -3114,13 +3094,18 @@
 <h3 id="mean-reversion">Mean Reversion<a class="headerlink" href="#mean-reversion" title="Permanent link">&para;</a></h3>
 <p>Strategies assuming prices return to average:</p>
 <ul>
-<li><strong>Mean Reversion Strategy</strong> - Statistical mean reversion</li>
+<li><strong>Mean Reversion Strategy</strong> (<code>MR</code>) - Sells when the caller flags price as stretched (<code>vector.mr</code>)</li>
+<li><strong>Market Profile Strategy</strong> (<code>MP</code>) - Buys at support, sells at resistance (<code>vector.market_profile</code>)</li>
 </ul>
 <h3 id="advanced-strategies">Advanced Strategies<a class="headerlink" href="#advanced-strategies" title="Permanent link">&para;</a></h3>
 <p>Complex, rule-based approaches:</p>
 <ul>
 <li><strong>KBS Strategy</strong> - Knowledge-Based System with RETE engine</li>
-<li><strong>Consensus Strategy</strong> - Aggregates multiple strategies</li>
+<li><strong>Consensus Strategy</strong> - Majority vote of five internal votes (currently random placeholders)</li>
+</ul>
+<h3 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Random Strategy</strong> - Random <code>:buy</code>/<code>:sell</code>/<code>:hold</code>, useful as a baseline</li>
 </ul>
 <h2 id="using-strategies">Using Strategies<a class="headerlink" href="#using-strategies" title="Permanent link">&para;</a></h2>
 <h3 id="basic-usage">Basic Usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
@@ -3135,8 +3120,9 @@
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># Execute strategy</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># =&gt; :buy, :sell, or :hold</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># =&gt; :buy (the legacy { trend: :over_sold } shape maps straight to :buy)</span>
 </span></code></pre></div>
+<p>The RSI strategy also accepts a plain number (<code>rsi: 25.0</code>) and, when <code>rsi</code> is absent, computes RSI(14) from <code>prices</code> (15+ prices needed).</p>
 <h3 id="backtesting">Backtesting<a class="headerlink" href="#backtesting" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">backtest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Backtest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>

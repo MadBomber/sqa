@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2920,6 +2890,28 @@
     <span class="md-ellipsis">
       
         #profit_loss_percent(current_price)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#addadded_shares-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #add(added_shares, cost)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removesold_shares" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #remove(sold_shares)
       
     </span>
   </a>
@@ -3232,6 +3224,21 @@
 <details class="info">
 <summary>Source Location</summary>
 <p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L20"><code>lib/sqa/portfolio.rb:20</code></a></p>
+</details>
+<hr />
+<h3 id="addadded_shares-cost"><code>#add(added_shares, cost)</code><a class="headerlink" href="#addadded_shares-cost" title="Permanent link">&para;</a></h3>
+<p>Add +added_shares+ bought for +cost+ in total, re-averaging the cost.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L26"><code>lib/sqa/portfolio.rb:26</code></a></p>
+</details>
+<hr />
+<h3 id="removesold_shares"><code>#remove(sold_shares)</code><a class="headerlink" href="#removesold_shares" title="Permanent link">&para;</a></h3>
+<p>Remove +sold_shares+, reducing the total cost proportionally;
+avg_cost stays the same.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L34"><code>lib/sqa/portfolio.rb:34</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

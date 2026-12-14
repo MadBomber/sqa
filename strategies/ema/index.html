@@ -1372,8 +1372,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2800,8 +2822,6 @@
       
         
       
-        
-      
     
     
     
@@ -2862,34 +2882,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3032,8 +3024,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3208,28 +3222,50 @@
 
 <h1 id="ema-exponential-moving-average-strategy">EMA (Exponential Moving Average) Strategy<a class="headerlink" href="#ema-exponential-moving-average-strategy" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Similar to SMA but gives more weight to recent prices, making it more responsive to price changes.</p>
+<p>Works like the <a href="../sma/">SMA strategy</a> but uses an exponential moving average, which gives more weight to recent prices and so responds faster to price changes.</p>
 <h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Uses EMA crossovers for signals:
-- <strong>Short EMA</strong>: 12 or 20-period
-- <strong>Long EMA</strong>: 26 or 50-period</p>
+<ul>
+<li>Computes a 20-period EMA (<code>SQA::Strategy::EMA::PERIOD</code>) from <code>vector.prices</code>, or uses <code>vector.ema</code> if you supply it</li>
+<li>Compares the latest price with the latest EMA value</li>
+</ul>
+<p>It needs at least 20 prices; with fewer it returns <code>:hold</code>.</p>
 <h2 id="trading-signals">Trading Signals<a class="headerlink" href="#trading-signals" title="Permanent link">&para;</a></h2>
 <h3 id="buy-signal">Buy Signal<a class="headerlink" href="#buy-signal" title="Permanent link">&para;</a></h3>
-<p>Short EMA crosses above long EMA.</p>
+<p>Latest price is above the 20-period EMA.</p>
 <h3 id="sell-signal">Sell Signal<a class="headerlink" href="#sell-signal" title="Permanent link">&para;</a></h3>
-<p>Short EMA crosses below long EMA.</p>
+<p>Latest price is below the 20-period EMA.</p>
+<h3 id="hold-signal">Hold Signal<a class="headerlink" href="#hold-signal" title="Permanent link">&para;</a></h3>
+<p>Price equals the EMA, or there is not enough data.</p>
+<h2 id="vector-fields">Vector Fields<a class="headerlink" href="#vector-fields" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td>Yes</td>
+<td>Price history, oldest first (20+ values)</td>
+</tr>
+<tr>
+<td><code>ema</code></td>
+<td>No</td>
+<td>Precomputed EMA (latest value or series); computed from <code>prices</code> when absent</td>
+</tr>
+</tbody>
+</table>
+<p>A legacy pre-classified <code>ema: { trend: :up }</code> / <code>{ trend: :down }</code> maps directly to <code>:buy</code> / <code>:sell</code>.</p>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">ema_short</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">ema</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">ema_long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">ema</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">26</span><span class="p">)</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="ss">ema_short</span><span class="p">:</span><span class="w"> </span><span class="n">ema_short</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="ss">ema_long</span><span class="p">:</span><span class="w"> </span><span class="n">ema_long</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">EMA</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">EMA</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># =&gt; :buy when price &gt; EMA(20), :sell when price &lt; EMA(20)</span>
 </span></code></pre></div>
 <h2 id="characteristics">Characteristics<a class="headerlink" href="#characteristics" title="Permanent link">&para;</a></h2>
 <ul>

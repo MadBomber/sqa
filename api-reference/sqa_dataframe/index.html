@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2817,10 +2787,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#loadsource-transformers-mapping" class="md-nav__link">
+  <a href="#loadsource" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .load(source:, transformers: = {}, mapping: = {})
+        .load(source:)
       
     </span>
   </a>
@@ -2839,10 +2809,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#from_csv_filesource-mapping-transformers" class="md-nav__link">
+  <a href="#from_csv_filesource" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .from_csv_file(source, mapping: = {}, transformers: = {})
+        .from_csv_file(source)
       
     </span>
   </a>
@@ -2850,10 +2820,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#from_json_filesource-mapping-transformers" class="md-nav__link">
+  <a href="#from_json_filesource" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .from_json_file(source, mapping: = {}, transformers: = {})
+        .from_json_file(source)
       
     </span>
   </a>
@@ -2916,10 +2886,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#aofh_to_hofaaofh-mapping-transformers" class="md-nav__link">
+  <a href="#aofh_to_hofaaofh-_options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .aofh_to_hofa(aofh, mapping: = {}, transformers: = {})
+        .aofh_to_hofa(aofh, **_options)
       
     </span>
   </a>
@@ -3076,6 +3046,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#to_aofh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #to_aofh()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#to_csvpath_to_file" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3153,10 +3134,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#method_missingmethod_name-args-block" class="md-nav__link">
+  <a href="#method_missingmethod_name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #method_missing(method_name, *args, &amp;block)
+        #method_missing(method_name)
       
     </span>
   </a>
@@ -3164,10 +3145,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#respond_to_missingmethod_name-include_private-false" class="md-nav__link">
+  <a href="#respond_to_missingmethod_name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #respond_to_missing?(method_name, include_private = false)
+        #respond_to_missing?(method_name)
       
     </span>
   </a>
@@ -3251,13 +3232,16 @@
 <h1 id="sqadataframe">📦 SQA::DataFrame<a class="headerlink" href="#sqadataframe" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p class="admonition-title">Description</p>
-<p>High-performance DataFrame wrapper around Polars for time series data manipulation.
-Provides convenience methods for stock market data while leveraging Polars' Rust-backed
-performance for vectorized operations.</p>
+<p>Shared .recent(ticker, full:, from_date:) template for daily-price sources
+(Stooq, FMP) that don't provide a distinct split/dividend-adjusted close
+and support a compact/full/from_date fetch window. <code>extend</code> this and
+provide:
+  - a COMPACT_DAYS constant (calendar days requested for a compact fetch)
+  - a private .fetch_dataframe(ticker, start_date:) class method</p>
 </div>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L28"><code>lib/sqa/data_frame.rb:28</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L30"><code>lib/sqa/data_frame.rb:30</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
@@ -3289,10 +3273,10 @@ performance for vectorized operations.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L246"><code>lib/sqa/data_frame.rb:246</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L272"><code>lib/sqa/data_frame.rb:272</code></a></p>
 </details>
 <hr />
-<h3 id="loadsource-transformers-mapping"><code>.load(source:, transformers: = {}, mapping: = {})</code><a class="headerlink" href="#loadsource-transformers-mapping" title="Permanent link">&para;</a></h3>
+<h3 id="loadsource"><code>.load(source:)</code><a class="headerlink" href="#loadsource" title="Permanent link">&para;</a></h3>
 <p>Load a DataFrame from a file source
 This is the primary method for loading persisted DataFrames</p>
 <p>Note: For cached CSV files, transformers and mapping should typically be empty
@@ -3315,18 +3299,14 @@ We only apply them if the CSV has old-format column names that need migration.</
 <td>Path to CSV file</td>
 </tr>
 <tr>
-<td><code>transformers</code></td>
+<td><code>options</code></td>
 <td><code>Hash</code></td>
-<td>Column transformations to apply (usually not needed for cached data)</td>
-</tr>
-<tr>
-<td><code>mapping</code></td>
-<td><code>Hash</code></td>
-<td>Column name mappings (usually not needed for cached data)</td>
+<td id="initialize">:mapping and :transformers, as for</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>(usually not needed for cached data) |</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>SQA::DataFrame</code></p>
@@ -3334,7 +3314,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L283"><code>lib/sqa/data_frame.rb:283</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L308"><code>lib/sqa/data_frame.rb:308</code></a></p>
 </details>
 <hr />
 <h3 id="from_aofhaofh-mapping-transformers"><code>.from_aofh(aofh, mapping: = {}, transformers: = {})</code><a class="headerlink" href="#from_aofhaofh-mapping-transformers" title="Permanent link">&para;</a></h3>
@@ -3381,10 +3361,10 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L302"><code>lib/sqa/data_frame.rb:302</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L325"><code>lib/sqa/data_frame.rb:325</code></a></p>
 </details>
 <hr />
-<h3 id="from_csv_filesource-mapping-transformers"><code>.from_csv_file(source, mapping: = {}, transformers: = {})</code><a class="headerlink" href="#from_csv_filesource-mapping-transformers" title="Permanent link">&para;</a></h3>
+<h3 id="from_csv_filesource"><code>.from_csv_file(source)</code><a class="headerlink" href="#from_csv_filesource" title="Permanent link">&para;</a></h3>
 <p>Creates a DataFrame from a CSV file.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
@@ -3403,14 +3383,9 @@ We only apply them if the CSV has old-format column names that need migration.</
 <td>Path to CSV file</td>
 </tr>
 <tr>
-<td><code>mapping</code></td>
+<td><code>options</code></td>
 <td><code>Hash</code></td>
-<td>Column name mappings to apply</td>
-</tr>
-<tr>
-<td><code>transformers</code></td>
-<td><code>Hash</code></td>
-<td>Column transformers to apply</td>
+<td id="initialize">:mapping and :transformers, as for</td>
 </tr>
 </tbody>
 </table>
@@ -3422,10 +3397,10 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L324"><code>lib/sqa/data_frame.rb:324</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L336"><code>lib/sqa/data_frame.rb:336</code></a></p>
 </details>
 <hr />
-<h3 id="from_json_filesource-mapping-transformers"><code>.from_json_file(source, mapping: = {}, transformers: = {})</code><a class="headerlink" href="#from_json_filesource-mapping-transformers" title="Permanent link">&para;</a></h3>
+<h3 id="from_json_filesource"><code>.from_json_file(source)</code><a class="headerlink" href="#from_json_filesource" title="Permanent link">&para;</a></h3>
 <p>Creates a DataFrame from a JSON file.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
@@ -3444,14 +3419,9 @@ We only apply them if the CSV has old-format column names that need migration.</
 <td>Path to JSON file containing array of objects</td>
 </tr>
 <tr>
-<td><code>mapping</code></td>
+<td><code>options</code></td>
 <td><code>Hash</code></td>
-<td>Column name mappings to apply</td>
-</tr>
-<tr>
-<td><code>transformers</code></td>
-<td><code>Hash</code></td>
-<td>Column transformers to apply</td>
+<td id="initialize">:mapping and :transformers, as for</td>
 </tr>
 </tbody>
 </table>
@@ -3463,7 +3433,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L335"><code>lib/sqa/data_frame.rb:335</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L345"><code>lib/sqa/data_frame.rb:345</code></a></p>
 </details>
 <hr />
 <h3 id="generate_mappingkeys"><code>.generate_mapping(keys)</code><a class="headerlink" href="#generate_mappingkeys" title="Permanent link">&para;</a></h3>
@@ -3494,7 +3464,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L344"><code>lib/sqa/data_frame.rb:344</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L354"><code>lib/sqa/data_frame.rb:354</code></a></p>
 </details>
 <hr />
 <h3 id="underscore_keykey"><code>.underscore_key(key)</code><a class="headerlink" href="#underscore_keykey" title="Permanent link">&para;</a></h3>
@@ -3531,7 +3501,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L359"><code>lib/sqa/data_frame.rb:359</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L369"><code>lib/sqa/data_frame.rb:369</code></a></p>
 </details>
 <hr />
 <h3 id="sanitize_key"><code>.sanitize_key()</code><a class="headerlink" href="#sanitize_key" title="Permanent link">&para;</a></h3>
@@ -3568,7 +3538,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L371"><code>lib/sqa/data_frame.rb:371</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L377"><code>lib/sqa/data_frame.rb:377</code></a></p>
 </details>
 <hr />
 <h3 id="normalize_keyshash-adapter_mapping"><code>.normalize_keys(hash, adapter_mapping: = {})</code><a class="headerlink" href="#normalize_keyshash-adapter_mapping" title="Permanent link">&para;</a></h3>
@@ -3604,7 +3574,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L378"><code>lib/sqa/data_frame.rb:378</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L384"><code>lib/sqa/data_frame.rb:384</code></a></p>
 </details>
 <hr />
 <h3 id="renamehash-mapping"><code>.rename(hash, mapping)</code><a class="headerlink" href="#renamehash-mapping" title="Permanent link">&para;</a></h3>
@@ -3640,10 +3610,10 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L389"><code>lib/sqa/data_frame.rb:389</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L395"><code>lib/sqa/data_frame.rb:395</code></a></p>
 </details>
 <hr />
-<h3 id="aofh_to_hofaaofh-mapping-transformers"><code>.aofh_to_hofa(aofh, mapping: = {}, transformers: = {})</code><a class="headerlink" href="#aofh_to_hofaaofh-mapping-transformers" title="Permanent link">&para;</a></h3>
+<h3 id="aofh_to_hofaaofh-_options"><code>.aofh_to_hofa(aofh, **_options)</code><a class="headerlink" href="#aofh_to_hofaaofh-_options" title="Permanent link">&para;</a></h3>
 <p>Converts array of hashes to hash of arrays format.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
@@ -3662,14 +3632,9 @@ We only apply them if the CSV has old-format column names that need migration.</
 <td>Array of hash records</td>
 </tr>
 <tr>
-<td><code>mapping</code></td>
+<td><code>_options</code></td>
 <td><code>Hash</code></td>
-<td>Column name mappings (unused, for API compatibility)</td>
-</tr>
-<tr>
-<td><code>transformers</code></td>
-<td><code>Hash</code></td>
-<td>Column transformers (unused, for API compatibility)</td>
+<td>Ignored (accepts mapping:/transformers: for API compatibility)</td>
 </tr>
 </tbody>
 </table>
@@ -3681,19 +3646,19 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L400"><code>lib/sqa/data_frame.rb:400</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L405"><code>lib/sqa/data_frame.rb:405</code></a></p>
 </details>
 <hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
 <h3 id="data"><code>#data()</code><a class="headerlink" href="#data" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Polars::DataFrame</code></p>
-<p>The underlying Polars DataFrame</p>
+<p><strong>Type:</strong> <code>SQA::DataFrame::Table</code></p>
+<p>The underlying columnar table</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L33"><code>lib/sqa/data_frame.rb:33</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L44"><code>lib/sqa/data_frame.rb:44</code></a></p>
 </details>
 <hr />
 <h3 id="datavalue"><code>#data=(value)</code><a class="headerlink" href="#datavalue" title="Permanent link">&para;</a></h3>
@@ -3719,7 +3684,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L33"><code>lib/sqa/data_frame.rb:33</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L44"><code>lib/sqa/data_frame.rb:44</code></a></p>
 </details>
 <hr />
 <h3 id="initializeraw_data-nil-mapping-transformers"><code>#initialize(raw_data = nil, mapping: = {}, transformers: = {})</code><a class="headerlink" href="#initializeraw_data-nil-mapping-transformers" title="Permanent link">&para;</a></h3>
@@ -3737,8 +3702,8 @@ We only apply them if the CSV has old-format column names that need migration.</
 <tbody>
 <tr>
 <td><code>raw_data</code></td>
-<td><code>Hash, Array, Polars::DataFrame, nil</code></td>
-<td>Initial data for the DataFrame</td>
+<td><code>Hash, Array&lt;Hash&gt;, SQA::DataFrame::Table, nil</code></td>
+<td>Columns (hash of arrays) or rows (array of hashes)</td>
 </tr>
 <tr>
 <td><code>mapping</code></td>
@@ -3767,7 +3732,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L47"><code>lib/sqa/data_frame.rb:47</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L58"><code>lib/sqa/data_frame.rb:58</code></a></p>
 </details>
 <hr />
 <h3 id="apply_transformerstransformers"><code>#apply_transformers!(transformers)</code><a class="headerlink" href="#apply_transformerstransformers" title="Permanent link">&para;</a></h3>
@@ -3802,7 +3767,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L65"><code>lib/sqa/data_frame.rb:65</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L75"><code>lib/sqa/data_frame.rb:75</code></a></p>
 </details>
 <hr />
 <h3 id="rename_columnsmapping"><code>#rename_columns!(mapping)</code><a class="headerlink" href="#rename_columnsmapping" title="Permanent link">&para;</a></h3>
@@ -3837,7 +3802,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L82"><code>lib/sqa/data_frame.rb:82</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L92"><code>lib/sqa/data_frame.rb:92</code></a></p>
 </details>
 <hr />
 <h3 id="appendother_df"><code>#append!(other_df)</code><a class="headerlink" href="#appendother_df" title="Permanent link">&para;</a></h3>
@@ -3872,7 +3837,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L107"><code>lib/sqa/data_frame.rb:107</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L115"><code>lib/sqa/data_frame.rb:115</code></a></p>
 </details>
 <hr />
 <h3 id="concat"><code>#concat!()</code><a class="headerlink" href="#concat" title="Permanent link">&para;</a></h3>
@@ -3907,7 +3872,7 @@ We only apply them if the CSV has old-format column names that need migration.</
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L124"><code>lib/sqa/data_frame.rb:124</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L125"><code>lib/sqa/data_frame.rb:125</code></a></p>
 </details>
 <hr />
 <h3 id="concat_and_deduplicateother_df-sort_column-timestamp-descending-false"><code>#concat_and_deduplicate!(other_df, sort_column: = "timestamp", descending: = false)</code><a class="headerlink" href="#concat_and_deduplicateother_df-sort_column-timestamp-descending-false" title="Permanent link">&para;</a></h3>
@@ -3963,7 +3928,7 @@ will produce a warning and force ascending order to prevent silent calculation e
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L135"><code>lib/sqa/data_frame.rb:135</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L153"><code>lib/sqa/data_frame.rb:153</code></a></p>
 </details>
 <hr />
 <h3 id="columns"><code>#columns()</code><a class="headerlink" href="#columns" title="Permanent link">&para;</a></h3>
@@ -3975,12 +3940,11 @@ will produce a warning and force ascending order to prevent silent calculation e
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L159"><code>lib/sqa/data_frame.rb:159</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L173"><code>lib/sqa/data_frame.rb:173</code></a></p>
 </details>
 <hr />
 <h3 id="keys"><code>#keys()</code><a class="headerlink" href="#keys" title="Permanent link">&para;</a></h3>
-<p>Returns the column names of the DataFrame.
-Alias for {#columns}.</p>
+<p>Returns the column names of the DataFrame.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Array&lt;String&gt;</code></p>
@@ -3988,12 +3952,11 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L167"><code>lib/sqa/data_frame.rb:167</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L180"><code>lib/sqa/data_frame.rb:180</code></a></p>
 </details>
 <hr />
 <h3 id="vectors"><code>#vectors()</code><a class="headerlink" href="#vectors" title="Permanent link">&para;</a></h3>
-<p>Returns the column names of the DataFrame.
-Alias for {#columns}.</p>
+<p>Returns the column names of the DataFrame.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Array&lt;String&gt;</code></p>
@@ -4001,7 +3964,7 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L170"><code>lib/sqa/data_frame.rb:170</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L181"><code>lib/sqa/data_frame.rb:181</code></a></p>
 </details>
 <hr />
 <h3 id="to_h"><code>#to_h()</code><a class="headerlink" href="#to_h" title="Permanent link">&para;</a></h3>
@@ -4018,7 +3981,24 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L179"><code>lib/sqa/data_frame.rb:179</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L190"><code>lib/sqa/data_frame.rb:190</code></a></p>
+</details>
+<hr />
+<h3 id="to_aofh"><code>#to_aofh()</code><a class="headerlink" href="#to_aofh" title="Permanent link">&para;</a></h3>
+<p>Returns the rows as an array of hashes with String keys — the inverse of
+{.from_aofh}, and the shape {SQA::Store::Market#save_prices} expects.</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Array&lt;Hash{String =&gt; Object}&gt;</code></p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Usage Examples</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_aofh</span><span class="o">.</span><span class="n">first</span><span class="w">  </span><span class="c1"># =&gt; { "timestamp" =&gt; "1999-11-01", "close_price" =&gt; 77.62, ... }</span>
+</span></code></pre></div>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L202"><code>lib/sqa/data_frame.rb:202</code></a></p>
 </details>
 <hr />
 <h3 id="to_csvpath_to_file"><code>#to_csv(path_to_file)</code><a class="headerlink" href="#to_csvpath_to_file" title="Permanent link">&para;</a></h3>
@@ -4048,15 +4028,15 @@ Alias for {#columns}.</p>
 </div>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'aapl_prices.csv'</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'aapl_prices.csv'</span><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="no">Pathname</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s1">'data/exports/prices.csv'</span><span class="p">))</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="no">Pathname</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s1">'data/exports/prices.csv'</span><span class="p">))</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L187"><code>lib/sqa/data_frame.rb:187</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L216"><code>lib/sqa/data_frame.rb:216</code></a></p>
 </details>
 <hr />
 <h3 id="size"><code>#size()</code><a class="headerlink" href="#size" title="Permanent link">&para;</a></h3>
@@ -4068,7 +4048,7 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L194"><code>lib/sqa/data_frame.rb:194</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L223"><code>lib/sqa/data_frame.rb:223</code></a></p>
 </details>
 <hr />
 <h3 id="nrows"><code>#nrows()</code><a class="headerlink" href="#nrows" title="Permanent link">&para;</a></h3>
@@ -4080,7 +4060,7 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L197"><code>lib/sqa/data_frame.rb:197</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L226"><code>lib/sqa/data_frame.rb:226</code></a></p>
 </details>
 <hr />
 <h3 id="length"><code>#length()</code><a class="headerlink" href="#length" title="Permanent link">&para;</a></h3>
@@ -4092,7 +4072,7 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L198"><code>lib/sqa/data_frame.rb:198</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L227"><code>lib/sqa/data_frame.rb:227</code></a></p>
 </details>
 <hr />
 <h3 id="ncols"><code>#ncols()</code><a class="headerlink" href="#ncols" title="Permanent link">&para;</a></h3>
@@ -4104,7 +4084,7 @@ Alias for {#columns}.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L203"><code>lib/sqa/data_frame.rb:203</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L232"><code>lib/sqa/data_frame.rb:232</code></a></p>
 </details>
 <hr />
 <h3 id="fplcolumn-adj_close_price-fpop-14"><code>#fpl(column: = 'adj_close_price', fpop: = 14)</code><a class="headerlink" href="#fplcolumn-adj_close_price-fpop-14" title="Permanent link">&para;</a></h3>
@@ -4140,13 +4120,13 @@ Alias for {#columns}.</p>
 </div>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">fpl_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">fpl</span><span class="p">(</span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">fpl_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">fpl</span><span class="p">(</span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L218"><code>lib/sqa/data_frame.rb:218</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L246"><code>lib/sqa/data_frame.rb:246</code></a></p>
 </details>
 <hr />
 <h3 id="fpl_analysiscolumn-adj_close_price-fpop-14"><code>#fpl_analysis(column: = 'adj_close_price', fpop: = 14)</code><a class="headerlink" href="#fpl_analysiscolumn-adj_close_price-fpop-14" title="Permanent link">&para;</a></h3>
@@ -4182,20 +4162,20 @@ Alias for {#columns}.</p>
 </div>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">analysis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">fpl_analysis</span><span class="p">(</span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:direction</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; :UP, :DOWN, :UNCERTAIN, or :FLAT</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:magnitude</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; Average expected movement percentage</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:risk</span><span class="o">]</span><span class="w">       </span><span class="c1"># =&gt; Volatility range</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">analysis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">.</span><span class="n">fpl_analysis</span><span class="p">(</span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:direction</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; :UP, :DOWN, :UNCERTAIN, or :FLAT</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:magnitude</span><span class="o">]</span><span class="w">  </span><span class="c1"># =&gt; Average expected movement percentage</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">analysis</span><span class="o">.</span><span class="n">first</span><span class="o">[</span><span class="ss">:risk</span><span class="o">]</span><span class="w">       </span><span class="c1"># =&gt; Volatility range</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L236"><code>lib/sqa/data_frame.rb:236</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L263"><code>lib/sqa/data_frame.rb:263</code></a></p>
 </details>
 <hr />
-<h3 id="method_missingmethod_name-args-block"><code>#method_missing(method_name, *args, &amp;block)</code><a class="headerlink" href="#method_missingmethod_name-args-block" title="Permanent link">&para;</a></h3>
-<p>Delegates unknown methods to the underlying Polars DataFrame.
-This allows direct access to Polars methods like filter, select, etc.</p>
+<h3 id="method_missingmethod_name"><code>#method_missing(method_name)</code><a class="headerlink" href="#method_missingmethod_name" title="Permanent link">&para;</a></h3>
+<p>Delegates unknown methods to the underlying {Table}.
+This allows direct access to Table methods like height, filter, sort, etc.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -4228,14 +4208,14 @@ This allows direct access to Polars methods like filter, select, etc.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Object</code></p>
-<p>Result from Polars DataFrame method</p>
+<p>Result from the Table method</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L257"><code>lib/sqa/data_frame.rb:257</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L283"><code>lib/sqa/data_frame.rb:283</code></a></p>
 </details>
 <hr />
-<h3 id="respond_to_missingmethod_name-include_private-false"><code>#respond_to_missing?(method_name, include_private = false)</code><a class="headerlink" href="#respond_to_missingmethod_name-include_private-false" title="Permanent link">&para;</a></h3>
+<h3 id="respond_to_missingmethod_name"><code>#respond_to_missing?(method_name)</code><a class="headerlink" href="#respond_to_missingmethod_name" title="Permanent link">&para;</a></h3>
 <p>Checks if the DataFrame responds to a method.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
@@ -4253,11 +4233,6 @@ This allows direct access to Polars methods like filter, select, etc.</p>
 <td><code>Symbol</code></td>
 <td>Method name to check</td>
 </tr>
-<tr>
-<td><code>include_private</code></td>
-<td><code>Boolean</code></td>
-<td>Include private methods</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -4268,7 +4243,7 @@ This allows direct access to Polars methods like filter, select, etc.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L267"><code>lib/sqa/data_frame.rb:267</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L292"><code>lib/sqa/data_frame.rb:292</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

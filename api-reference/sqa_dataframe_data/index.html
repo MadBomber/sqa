@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2792,6 +2762,34 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#class-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏭 Class Methods
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🏭 Class Methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#attributes_fromhash-default_source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .attributes_from(hash, default_source:)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#instance-methods" class="md-nav__link">
@@ -2949,10 +2947,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#to_jsonargs" class="md-nav__link">
+  <a href="#to_json" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #to_json(*args)
+        #to_json()
       
     </span>
   </a>
@@ -3133,6 +3131,45 @@ name, exchange, data source, technical indicators, and company overview.</p>
 <p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L23"><code>lib/sqa/data_frame/data.rb:23</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
+<h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
+<h3 id="attributes_fromhash-default_source"><code>.attributes_from(hash, default_source:)</code><a class="headerlink" href="#attributes_fromhash-default_source" title="Permanent link">&para;</a></h3>
+<p>Reads the attributes from a (JSON) hash with String or Symbol keys.
+A missing source falls back to default_source and a String source
+becomes a Symbol; missing indicators/overview become {}.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hash</code></td>
+<td><code>Hash</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>default_source</code></td>
+<td><code>Symbol</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Hash{Symbol =&gt; Object}</code></p>
+<p>keyed by ATTRIBUTES</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L75"><code>lib/sqa/data_frame/data.rb:75</code></a></p>
+</details>
+<hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
 <h3 id="ticker"><code>#ticker()</code><a class="headerlink" href="#ticker" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
@@ -3342,10 +3379,10 @@ name, exchange, data source, technical indicators, and company overview.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L52"><code>lib/sqa/data_frame/data.rb:52</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L55"><code>lib/sqa/data_frame/data.rb:55</code></a></p>
 </details>
 <hr />
-<h3 id="to_jsonargs"><code>#to_json(*args)</code><a class="headerlink" href="#to_jsonargs" title="Permanent link">&para;</a></h3>
+<h3 id="to_json"><code>#to_json()</code><a class="headerlink" href="#to_json" title="Permanent link">&para;</a></h3>
 <p>Serialize to JSON string</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
@@ -3354,7 +3391,7 @@ name, exchange, data source, technical indicators, and company overview.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L78"><code>lib/sqa/data_frame/data.rb:78</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L89"><code>lib/sqa/data_frame/data.rb:89</code></a></p>
 </details>
 <hr />
 <h3 id="to_h"><code>#to_h()</code><a class="headerlink" href="#to_h" title="Permanent link">&para;</a></h3>
@@ -3366,7 +3403,7 @@ name, exchange, data source, technical indicators, and company overview.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L85"><code>lib/sqa/data_frame/data.rb:85</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L96"><code>lib/sqa/data_frame/data.rb:96</code></a></p>
 </details>
 <hr />
 <h3 id="to_s"><code>#to_s()</code><a class="headerlink" href="#to_s" title="Permanent link">&para;</a></h3>
@@ -3378,7 +3415,7 @@ name, exchange, data source, technical indicators, and company overview.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L99"><code>lib/sqa/data_frame/data.rb:99</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L110"><code>lib/sqa/data_frame/data.rb:110</code></a></p>
 </details>
 <hr />
 <h3 id="inspect"><code>#inspect()</code><a class="headerlink" href="#inspect" title="Permanent link">&para;</a></h3>
@@ -3390,7 +3427,7 @@ name, exchange, data source, technical indicators, and company overview.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L102"><code>lib/sqa/data_frame/data.rb:102</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L113"><code>lib/sqa/data_frame/data.rb:113</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

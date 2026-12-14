@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2817,6 +2787,72 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#level_signalrsi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .level_signal(rsi)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rsi_from_pricesvector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .rsi_from_prices(vector)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#latestraw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .latest(raw)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prices_with_at_leastvector-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .prices_with_at_least(vector, count)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moving_average_traderaw-prices-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .moving_average_trade(raw, prices, period)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#price_vs_averageprice-average" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .price_vs_average(price, average)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#trade_againstvector" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2898,26 +2934,117 @@
 <h1 id="sqastrategyrsi">📦 SQA::Strategy::RSI<a class="headerlink" href="#sqastrategyrsi" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L5"><code>lib/sqa/strategy/rsi.rb:5</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L6"><code>lib/sqa/strategy/rsi.rb:6</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
 <h3 id="tradevector"><code>.trade(vector)</code><a class="headerlink" href="#tradevector" title="Permanent link">&para;</a></h3>
+<p>Buy when oversold, sell when overbought.</p>
+<p>Accepts two vector shapes:
+  * legacy pre-classified hash: vector.rsi = { trend: :over_sold | :over_bought }
+  * numeric: vector.rsi is the latest RSI value (Backtest) or the RSI series
+    (Stream); falls back to computing RSI(14) from vector.prices.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L8"><code>lib/sqa/strategy/rsi.rb:8</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L21"><code>lib/sqa/strategy/rsi.rb:21</code></a></p>
+</details>
+<hr />
+<h3 id="level_signalrsi"><code>.level_signal(rsi)</code><a class="headerlink" href="#level_signalrsi" title="Permanent link">&para;</a></h3>
+<p>Signal from a numeric RSI value; nil (not enough data) holds.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L30"><code>lib/sqa/strategy/rsi.rb:30</code></a></p>
+</details>
+<hr />
+<h3 id="rsi_from_pricesvector"><code>.rsi_from_prices(vector)</code><a class="headerlink" href="#rsi_from_pricesvector" title="Permanent link">&para;</a></h3>
+<p>RSI(14) from the vector's price history, or nil if there isn't enough data.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/rsi.rb#L40"><code>lib/sqa/strategy/rsi.rb:40</code></a></p>
+</details>
+<hr />
+<h3 id="latestraw"><code>.latest(raw)</code><a class="headerlink" href="#latestraw" title="Permanent link">&para;</a></h3>
+<p>Reduce a raw indicator value to a single Float so strategies work whether
+they are handed the latest value (Backtest) or the full series (Stream).
+Returns nil for anything non-numeric (e.g. a legacy { trend: } hash).</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L15"><code>lib/sqa/strategy/common.rb:15</code></a></p>
+</details>
+<hr />
+<h3 id="prices_with_at_leastvector-count"><code>.prices_with_at_least(vector, count)</code><a class="headerlink" href="#prices_with_at_leastvector-count" title="Permanent link">&para;</a></h3>
+<p>The vector's price history when it holds at least +count+ prices,
+otherwise nil.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L24"><code>lib/sqa/strategy/common.rb:24</code></a></p>
+</details>
+<hr />
+<h3 id="moving_average_traderaw-prices-period"><code>.moving_average_trade(raw, prices, period)</code><a class="headerlink" href="#moving_average_traderaw-prices-period" title="Permanent link">&para;</a></h3>
+<p>Shared trend-following logic for moving-average strategies (SMA/EMA).</p>
+<p>Accepts two vector shapes via +raw+ (the strategy's indicator value read
+off the vector):
+  * legacy pre-classified hash: { trend: :up | :down }
+  * numeric latest value or full series; otherwise the moving average is
+    computed from +prices+ via the given block. Price above its moving
+    average is an uptrend (buy); below is a downtrend (sell).</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw</code></td>
+<td><code>Hash, Numeric, Array, nil</code></td>
+<td>indicator value off the vector</td>
+</tr>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Numeric&gt;, nil</code></td>
+<td>price history</td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td><code>Integer</code></td>
+<td>moving-average period</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+<p>:buy, :sell, or :hold</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L45"><code>lib/sqa/strategy/common.rb:45</code></a></p>
+</details>
+<hr />
+<h3 id="price_vs_averageprice-average"><code>.price_vs_average(price, average)</code><a class="headerlink" href="#price_vs_averageprice-average" title="Permanent link">&para;</a></h3>
+<p>Price above its moving average is an uptrend (:buy), below is a
+downtrend (:sell); equal or missing values hold.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L54"><code>lib/sqa/strategy/common.rb:54</code></a></p>
 </details>
 <hr />
 <h3 id="trade_againstvector"><code>.trade_against(vector)</code><a class="headerlink" href="#trade_againstvector" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L9"><code>lib/sqa/strategy/common.rb:9</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L63"><code>lib/sqa/strategy/common.rb:63</code></a></p>
 </details>
 <hr />
 <h3 id="desc"><code>.desc()</code><a class="headerlink" href="#desc" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L23"><code>lib/sqa/strategy/common.rb:23</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L77"><code>lib/sqa/strategy/common.rb:77</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

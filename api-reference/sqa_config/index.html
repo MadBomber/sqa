@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2933,6 +2903,50 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#database_filename" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #database_filename()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database_filenamevalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #database_filename=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#portfolio_database_filename" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #portfolio_database_filename()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#portfolio_database_filenamevalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #portfolio_database_filename=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#portfolio_filename" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3087,10 +3101,32 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#initializea_hash" class="md-nav__link">
+  <a href="#price_recheck_minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #initialize(a_hash = {})
+        #price_recheck_minutes()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#price_recheck_minutesvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #price_recheck_minutes=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#initializesource-nil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #initialize(source = nil)
       
     </span>
   </a>
@@ -3214,6 +3250,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#database_filename-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 database_filename read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#portfolio_database_filename-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 portfolio_database_filename read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#portfolio_filename-readwrite" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3290,6 +3348,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#price_recheck_minutes-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 price_recheck_minutes read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3339,18 +3408,21 @@
 <h1 id="sqaconfig">📦 SQA::Config<a class="headerlink" href="#sqaconfig" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p class="admonition-title">Description</p>
-<p>Configuration class for SQA settings.
-Extends Hashie::Dash for property-based configuration with coercion.</p>
+<p>Configuration class for SQA settings.</p>
+<p>Subclasses {MywayConfig::Base} so that configuration is sourced from the
+bundled defaults, XDG user config, project config, and environment
+variables automatically, while retaining the historical SQA public API
+(property translations, boolean coercion, file load/dump).</p>
 </div>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
-<p><strong>Inherits from:</strong> <code>Hashie::Dash</code></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+<p><strong>Inherits from:</strong> <code>MywayConfig::Base</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
 <h3 id="reset"><code>.reset()</code><a class="headerlink" href="#reset" title="Permanent link">&para;</a></h3>
-<p>Resets the configuration to default values.
-Creates a new Config instance and assigns it to SQA.config.</p>
+<p>Resets the configuration to freshly-loaded values and assigns it to
+SQA.config.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>SQA::Config</code></p>
@@ -3358,7 +3430,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L255"><code>lib/sqa/config.rb:255</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L269"><code>lib/sqa/config.rb:269</code></a></p>
 </details>
 <hr />
 <h3 id="initialized"><code>.initialized?()</code><a class="headerlink" href="#initialized" title="Permanent link">&para;</a></h3>
@@ -3370,7 +3442,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L263"><code>lib/sqa/config.rb:263</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L277"><code>lib/sqa/config.rb:277</code></a></p>
 </details>
 <hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
@@ -3382,7 +3454,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="commandvalue"><code>#command=(value)</code><a class="headerlink" href="#commandvalue" title="Permanent link">&para;</a></h3>
@@ -3393,51 +3465,51 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="config_file"><code>#config_file()</code><a class="headerlink" href="#config_file" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String, nil</code></p>
-<p>Path to configuration file</p>
+<p>Path to an explicit configuration file</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="config_filevalue"><code>#config_file=(value)</code><a class="headerlink" href="#config_filevalue" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String, nil</code></p>
-<p>Path to configuration file</p>
+<p>Path to an explicit configuration file</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="dump_config"><code>#dump_config()</code><a class="headerlink" href="#dump_config" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String, nil</code></p>
-<p>Path to dump current configuration</p>
+<p>Path to dump the current configuration</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="dump_configvalue"><code>#dump_config=(value)</code><a class="headerlink" href="#dump_configvalue" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String, nil</code></p>
-<p>Path to dump current configuration</p>
+<p>Path to dump the current configuration</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="data_dir"><code>#data_dir()</code><a class="headerlink" href="#data_dir" title="Permanent link">&para;</a></h3>
@@ -3448,7 +3520,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="data_dirvalue"><code>#data_dir=(value)</code><a class="headerlink" href="#data_dirvalue" title="Permanent link">&para;</a></h3>
@@ -3459,51 +3531,95 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="database_filename"><code>#database_filename()</code><a class="headerlink" href="#database_filename" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>Market database filename, relative to data_dir (default: sqa.db)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="database_filenamevalue"><code>#database_filename=(value)</code><a class="headerlink" href="#database_filenamevalue" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>Market database filename, relative to data_dir (default: sqa.db)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="portfolio_database_filename"><code>#portfolio_database_filename()</code><a class="headerlink" href="#portfolio_database_filename" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>Portfolio database filename, relative to data_dir (default: portfolio.db)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="portfolio_database_filenamevalue"><code>#portfolio_database_filename=(value)</code><a class="headerlink" href="#portfolio_database_filenamevalue" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>String</code></p>
+<p>Portfolio database filename, relative to data_dir (default: portfolio.db)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="portfolio_filename"><code>#portfolio_filename()</code><a class="headerlink" href="#portfolio_filename" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String</code></p>
-<p>Portfolio CSV filename (default: portfolio.csv)</p>
+<p>Portfolio CSV filename for import/export (default: portfolio.csv)</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="portfolio_filenamevalue"><code>#portfolio_filename=(value)</code><a class="headerlink" href="#portfolio_filenamevalue" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String</code></p>
-<p>Portfolio CSV filename (default: portfolio.csv)</p>
+<p>Portfolio CSV filename for import/export (default: portfolio.csv)</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="trades_filename"><code>#trades_filename()</code><a class="headerlink" href="#trades_filename" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String</code></p>
-<p>Trades CSV filename (default: trades.csv)</p>
+<p>Trades CSV filename for import/export (default: trades.csv)</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="trades_filenamevalue"><code>#trades_filename=(value)</code><a class="headerlink" href="#trades_filenamevalue" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>String</code></p>
-<p>Trades CSV filename (default: trades.csv)</p>
+<p>Trades CSV filename for import/export (default: trades.csv)</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="log_level"><code>#log_level()</code><a class="headerlink" href="#log_level" title="Permanent link">&para;</a></h3>
@@ -3514,7 +3630,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="log_levelvalue"><code>#log_level=(value)</code><a class="headerlink" href="#log_levelvalue" title="Permanent link">&para;</a></h3>
@@ -3525,7 +3641,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="debug"><code>#debug()</code><a class="headerlink" href="#debug" title="Permanent link">&para;</a></h3>
@@ -3536,7 +3652,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="debugvalue"><code>#debug=(value)</code><a class="headerlink" href="#debugvalue" title="Permanent link">&para;</a></h3>
@@ -3547,7 +3663,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="verbose"><code>#verbose()</code><a class="headerlink" href="#verbose" title="Permanent link">&para;</a></h3>
@@ -3558,7 +3674,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="verbosevalue"><code>#verbose=(value)</code><a class="headerlink" href="#verbosevalue" title="Permanent link">&para;</a></h3>
@@ -3569,7 +3685,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="plotting_library"><code>#plotting_library()</code><a class="headerlink" href="#plotting_library" title="Permanent link">&para;</a></h3>
@@ -3580,7 +3696,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="plotting_libraryvalue"><code>#plotting_library=(value)</code><a class="headerlink" href="#plotting_libraryvalue" title="Permanent link">&para;</a></h3>
@@ -3591,7 +3707,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="lazy_update"><code>#lazy_update()</code><a class="headerlink" href="#lazy_update" title="Permanent link">&para;</a></h3>
@@ -3602,7 +3718,7 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
 <h3 id="lazy_updatevalue"><code>#lazy_update=(value)</code><a class="headerlink" href="#lazy_updatevalue" title="Permanent link">&para;</a></h3>
@@ -3613,12 +3729,33 @@ Creates a new Config instance and assigns it to SQA.config.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54"><code>lib/sqa/config.rb:54</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
 </details>
 <hr />
-<h3 id="initializea_hash"><code>#initialize(a_hash = {})</code><a class="headerlink" href="#initializea_hash" title="Permanent link">&para;</a></h3>
-<p>Creates a new Config instance with optional initial values.
-Automatically applies environment variable overrides.</p>
+<h3 id="price_recheck_minutes"><code>#price_recheck_minutes()</code><a class="headerlink" href="#price_recheck_minutes" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+<p>Minutes before re-asking a price source about a ticker (default: 30; 0 disables)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="price_recheck_minutesvalue"><code>#price_recheck_minutes=(value)</code><a class="headerlink" href="#price_recheck_minutesvalue" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Integer</code></p>
+<p>Minutes before re-asking a price source about a ticker (default: 30; 0 disables)</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72"><code>lib/sqa/config.rb:72</code></a></p>
+</details>
+<hr />
+<h3 id="initializesource-nil"><code>#initialize(source = nil)</code><a class="headerlink" href="#initializesource-nil" title="Permanent link">&para;</a></h3>
+<p>Creates a new Config instance.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3631,13 +3768,18 @@ Automatically applies environment variable overrides.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>a_hash</code></td>
-<td><code>Hash</code></td>
-<td>Initial configuration values</td>
+<td><code>source</code></td>
+<td><code>nil, String, Pathname, Hash</code></td>
+<td>configuration source</td>
 </tr>
 </tbody>
 </table>
 </div>
+<ul>
+<li>nil: bundled defaults + XDG/project/env overrides</li>
+<li>String/Pathname: path to a YAML config file</li>
+<li>Hash: programmatic overrides (legacy keys are translated) |</li>
+</ul>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Config</code></p>
@@ -3645,7 +3787,7 @@ Automatically applies environment variable overrides.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L120"><code>lib/sqa/config.rb:120</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L138"><code>lib/sqa/config.rb:138</code></a></p>
 </details>
 <hr />
 <h3 id="debug_1"><code>#debug?()</code><a class="headerlink" href="#debug_1" title="Permanent link">&para;</a></h3>
@@ -3657,7 +3799,7 @@ Automatically applies environment variable overrides.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L127"><code>lib/sqa/config.rb:127</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L145"><code>lib/sqa/config.rb:145</code></a></p>
 </details>
 <hr />
 <h3 id="verbose_1"><code>#verbose?()</code><a class="headerlink" href="#verbose_1" title="Permanent link">&para;</a></h3>
@@ -3669,43 +3811,42 @@ Automatically applies environment variable overrides.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L131"><code>lib/sqa/config.rb:131</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L149"><code>lib/sqa/config.rb:149</code></a></p>
 </details>
 <hr />
 <h3 id="from_file"><code>#from_file()</code><a class="headerlink" href="#from_file" title="Permanent link">&para;</a></h3>
-<p>Loads configuration from a file.
-Supports YAML (.yml, .yaml), TOML (.toml), and JSON (.json) formats.</p>
+<p>Loads configuration from the file named by {#config_file}.
+Supports YAML (.yml, .yaml), TOML (.toml), and JSON (.json).</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>void</code></p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L141"><code>lib/sqa/config.rb:141</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L158"><code>lib/sqa/config.rb:158</code></a></p>
 </details>
 <hr />
 <h3 id="dump_file"><code>#dump_file()</code><a class="headerlink" href="#dump_file" title="Permanent link">&para;</a></h3>
-<p>Writes current configuration to a file.
-Format is determined by file extension.</p>
+<p>Writes the current configuration to the file named by {#config_file}.
+Format is determined by the file extension.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>void</code></p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L178"><code>lib/sqa/config.rb:178</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L177"><code>lib/sqa/config.rb:177</code></a></p>
 </details>
 <hr />
 <h3 id="inject_additional_properties"><code>#inject_additional_properties()</code><a class="headerlink" href="#inject_additional_properties" title="Permanent link">&para;</a></h3>
-<p>Injects additional properties from plugins.
-Allows external code to register new configuration options.</p>
+<p>Injects additional properties registered by plugins.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>void</code></p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L206"><code>lib/sqa/config.rb:206</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L199"><code>lib/sqa/config.rb:199</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
@@ -3713,6 +3854,8 @@ Allows external code to register new configuration options.</p>
 <h3 id="config_file-readwrite">🔄 <code>config_file</code> <small>read/write</small><a class="headerlink" href="#config_file-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="dump_config-readwrite">🔄 <code>dump_config</code> <small>read/write</small><a class="headerlink" href="#dump_config-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="data_dir-readwrite">🔄 <code>data_dir</code> <small>read/write</small><a class="headerlink" href="#data_dir-readwrite" title="Permanent link">&para;</a></h3>
+<h3 id="database_filename-readwrite">🔄 <code>database_filename</code> <small>read/write</small><a class="headerlink" href="#database_filename-readwrite" title="Permanent link">&para;</a></h3>
+<h3 id="portfolio_database_filename-readwrite">🔄 <code>portfolio_database_filename</code> <small>read/write</small><a class="headerlink" href="#portfolio_database_filename-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="portfolio_filename-readwrite">🔄 <code>portfolio_filename</code> <small>read/write</small><a class="headerlink" href="#portfolio_filename-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="trades_filename-readwrite">🔄 <code>trades_filename</code> <small>read/write</small><a class="headerlink" href="#trades_filename-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="log_level-readwrite">🔄 <code>log_level</code> <small>read/write</small><a class="headerlink" href="#log_level-readwrite" title="Permanent link">&para;</a></h3>
@@ -3720,6 +3863,7 @@ Allows external code to register new configuration options.</p>
 <h3 id="verbose-readwrite">🔄 <code>verbose</code> <small>read/write</small><a class="headerlink" href="#verbose-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="plotting_library-readwrite">🔄 <code>plotting_library</code> <small>read/write</small><a class="headerlink" href="#plotting_library-readwrite" title="Permanent link">&para;</a></h3>
 <h3 id="lazy_update-readwrite">🔄 <code>lazy_update</code> <small>read/write</small><a class="headerlink" href="#lazy_update-readwrite" title="Permanent link">&para;</a></h3>
+<h3 id="price_recheck_minutes-readwrite">🔄 <code>price_recheck_minutes</code> <small>read/write</small><a class="headerlink" href="#price_recheck_minutes-readwrite" title="Permanent link">&para;</a></h3>
 
 
 

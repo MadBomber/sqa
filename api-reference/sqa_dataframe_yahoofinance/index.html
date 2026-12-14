@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2806,10 +2776,153 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#recentticker" class="md-nav__link">
+  <a href="#cookie" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .recent(ticker)
+        .cookie()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cookievalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .cookie=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crumb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .crumb()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crumbvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .crumb=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auth_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .auth_at()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auth_atvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .auth_at=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate_limited_until" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .rate_limited_until()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate_limited_untilvalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .rate_limited_until=(value)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate_limitednow-timenow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .rate_limited!(now = Time.now)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cooling_downnow-timenow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .cooling_down?(now = Time.now)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check_rate_limitnow-timenow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .check_rate_limit!(now = Time.now)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recentticker-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .recent(ticker, **window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ensure_dailyticker-rows-max_gap-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .ensure_daily!(ticker, rows, max_gap: = 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rows_from_chartresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .rows_from_chart(result)
       
     </span>
   </a>
@@ -2829,6 +2942,56 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="📝 Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cookie-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 cookie read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crumb-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 crumb read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auth_at-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 auth_at read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate_limited_until-readwrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔄 rate_limited_until read/write
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2876,20 +3039,296 @@
 <h1 id="sqadataframeyahoofinance">📦 SQA::DataFrame::YahooFinance<a class="headerlink" href="#sqadataframeyahoofinance" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L13"><code>lib/sqa/data_frame/yahoo_finance.rb:13</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L33"><code>lib/sqa/data_frame/yahoo_finance.rb:33</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="class-methods">🏭 Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h2>
-<h3 id="recentticker"><code>.recent(ticker)</code><a class="headerlink" href="#recentticker" title="Permanent link">&para;</a></h3>
-<p>Scrape the Yahoo Finance website to get recent
-historical prices for a specific ticker
-returns a Polars DataFrame</p>
+<h3 id="cookie"><code>.cookie()</code><a class="headerlink" href="#cookie" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute cookie.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L40"><code>lib/sqa/data_frame/yahoo_finance.rb:40</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="cookievalue"><code>.cookie=(value)</code><a class="headerlink" href="#cookievalue" title="Permanent link">&para;</a></h3>
+<p>Sets the attribute cookie</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td><code>Any</code></td>
+<td>the value to set the attribute cookie to.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="crumb"><code>.crumb()</code><a class="headerlink" href="#crumb" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute crumb.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="crumbvalue"><code>.crumb=(value)</code><a class="headerlink" href="#crumbvalue" title="Permanent link">&para;</a></h3>
+<p>Sets the attribute crumb</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td><code>Any</code></td>
+<td>the value to set the attribute crumb to.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="auth_at"><code>.auth_at()</code><a class="headerlink" href="#auth_at" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute auth_at.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="auth_atvalue"><code>.auth_at=(value)</code><a class="headerlink" href="#auth_atvalue" title="Permanent link">&para;</a></h3>
+<p>Sets the attribute auth_at</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td><code>Any</code></td>
+<td>the value to set the attribute auth_at to.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L81"><code>lib/sqa/data_frame/yahoo_finance.rb:81</code></a></p>
+</details>
+<hr />
+<h3 id="rate_limited_until"><code>.rate_limited_until()</code><a class="headerlink" href="#rate_limited_until" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Time, nil</code></p>
+<p>when the current rate-limit cool-down ends</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L84"><code>lib/sqa/data_frame/yahoo_finance.rb:84</code></a></p>
+</details>
+<hr />
+<h3 id="rate_limited_untilvalue"><code>.rate_limited_until=(value)</code><a class="headerlink" href="#rate_limited_untilvalue" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Time, nil</code></p>
+<p>when the current rate-limit cool-down ends</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L84"><code>lib/sqa/data_frame/yahoo_finance.rb:84</code></a></p>
+</details>
+<hr />
+<h3 id="rate_limitednow-timenow"><code>.rate_limited!(now = Time.now)</code><a class="headerlink" href="#rate_limitednow-timenow" title="Permanent link">&para;</a></h3>
+<p>Starts a cool-down: every request fails at once until it ends.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>now</code></td>
+<td><code>Time</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Time</code></p>
+<p>when the cool-down ends</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L90"><code>lib/sqa/data_frame/yahoo_finance.rb:90</code></a></p>
+</details>
+<hr />
+<h3 id="cooling_downnow-timenow"><code>.cooling_down?(now = Time.now)</code><a class="headerlink" href="#cooling_downnow-timenow" title="Permanent link">&para;</a></h3>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>now</code></td>
+<td><code>Time</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Boolean</code></p>
+<p>true while a cool-down is running</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L96"><code>lib/sqa/data_frame/yahoo_finance.rb:96</code></a></p>
+</details>
+<hr />
+<h3 id="check_rate_limitnow-timenow"><code>.check_rate_limit!(now = Time.now)</code><a class="headerlink" href="#check_rate_limitnow-timenow" title="Permanent link">&para;</a></h3>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>now</code></td>
+<td><code>Time</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>void</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L104"><code>lib/sqa/data_frame/yahoo_finance.rb:104</code></a></p>
+</details>
+<hr />
+<h3 id="recentticker-window"><code>.recent(ticker, **window)</code><a class="headerlink" href="#recentticker-window" title="Permanent link">&para;</a></h3>
+<p>Get recent daily data from Yahoo Finance.</p>
+<p>ticker    String  the security to retrieve (e.g. "AAPL")
+window    Hash    full: (full available history rather than the last
+                  COMPACT_DAYS) / from_date: (fetch data strictly AFTER
+                  this date, for incremental updates; overrides the
+                  compact window); see FetchWindow</p>
+<p>Returns: SQA::DataFrame sorted ASCENDING (oldest to newest) for TA-Lib.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L122"><code>lib/sqa/data_frame/yahoo_finance.rb:122</code></a></p>
+</details>
+<hr />
+<h3 id="ensure_dailyticker-rows-max_gap-5"><code>.ensure_daily!(ticker, rows, max_gap: = 5)</code><a class="headerlink" href="#ensure_dailyticker-rows-max_gap-5" title="Permanent link">&para;</a></h3>
+<p>Raises unless <code>rows</code> really are daily bars.</p>
+<p>Yahoo answers a 1d request with coarser data rather than an error when it
+decides the window is too wide, so granularity has to be checked rather
+than trusted -- weekly bars stored as daily would silently corrupt every
+indicator computed from them. The median gap is used because a genuine
+daily series still contains long holiday breaks.</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ticker</code></td>
+<td><code>String</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>rows</code></td>
+<td><code>Array&lt;Hash&gt;</code></td>
+<td rows_from_chart>rows from</td>
+</tr>
+<tr>
+<td><code>max_gap</code></td>
+<td><code>Integer</code></td>
+<td>largest plausible median gap, in days, between</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>consecutive daily bars: a three-day weekend plus stacked holidays |</p>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>void</code></p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L178"><code>lib/sqa/data_frame/yahoo_finance.rb:178</code></a></p>
+</details>
+<hr />
+<h3 id="rows_from_chartresult"><code>.rows_from_chart(result)</code><a class="headerlink" href="#rows_from_chartresult" title="Permanent link">&para;</a></h3>
+<p>Convert one chart() result into an array of row Hashes ready for
+SQA::DataFrame.new, using SQA's canonical column names directly.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/yahoo_finance.rb#L201"><code>lib/sqa/data_frame/yahoo_finance.rb:201</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
+<h3 id="cookie-readwrite">🔄 <code>cookie</code> <small>read/write</small><a class="headerlink" href="#cookie-readwrite" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute cookie.</p>
+<h3 id="crumb-readwrite">🔄 <code>crumb</code> <small>read/write</small><a class="headerlink" href="#crumb-readwrite" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute crumb.</p>
+<h3 id="auth_at-readwrite">🔄 <code>auth_at</code> <small>read/write</small><a class="headerlink" href="#auth_at-readwrite" title="Permanent link">&para;</a></h3>
+<p>Returns the value of attribute auth_at.</p>
+<h3 id="rate_limited_until-readwrite">🔄 <code>rate_limited_until</code> <small>read/write</small><a class="headerlink" href="#rate_limited_until-readwrite" title="Permanent link">&para;</a></h3>
 
 
 

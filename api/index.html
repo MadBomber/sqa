@@ -2628,8 +2628,6 @@
       
         
       
-        
-      
     
     
     
@@ -2690,34 +2688,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2884,6 +2854,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#sqafmp_api_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQA.fmp_api_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sqadebug-sqaverbose" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2929,10 +2910,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sqastocknewticker-source-fmp" class="md-nav__link">
+  <a href="#sqastocknewticker-source-fmp-store-nil" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SQA::Stock.new(ticker:, source: :fmp)
+        SQA::Stock.new(ticker:, source: :fmp, store: nil)
       
     </span>
   </a>
@@ -2983,6 +2964,17 @@
     <span class="md-ellipsis">
       
         #update
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge_fmp_overviewinclude_executives-true-include_dividends-true" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #merge_fmp_overview(include_executives: true, include_dividends: true)
       
     </span>
   </a>
@@ -3113,10 +3105,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#columns-keys" class="md-nav__link">
+  <a href="#columns-keys-vectors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #columns / #keys
+        #columns / #keys / #vectors
       
     </span>
   </a>
@@ -3179,6 +3171,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#to_aofh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #to_aofh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#appendother_df-concatother_df" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3190,10 +3193,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#concat_and_deduplicateother_df-sort_column-timestamp" class="md-nav__link">
+  <a href="#concat_and_deduplicateother_df-sort_column-timestamp-descending-false" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #concat_and_deduplicate!(other_df, sort_column: "timestamp")
+        #concat_and_deduplicate!(other_df, sort_column: "timestamp", descending: false)
       
     </span>
   </a>
@@ -3223,10 +3226,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fplcolumn-fpop" class="md-nav__link">
+  <a href="#fplcolumn-adj_close_price-fpop-14" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #fpl(column:, fpop:)
+        #fpl(column: "adj_close_price", fpop: 14)
       
     </span>
   </a>
@@ -3234,10 +3237,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fpl_analysiscolumn-fpop" class="md-nav__link">
+  <a href="#fpl_analysiscolumn-adj_close_price-fpop-14" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #fpl_analysis(column:, fpop:)
+        #fpl_analysis(column: "adj_close_price", fpop: 14)
       
     </span>
   </a>
@@ -3468,10 +3471,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sqaportfolionewinitial_cash-commission-00" class="md-nav__link">
+  <a href="#sqaportfolionewinitial_cash-10_0000-commission-00" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SQA::Portfolio.new(initial_cash:, commission: 0.0)
+        SQA::Portfolio.new(initial_cash: 10_000.0, commission: 0.0)
       
     </span>
   </a>
@@ -3507,10 +3510,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#buyticker-shares-price" class="md-nav__link">
+  <a href="#buyticker-shares-price-date-datetoday" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #buy(ticker, shares:, price:)
+        #buy(ticker, shares:, price:, date: Date.today)
       
     </span>
   </a>
@@ -3518,10 +3521,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#sellticker-shares-price" class="md-nav__link">
+  <a href="#sellticker-shares-price-date-datetoday" class="md-nav__link">
     <span class="md-ellipsis">
       
-        #sell(ticker, shares:, price:)
+        #sell(ticker, shares:, price:, date: Date.today)
       
     </span>
   </a>
@@ -3574,10 +3577,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sqabacktestnewstock-strategy-initial_capital-10_000-commission-00" class="md-nav__link">
+  <a href="#sqabacktestnewstock-strategy-start_date-nil-end_date-nil-initial_capital-10_0000-commission-00-position_size-all_cash" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SQA::Backtest.new(stock:, strategy:, initial_capital: 10_000, commission: 0.0)
+        SQA::Backtest.new(stock:, strategy:, start_date: nil, end_date: nil, initial_capital: 10_000.0, commission: 0.0, position_size: :all_cash)
       
     </span>
   </a>
@@ -3835,6 +3838,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#ratelimiterror" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RateLimitError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#notimplemented" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3967,7 +3981,7 @@
 </tr>
 <tr>
 <td><a href="#sqadataframe">SQA::DataFrame</a></td>
-<td>High-performance data structures</td>
+<td>Columnar time series container</td>
 </tr>
 <tr>
 <td><a href="#sqastrategy">SQA::Strategy</a></td>
@@ -3998,14 +4012,14 @@
 <h4 id="sqainitargv-argv"><code>SQA.init(argv = ARGV)</code><a class="headerlink" href="#sqainitargv-argv" title="Permanent link">&para;</a></h4>
 <p>Initializes the SQA library. Should be called once at application startup.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># Or with arguments</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="s2">"--debug"</span><span class="p">)</span>
 </span></code></pre></div>
+<p>It expands a leading <code>~</code> in <code>config.data_dir</code> (so set a <code>~</code> path before calling <code>init</code>). The <code>argv</code> argument is accepted for compatibility but currently has no effect (there is no CLI to parse it); set options through <code>SQA.config</code> instead.</p>
 <p><strong>Returns:</strong> <code>SQA::Config</code> - The configuration instance</p>
 <h4 id="sqaconfig"><code>SQA.config</code><a class="headerlink" href="#sqaconfig" title="Permanent link">&para;</a></h4>
 <p>Returns the current configuration object.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/my_data"</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/Users/you/my_data"</span><span class="w">  </span><span class="c1"># use a full path; ~ is only expanded by SQA.init</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">debug</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kp">true</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">lazy_update</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kp">true</span><span class="w">               </span><span class="c1"># use stored prices, don't ask a source for new bars</span>
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>SQA::Config</code></p>
 <h4 id="sqadata_dir"><code>SQA.data_dir</code><a class="headerlink" href="#sqadata_dir" title="Permanent link">&para;</a></h4>
@@ -4014,29 +4028,36 @@
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>Pathname</code></p>
 <h4 id="sqaav_api_key"><code>SQA.av_api_key</code><a class="headerlink" href="#sqaav_api_key" title="Permanent link">&para;</a></h4>
-<p>Returns the Alpha Vantage API key from environment variables.</p>
+<p>Returns the Alpha Vantage API key from the <code>AV_API_KEY</code> or <code>ALPHAVANTAGE_API_KEY</code> environment variable. <code>SQA.av_api_key = key</code> sets it programmatically.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">av_api_key</span>
+</span></code></pre></div>
+<p><strong>Returns:</strong> <code>String</code>
+<strong>Raises:</strong> <code>SQA::ConfigurationError</code> if not set</p>
+<h4 id="sqafmp_api_key"><code>SQA.fmp_api_key</code><a class="headerlink" href="#sqafmp_api_key" title="Permanent link">&para;</a></h4>
+<p>Returns the Financial Modeling Prep API key from the <code>FMP_API_KEY</code> environment variable (needed by the default <code>:fmp</code> price source and by <code>SQA::FMP</code>). <code>SQA.fmp_api_key = key</code> sets it programmatically.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">fmp_api_key</span>
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>String</code>
 <strong>Raises:</strong> <code>SQA::ConfigurationError</code> if not set</p>
 <h4 id="sqadebug-sqaverbose"><code>SQA.debug?</code> / <code>SQA.verbose?</code><a class="headerlink" href="#sqadebug-sqaverbose" title="Permanent link">&para;</a></h4>
 <p>Check if debug or verbose mode is enabled.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Debug mode"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">debug?</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">puts</span><span class="w"> </span><span class="s2">"Debug mode"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">debug?</span>
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>Boolean</code></p>
 <hr />
 <h2 id="sqastock">SQA::Stock<a class="headerlink" href="#sqastock" title="Permanent link">&para;</a></h2>
 <p>Represents a stock with historical data and metadata.</p>
 <h3 id="constructor">Constructor<a class="headerlink" href="#constructor" title="Permanent link">&para;</a></h3>
-<h4 id="sqastocknewticker-source-fmp"><code>SQA::Stock.new(ticker:, source: :fmp)</code><a class="headerlink" href="#sqastocknewticker-source-fmp" title="Permanent link">&para;</a></h4>
-<p>Creates a new Stock instance and loads/fetches its data.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:yahoo_finance</span><span class="p">)</span>
+<h4 id="sqastocknewticker-source-fmp-store-nil"><code>SQA::Stock.new(ticker:, source: :fmp, store: nil)</code><a class="headerlink" href="#sqastocknewticker-source-fmp-store-nil" title="Permanent link">&para;</a></h4>
+<p>Creates a new Stock instance. Metadata and daily prices are read from the SQLite market store (<code>SQA::Store.market</code>, <code>sqa.db</code> in <code>SQA.data_dir</code>); new bars are fetched from the source when the store is behind (unless <code>SQA.config.lazy_update</code> is true). If the source fails, <code>FALLBACK_SOURCES</code> (<code>:yahoo_finance</code>, then <code>:alpha_vantage</code>) are tried in order.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'MSFT'</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:yahoo_finance</span><span class="p">)</span>
 </span></code></pre></div>
 <p><strong>Parameters:</strong>
 - <code>ticker</code> (String) - Stock ticker symbol
-- <code>source</code> (Symbol) - Data source (<code>:alpha_vantage</code> or <code>:yahoo_finance</code>)</p>
-<p><strong>Raises:</strong> <code>SQA::DataFetchError</code> if data cannot be fetched</p>
+- <code>source</code> (Symbol) - Data source, one of <code>SQA::Stock::SOURCES</code>: <code>:fmp</code>, <code>:yahoo_finance</code>, <code>:alpha_vantage</code>, <code>:stooq</code> (Stooq is currently unreachable)
+- <code>store</code> (SQA::Store::Market, nil) - Persistence layer; defaults to <code>SQA::Store.market</code></p>
+<p><strong>Raises:</strong> <code>SQA::BadParameterError</code> for an unknown source; <code>SQA::DataFetchError</code> if data cannot be fetched and nothing is stored</p>
 <h3 id="instance-attributes">Instance Attributes<a class="headerlink" href="#instance-attributes" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -4092,33 +4113,35 @@
 <h3 id="instance-methods">Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h3>
 <h4 id="to_s-inspect"><code>#to_s</code> / <code>#inspect</code><a class="headerlink" href="#to_s-inspect" title="Permanent link">&para;</a></h4>
 <p>Returns human-readable string representation.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">stock</span><span class="o">.</span><span class="n">to_s</span><span class="w">  </span><span class="c1"># =&gt; "aapl with 1258 data points from 2019-11-09 to 2024-11-08"</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">stock</span><span class="o">.</span><span class="n">to_s</span><span class="w">  </span><span class="c1"># =&gt; "aapl with 1258 data points from 2019-11-09 to 2024-11-08"</span>
 </span></code></pre></div>
 <h4 id="update"><code>#update</code><a class="headerlink" href="#update" title="Permanent link">&para;</a></h4>
-<p>Updates stock's overview data from API.</p>
+<p>Updates the stock's overview from Alpha Vantage's <code>OVERVIEW</code> endpoint. Errors are only warned about, since the overview is optional.</p>
+<h4 id="merge_fmp_overviewinclude_executives-true-include_dividends-true"><code>#merge_fmp_overview(include_executives: true, include_dividends: true)</code><a class="headerlink" href="#merge_fmp_overviewinclude_executives-true-include_dividends-true" title="Permanent link">&para;</a></h4>
+<p>Merges company fundamentals from FMP (name, sector, CEO, executives, dividends, ...) into <code>overview</code>. Requires <code>FMP_API_KEY</code>.</p>
 <h4 id="save_data"><code>#save_data</code><a class="headerlink" href="#save_data" title="Permanent link">&para;</a></h4>
-<p>Persists metadata to JSON file.</p>
+<p>Persists metadata to the <code>stocks</code> table of the market store.</p>
 <h3 id="class-methods">Class Methods<a class="headerlink" href="#class-methods" title="Permanent link">&para;</a></h3>
 <h4 id="sqastocktop"><code>SQA::Stock.top</code><a class="headerlink" href="#sqastocktop" title="Permanent link">&para;</a></h4>
-<p>Fetches top gainers, losers, and most actively traded stocks.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">top</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">top</span><span class="o">.</span><span class="n">top_gainers</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="nb">puts</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">ticker</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">top</span><span class="o">.</span><span class="n">top_losers</span><span class="o">.</span><span class="n">first</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">top</span><span class="o">.</span><span class="n">most_actively_traded</span>
+<p>Fetches top gainers, losers, and most actively traded stocks from Alpha Vantage (needs an Alpha Vantage key). The result is cached; <code>SQA::Stock.reset_top!</code> clears it.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">top</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">top</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">top</span><span class="o">.</span><span class="n">top_gainers</span><span class="o">.</span><span class="n">each</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="nb">puts</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">ticker</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">top</span><span class="o">.</span><span class="n">top_losers</span><span class="o">.</span><span class="n">first</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">top</span><span class="o">.</span><span class="n">most_actively_traded</span>
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>Hashie::Mash</code> with three arrays</p>
 <h4 id="sqastockconnection-sqastockconnection"><code>SQA::Stock.connection</code> / <code>SQA::Stock.connection=</code><a class="headerlink" href="#sqastockconnection-sqastockconnection" title="Permanent link">&para;</a></h4>
-<p>Get or set the Faraday connection for API requests.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># For testing with mocks</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">connection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mock_connection</span>
+<p>Get or set the Faraday connection used for Alpha Vantage requests (<code>top</code>, <code>update</code>). <code>SQA::Stock.reset_connection!</code> restores the default.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># For testing with mocks</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">connection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mock_connection</span>
 </span></code></pre></div>
 <hr />
 <h2 id="sqadataframe">SQA::DataFrame<a class="headerlink" href="#sqadataframe" title="Permanent link">&para;</a></h2>
-<p>High-performance wrapper around Polars DataFrame.</p>
+<p>Column-oriented container for time series data, backed by the pure-Ruby, immutable <code>SQA::DataFrame::Table</code>. Unknown methods are delegated to the Table (<code>head</code>, <code>tail</code>, <code>filter</code>, <code>sort</code>, ...). See <a href="dataframe/">DataFrame API</a> for details.</p>
 <h3 id="constructor_1">Constructor<a class="headerlink" href="#constructor_1" title="Permanent link">&para;</a></h3>
 <h4 id="sqadataframenewraw_data-nil-mapping-transformers"><code>SQA::DataFrame.new(raw_data = nil, mapping: {}, transformers: {})</code><a class="headerlink" href="#sqadataframenewraw_data-nil-mapping-transformers" title="Permanent link">&para;</a></h4>
 <p>Creates a new DataFrame instance.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="ss">mapping</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"Close"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"close_price"</span><span class="w"> </span><span class="p">})</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="ss">mapping</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"Close"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"close_price"</span><span class="w"> </span><span class="p">})</span>
 </span></code></pre></div>
 <h3 id="instance-attributes_1">Instance Attributes<a class="headerlink" href="#instance-attributes_1" title="Permanent link">&para;</a></h3>
 <table>
@@ -4132,74 +4155,79 @@
 <tbody>
 <tr>
 <td><code>data</code></td>
-<td>Polars::DataFrame</td>
-<td>Underlying Polars DataFrame</td>
+<td>SQA::DataFrame::Table</td>
+<td>Underlying columnar table</td>
 </tr>
 </tbody>
 </table>
 <h3 id="instance-methods_1">Instance Methods<a class="headerlink" href="#instance-methods_1" title="Permanent link">&para;</a></h3>
-<h4 id="columns-keys"><code>#columns</code> / <code>#keys</code><a class="headerlink" href="#columns-keys" title="Permanent link">&para;</a></h4>
+<h4 id="columns-keys-vectors"><code>#columns</code> / <code>#keys</code> / <code>#vectors</code><a class="headerlink" href="#columns-keys-vectors" title="Permanent link">&para;</a></h4>
 <p>Returns column names.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="w">  </span><span class="c1"># =&gt; ["timestamp", "open_price", "high_price", ...]</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="w">  </span><span class="c1"># =&gt; ["timestamp", "open_price", "high_price", ...]</span>
 </span></code></pre></div>
 <h4 id="column_name"><code>#[](column_name)</code><a class="headerlink" href="#column_name" title="Permanent link">&para;</a></h4>
-<p>Access a column (delegates to Polars).</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+<p>Access a column (delegates to the Table). Returns an <code>SQA::DataFrame::Series</code>; call <code>.to_a</code> for an Array.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
 </span></code></pre></div>
 <h4 id="size-nrows-length"><code>#size</code> / <code>#nrows</code> / <code>#length</code><a class="headerlink" href="#size-nrows-length" title="Permanent link">&para;</a></h4>
 <p>Returns number of rows.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">df</span><span class="o">.</span><span class="n">size</span><span class="w">  </span><span class="c1"># =&gt; 1258</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">df</span><span class="o">.</span><span class="n">size</span><span class="w">  </span><span class="c1"># =&gt; 1258</span>
 </span></code></pre></div>
 <h4 id="ncols"><code>#ncols</code><a class="headerlink" href="#ncols" title="Permanent link">&para;</a></h4>
 <p>Returns number of columns.</p>
 <h4 id="to_csvpath"><code>#to_csv(path)</code><a class="headerlink" href="#to_csvpath" title="Permanent link">&para;</a></h4>
 <p>Writes DataFrame to CSV file.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"output.csv"</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"output.csv"</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="to_h"><code>#to_h</code><a class="headerlink" href="#to_h" title="Permanent link">&para;</a></h4>
 <p>Converts to Ruby Hash.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">to_h</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># =&gt; { timestamp: [...], close_price: [...], ... }</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">to_h</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># =&gt; { timestamp: [...], close_price: [...], ... }</span>
+</span></code></pre></div>
+<h4 id="to_aofh"><code>#to_aofh</code><a class="headerlink" href="#to_aofh" title="Permanent link">&para;</a></h4>
+<p>Returns the rows as an array of hashes with String keys (the inverse of <code>from_aofh</code>).</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">df</span><span class="o">.</span><span class="n">to_aofh</span><span class="o">.</span><span class="n">first</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># =&gt; { "timestamp" =&gt; "2024-01-01", "open_price" =&gt; 150.1, ... }</span>
 </span></code></pre></div>
 <h4 id="appendother_df-concatother_df"><code>#append!(other_df)</code> / <code>#concat!(other_df)</code><a class="headerlink" href="#appendother_df-concatother_df" title="Permanent link">&para;</a></h4>
 <p>Appends another DataFrame in place.</p>
-<h4 id="concat_and_deduplicateother_df-sort_column-timestamp"><code>#concat_and_deduplicate!(other_df, sort_column: "timestamp")</code><a class="headerlink" href="#concat_and_deduplicateother_df-sort_column-timestamp" title="Permanent link">&para;</a></h4>
+<h4 id="concat_and_deduplicateother_df-sort_column-timestamp-descending-false"><code>#concat_and_deduplicate!(other_df, sort_column: "timestamp", descending: false)</code><a class="headerlink" href="#concat_and_deduplicateother_df-sort_column-timestamp-descending-false" title="Permanent link">&para;</a></h4>
 <p>Appends, removes duplicates, and sorts. Enforces ascending order for TA-Lib compatibility.</p>
 <h4 id="rename_columnsmapping"><code>#rename_columns!(mapping)</code><a class="headerlink" href="#rename_columnsmapping" title="Permanent link">&para;</a></h4>
 <p>Renames columns according to mapping.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">df</span><span class="o">.</span><span class="n">rename_columns!</span><span class="p">({</span><span class="w"> </span><span class="s2">"open"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"open_price"</span><span class="p">,</span><span class="w"> </span><span class="s2">"close"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"close_price"</span><span class="w"> </span><span class="p">})</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">df</span><span class="o">.</span><span class="n">rename_columns!</span><span class="p">({</span><span class="w"> </span><span class="s2">"open"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"open_price"</span><span class="p">,</span><span class="w"> </span><span class="s2">"close"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"close_price"</span><span class="w"> </span><span class="p">})</span>
 </span></code></pre></div>
 <h4 id="apply_transformerstransformers"><code>#apply_transformers!(transformers)</code><a class="headerlink" href="#apply_transformerstransformers" title="Permanent link">&para;</a></h4>
 <p>Applies transformer functions to columns.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">df</span><span class="o">.</span><span class="n">apply_transformers!</span><span class="p">({</span><span class="w"> </span><span class="s2">"volume"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">to_i</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">})</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">df</span><span class="o">.</span><span class="n">apply_transformers!</span><span class="p">({</span><span class="w"> </span><span class="s2">"volume"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">to_i</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">})</span>
 </span></code></pre></div>
-<h4 id="fplcolumn-fpop"><code>#fpl(column:, fpop:)</code><a class="headerlink" href="#fplcolumn-fpop" title="Permanent link">&para;</a></h4>
+<h4 id="fplcolumn-adj_close_price-fpop-14"><code>#fpl(column: "adj_close_price", fpop: 14)</code><a class="headerlink" href="#fplcolumn-adj_close_price-fpop-14" title="Permanent link">&para;</a></h4>
 <p>Calculates Future Period Loss/Profit.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">fpl_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">fpl</span><span class="p">(</span><span class="ss">column</span><span class="p">:</span><span class="w"> </span><span class="s2">"adj_close_price"</span><span class="p">,</span><span class="w"> </span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">fpl_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">fpl</span><span class="p">(</span><span class="ss">column</span><span class="p">:</span><span class="w"> </span><span class="s2">"adj_close_price"</span><span class="p">,</span><span class="w"> </span><span class="ss">fpop</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
 </span></code></pre></div>
-<h4 id="fpl_analysiscolumn-fpop"><code>#fpl_analysis(column:, fpop:)</code><a class="headerlink" href="#fpl_analysiscolumn-fpop" title="Permanent link">&para;</a></h4>
-<p>FPL analysis with risk metrics.</p>
+<h4 id="fpl_analysiscolumn-adj_close_price-fpop-14"><code>#fpl_analysis(column: "adj_close_price", fpop: 14)</code><a class="headerlink" href="#fpl_analysiscolumn-adj_close_price-fpop-14" title="Permanent link">&para;</a></h4>
+<p>FPL analysis with risk metrics. Returns one Hash per bar with <code>:min_delta</code>, <code>:max_delta</code>, <code>:risk</code>, <code>:direction</code>, <code>:magnitude</code> and <code>:interpretation</code>.</p>
 <h3 id="class-methods_1">Class Methods<a class="headerlink" href="#class-methods_1" title="Permanent link">&para;</a></h3>
 <h4 id="sqadataframeloadsource-mapping-transformers"><code>SQA::DataFrame.load(source:, mapping: {}, transformers: {})</code><a class="headerlink" href="#sqadataframeloadsource-mapping-transformers" title="Permanent link">&para;</a></h4>
 <p>Loads DataFrame from CSV file.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s2">"path/to/data.csv"</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s2">"path/to/data.csv"</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="sqadataframefrom_aofhaofh-mapping-transformers"><code>SQA::DataFrame.from_aofh(aofh, mapping: {}, transformers: {})</code><a class="headerlink" href="#sqadataframefrom_aofhaofh-mapping-transformers" title="Permanent link">&para;</a></h4>
 <p>Creates DataFrame from array of hashes.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="p">{</span><span class="w"> </span><span class="s2">"date"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"2024-01-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"price"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">100</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span><span class="o">]</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">from_aofh</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="p">{</span><span class="w"> </span><span class="s2">"date"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s2">"2024-01-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"price"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">100</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span><span class="o">]</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">from_aofh</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="sqadataframefrom_csv_filesource-mapping-transformers"><code>SQA::DataFrame.from_csv_file(source, mapping: {}, transformers: {})</code><a class="headerlink" href="#sqadataframefrom_csv_filesource-mapping-transformers" title="Permanent link">&para;</a></h4>
-<p>Creates DataFrame from CSV file.</p>
+<p>Creates DataFrame from CSV file (like <code>load</code>, with a positional path).</p>
 <h4 id="sqadataframefrom_json_filesource-mapping-transformers"><code>SQA::DataFrame.from_json_file(source, mapping: {}, transformers: {})</code><a class="headerlink" href="#sqadataframefrom_json_filesource-mapping-transformers" title="Permanent link">&para;</a></h4>
-<p>Creates DataFrame from JSON file.</p>
+<p>Creates DataFrame from a JSON file holding an array of objects.</p>
 <hr />
 <h2 id="sqastrategy">SQA::Strategy<a class="headerlink" href="#sqastrategy" title="Permanent link">&para;</a></h2>
 <p>Framework for managing trading strategies.</p>
 <h3 id="constructor_2">Constructor<a class="headerlink" href="#constructor_2" title="Permanent link">&para;</a></h3>
 <h4 id="sqastrategynew"><code>SQA::Strategy.new</code><a class="headerlink" href="#sqastrategynew" title="Permanent link">&para;</a></h4>
 <p>Creates a new Strategy manager with empty collection.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">.</span><span class="n">new</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">.</span><span class="n">new</span>
 </span></code></pre></div>
 <h3 id="instance-attributes_2">Instance Attributes<a class="headerlink" href="#instance-attributes_2" title="Permanent link">&para;</a></h3>
 <table>
@@ -4221,44 +4249,44 @@
 <h3 id="instance-methods_2">Instance Methods<a class="headerlink" href="#instance-methods_2" title="Permanent link">&para;</a></h3>
 <h4 id="addstrategy"><code>#add(strategy)</code><a class="headerlink" href="#addstrategy" title="Permanent link">&para;</a></h4>
 <p>Adds a trading strategy.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="p">)</span>
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="no">MyModule</span><span class="o">.</span><span class="n">method</span><span class="p">(</span><span class="ss">:custom_trade</span><span class="p">))</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="p">)</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="no">MyModule</span><span class="o">.</span><span class="n">method</span><span class="p">(</span><span class="ss">:custom_trade</span><span class="p">))</span>
 </span></code></pre></div>
 <p><strong>Parameters:</strong>
 - <code>strategy</code> (Class or Method) - Strategy to add</p>
 <p><strong>Raises:</strong> <code>BadParameterError</code> if not Class or Method</p>
 <h4 id="executevector"><code>#execute(vector)</code><a class="headerlink" href="#executevector" title="Permanent link">&para;</a></h4>
 <p>Executes all strategies with given data.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">signals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># =&gt; [:buy, :hold, :sell]</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">signals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># =&gt; [:buy, :hold, :sell]</span>
 </span></code></pre></div>
 <p><strong>Parameters:</strong>
 - <code>vector</code> (OpenStruct) - Data for strategy analysis</p>
 <p><strong>Returns:</strong> <code>Array&lt;Symbol&gt;</code> - Array of <code>:buy</code>, <code>:sell</code>, or <code>:hold</code></p>
 <h4 id="auto_loadexcept-common-only"><code>#auto_load(except: [:common], only: [])</code><a class="headerlink" href="#auto_loadexcept-common-only" title="Permanent link">&para;</a></h4>
 <p>Auto-loads strategy files from strategy directory.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">only</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="ss">:macd</span><span class="o">]</span><span class="p">)</span>
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">except</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:random</span><span class="o">]</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">only</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="ss">:macd</span><span class="o">]</span><span class="p">)</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="n">strategy</span><span class="o">.</span><span class="n">auto_load</span><span class="p">(</span><span class="ss">except</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="ss">:random</span><span class="o">]</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="available"><code>#available</code><a class="headerlink" href="#available" title="Permanent link">&para;</a></h4>
 <p>Lists all available strategy classes.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">available</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># =&gt; [SQA::Strategy::RSI, SQA::Strategy::MACD, ...]</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="n">strategy</span><span class="o">.</span><span class="n">available</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1"># =&gt; [SQA::Strategy::RSI, SQA::Strategy::MACD, ...]</span>
 </span></code></pre></div>
 <h3 id="strategy-interface">Strategy Interface<a class="headerlink" href="#strategy-interface" title="Permanent link">&para;</a></h3>
 <p>All strategy classes must implement:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">MyStrategy</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span><span class="c1"># Returns :buy, :sell, or :hold</span>
-</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">MyStrategy</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="w">    </span><span class="c1"># Returns :buy, :sell, or :hold</span>
+</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="k">end</span>
 </span></code></pre></div>
 <hr />
 <h2 id="sqaportfolio">SQA::Portfolio<a class="headerlink" href="#sqaportfolio" title="Permanent link">&para;</a></h2>
 <p>Track positions and calculate P&amp;L.</p>
 <h3 id="constructor_3">Constructor<a class="headerlink" href="#constructor_3" title="Permanent link">&para;</a></h3>
-<h4 id="sqaportfolionewinitial_cash-commission-00"><code>SQA::Portfolio.new(initial_cash:, commission: 0.0)</code><a class="headerlink" href="#sqaportfolionewinitial_cash-commission-00" title="Permanent link">&para;</a></h4>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span><span class="w"> </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+<h4 id="sqaportfolionewinitial_cash-10_0000-commission-00"><code>SQA::Portfolio.new(initial_cash: 10_000.0, commission: 0.0)</code><a class="headerlink" href="#sqaportfolionewinitial_cash-10_0000-commission-00" title="Permanent link">&para;</a></h4>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">portfolio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Portfolio</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">initial_cash</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span><span class="w"> </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="instance-attributes_3">Instance Attributes<a class="headerlink" href="#instance-attributes_3" title="Permanent link">&para;</a></h3>
 <table>
@@ -4278,27 +4306,27 @@
 <tr>
 <td><code>positions</code></td>
 <td>Hash</td>
-<td>Ticker → share count</td>
+<td>Ticker → <code>SQA::Portfolio::Position</code> (<code>shares</code>, <code>avg_cost</code>, <code>total_cost</code>)</td>
 </tr>
 <tr>
 <td><code>trades</code></td>
 <td>Array</td>
-<td>Trade history</td>
+<td>Trade history (<code>SQA::Portfolio::Trade</code> structs)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="instance-methods_3">Instance Methods<a class="headerlink" href="#instance-methods_3" title="Permanent link">&para;</a></h3>
-<h4 id="buyticker-shares-price"><code>#buy(ticker, shares:, price:)</code><a class="headerlink" href="#buyticker-shares-price" title="Permanent link">&para;</a></h4>
+<h4 id="buyticker-shares-price-date-datetoday"><code>#buy(ticker, shares:, price:, date: Date.today)</code><a class="headerlink" href="#buyticker-shares-price-date-datetoday" title="Permanent link">&para;</a></h4>
 <p>Purchases shares.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div>
-<h4 id="sellticker-shares-price"><code>#sell(ticker, shares:, price:)</code><a class="headerlink" href="#sellticker-shares-price" title="Permanent link">&para;</a></h4>
+<h4 id="sellticker-shares-price-date-datetoday"><code>#sell(ticker, shares:, price:, date: Date.today)</code><a class="headerlink" href="#sellticker-shares-price-date-datetoday" title="Permanent link">&para;</a></h4>
 <p>Sells shares.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">portfolio</span><span class="o">.</span><span class="n">sell</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">shares</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">price</span><span class="p">:</span><span class="w"> </span><span class="mi">160</span><span class="o">.</span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="valuecurrent_prices"><code>#value(current_prices)</code><a class="headerlink" href="#valuecurrent_prices" title="Permanent link">&para;</a></h4>
 <p>Calculates total portfolio value.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">({</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">})</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">portfolio</span><span class="o">.</span><span class="n">value</span><span class="p">({</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">165</span><span class="o">.</span><span class="mi">0</span><span class="w"> </span><span class="p">})</span>
 </span></code></pre></div>
 <p><strong>Parameters:</strong>
 - <code>current_prices</code> (Hash) - Ticker → current price</p>
@@ -4306,20 +4334,21 @@
 <h2 id="sqabacktest">SQA::Backtest<a class="headerlink" href="#sqabacktest" title="Permanent link">&para;</a></h2>
 <p>Simulate strategies on historical data.</p>
 <h3 id="constructor_4">Constructor<a class="headerlink" href="#constructor_4" title="Permanent link">&para;</a></h3>
-<h4 id="sqabacktestnewstock-strategy-initial_capital-10_000-commission-00"><code>SQA::Backtest.new(stock:, strategy:, initial_capital: 10_000, commission: 0.0)</code><a class="headerlink" href="#sqabacktestnewstock-strategy-initial_capital-10_000-commission-00" title="Permanent link">&para;</a></h4>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">backtest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Backtest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="w">  </span><span class="ss">strategy</span><span class="p">:</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="p">,</span>
-</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="w">  </span><span class="ss">initial_capital</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span>
-</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="w">  </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span>
-</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="p">)</span>
+<h4 id="sqabacktestnewstock-strategy-start_date-nil-end_date-nil-initial_capital-10_0000-commission-00-position_size-all_cash"><code>SQA::Backtest.new(stock:, strategy:, start_date: nil, end_date: nil, initial_capital: 10_000.0, commission: 0.0, position_size: :all_cash)</code><a class="headerlink" href="#sqabacktestnewstock-strategy-start_date-nil-end_date-nil-initial_capital-10_0000-commission-00-position_size-all_cash" title="Permanent link">&para;</a></h4>
+<p><code>strategy</code> may be a strategy class (anything with <code>.trade(vector)</code>), an <code>SQA::Strategy</code> instance, or a callable that receives the price history.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">backtest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Backtest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="w">  </span><span class="ss">stock</span><span class="p">:</span><span class="w"> </span><span class="n">stock</span><span class="p">,</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">  </span><span class="ss">strategy</span><span class="p">:</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">RSI</span><span class="p">,</span>
+</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="w">  </span><span class="ss">initial_capital</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span>
+</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="w">  </span><span class="ss">commission</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="o">.</span><span class="mi">0</span>
+</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="instance-methods_4">Instance Methods<a class="headerlink" href="#instance-methods_4" title="Permanent link">&para;</a></h3>
 <h4 id="run"><code>#run</code><a class="headerlink" href="#run" title="Permanent link">&para;</a></h4>
 <p>Executes the backtest simulation.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backtest</span><span class="o">.</span><span class="n">run</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backtest</span><span class="o">.</span><span class="n">run</span>
 </span></code></pre></div>
-<p><strong>Returns:</strong> Results object with metrics:</p>
+<p><strong>Returns:</strong> <code>SQA::Backtest::Results</code> with metrics (<code>results.to_h</code> returns them all, <code>results.summary</code> a printable report):</p>
 <table>
 <thead>
 <tr>
@@ -4333,34 +4362,50 @@
 <td>Total return as a fraction (0.155 = 15.5%)</td>
 </tr>
 <tr>
-<td><code>sharpe_ratio</code></td>
-<td>Risk-adjusted return</td>
+<td><code>annualized_return</code></td>
+<td>Annualized return as a fraction</td>
 </tr>
 <tr>
-<td><code>sortino_ratio</code></td>
-<td>Downside risk-adjusted return</td>
+<td><code>sharpe_ratio</code></td>
+<td>Risk-adjusted return (risk-free rate 0)</td>
 </tr>
 <tr>
 <td><code>max_drawdown</code></td>
-<td>Largest peak-to-trough decline</td>
+<td>Largest peak-to-trough decline, as a fraction</td>
+</tr>
+<tr>
+<td><code>total_trades</code></td>
+<td>Number of completed (sell) trades</td>
+</tr>
+<tr>
+<td><code>winning_trades</code> / <code>losing_trades</code></td>
+<td>Counts of profitable / losing round trips</td>
 </tr>
 <tr>
 <td><code>win_rate</code></td>
 <td>Fraction of profitable trades (0.6 = 60%)</td>
 </tr>
 <tr>
-<td><code>num_trades</code></td>
-<td>Total number of trades</td>
+<td><code>average_win</code> / <code>average_loss</code></td>
+<td>Average P&amp;L of winning / losing round trips</td>
 </tr>
 <tr>
-<td><code>final_value</code></td>
-<td>Ending portfolio value</td>
+<td><code>profit_factor</code></td>
+<td>Total wins ÷ total losses</td>
+</tr>
+<tr>
+<td><code>start_date</code> / <code>end_date</code></td>
+<td>Backtest window</td>
+</tr>
+<tr>
+<td><code>initial_capital</code> / <code>final_value</code></td>
+<td>Starting and ending portfolio value</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="sqaconfig_1">SQA::Config<a class="headerlink" href="#sqaconfig_1" title="Permanent link">&para;</a></h2>
-<p>Configuration management with Hashie::Dash.</p>
+<p>Configuration management built on the <code>myway_config</code> gem (<code>SQA::Config &lt; MywayConfig::Base</code>). Values resolve, lowest to highest priority, from the bundled defaults (<code>lib/sqa/config/defaults.yml</code>), <code>~/.config/sqa/sqa.yml</code>, <code>./config/sqa.yml</code>, <code>SQA_*</code> environment variables (e.g. <code>SQA_DATA_DIR</code>), and programmatic values.</p>
 <h3 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -4377,6 +4422,30 @@
 <td>String</td>
 <td><code>~/sqa_data</code></td>
 <td>Data storage directory</td>
+</tr>
+<tr>
+<td><code>database_filename</code></td>
+<td>String</td>
+<td><code>sqa.db</code></td>
+<td>Market store (SQLite), relative to <code>data_dir</code></td>
+</tr>
+<tr>
+<td><code>portfolio_database_filename</code></td>
+<td>String</td>
+<td><code>portfolio.db</code></td>
+<td>Portfolio store (SQLite), relative to <code>data_dir</code></td>
+</tr>
+<tr>
+<td><code>portfolio_filename</code></td>
+<td>String</td>
+<td><code>portfolio.csv</code></td>
+<td>Portfolio CSV for import/export</td>
+</tr>
+<tr>
+<td><code>trades_filename</code></td>
+<td>String</td>
+<td><code>trades.csv</code></td>
+<td>Trades CSV for import/export</td>
 </tr>
 <tr>
 <td><code>log_level</code></td>
@@ -4400,7 +4469,13 @@
 <td><code>lazy_update</code></td>
 <td>Boolean</td>
 <td><code>false</code></td>
-<td>Skip API updates</td>
+<td>Skip API updates; use stored prices</td>
+</tr>
+<tr>
+<td><code>price_recheck_minutes</code></td>
+<td>Integer</td>
+<td><code>30</code></td>
+<td>Minutes before asking a source again about a ticker (0 disables)</td>
 </tr>
 <tr>
 <td><code>plotting_library</code></td>
@@ -4414,86 +4489,92 @@
 <h4 id="debug-verbose"><code>#debug?</code> / <code>#verbose?</code><a class="headerlink" href="#debug-verbose" title="Permanent link">&para;</a></h4>
 <p>Check mode flags.</p>
 <h4 id="from_file"><code>#from_file</code><a class="headerlink" href="#from_file" title="Permanent link">&para;</a></h4>
-<p>Loads configuration from file (YAML, TOML, or JSON).</p>
+<p>Loads configuration from the file named by <code>config_file</code> (YAML, TOML, or JSON).</p>
 <h4 id="dump_file"><code>#dump_file</code><a class="headerlink" href="#dump_file" title="Permanent link">&para;</a></h4>
-<p>Saves configuration to file.</p>
+<p>Saves configuration to the file named by <code>config_file</code>; the format follows its extension.</p>
 <h3 id="class-methods_2">Class Methods<a class="headerlink" href="#class-methods_2" title="Permanent link">&para;</a></h3>
 <h4 id="sqaconfigreset"><code>SQA::Config.reset</code><a class="headerlink" href="#sqaconfigreset" title="Permanent link">&para;</a></h4>
-<p>Resets configuration to defaults.</p>
+<p>Builds a fresh configuration and assigns it to <code>SQA.config</code>.</p>
 <h4 id="sqaconfiginitialized"><code>SQA::Config.initialized?</code><a class="headerlink" href="#sqaconfiginitialized" title="Permanent link">&para;</a></h4>
-<p>Check if config has been initialized.</p>
+<p>Check if config has been initialized (true once <code>reset</code> has run, which happens when <code>sqa</code> is required).</p>
 <hr />
 <h2 id="sqai-indicators">SQAI Indicators<a class="headerlink" href="#sqai-indicators" title="Permanent link">&para;</a></h2>
 <p>All indicators from TA-Lib via the <code>sqa-tai</code> gem.</p>
 <h3 id="common-usage">Common Usage<a class="headerlink" href="#common-usage" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
-</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>
-</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="c1"># Moving Averages</span>
-</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="n">sma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">sma</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
-</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="n">ema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">ema</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span>
-</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>
-</span><span id="__span-32-7"><a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="c1"># Momentum</span>
-</span><span id="__span-32-8"><a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="n">rsi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">)</span>
-</span><span id="__span-32-9"><a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="n">macd</span><span class="p">,</span><span class="w"> </span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="n">hist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">macd</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span>
-</span><span id="__span-32-10"><a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a><span class="w">  </span><span class="ss">fast_period</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
-</span><span id="__span-32-11"><a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="w">  </span><span class="ss">slow_period</span><span class="p">:</span><span class="w"> </span><span class="mi">26</span><span class="p">,</span>
-</span><span id="__span-32-12"><a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="w">  </span><span class="ss">signal_period</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span>
-</span><span id="__span-32-13"><a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="p">)</span>
-</span><span id="__span-32-14"><a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a>
-</span><span id="__span-32-15"><a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a><span class="c1"># Volatility</span>
-</span><span id="__span-32-16"><a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a><span class="n">upper</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">bbands</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
-</span><span id="__span-32-17"><a id="__codelineno-32-17" name="__codelineno-32-17" href="#__codelineno-32-17"></a><span class="n">atr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">atr</span><span class="p">(</span><span class="n">high</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">close</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="c1"># Moving Averages</span>
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="n">sma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">sma</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="n">ema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">ema</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span>
+</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a>
+</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a><span class="c1"># Momentum</span>
+</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a><span class="n">rsi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">rsi</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">)</span>
+</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a><span class="n">macd</span><span class="p">,</span><span class="w"> </span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="n">hist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">macd</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span>
+</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a><span class="w">  </span><span class="ss">fast_period</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
+</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a><span class="w">  </span><span class="ss">slow_period</span><span class="p">:</span><span class="w"> </span><span class="mi">26</span><span class="p">,</span>
+</span><span id="__span-34-12"><a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="w">  </span><span class="ss">signal_period</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span>
+</span><span id="__span-34-13"><a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a><span class="p">)</span>
+</span><span id="__span-34-14"><a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>
+</span><span id="__span-34-15"><a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a><span class="c1"># Volatility</span>
+</span><span id="__span-34-16"><a id="__codelineno-34-16" name="__codelineno-34-16" href="#__codelineno-34-16"></a><span class="n">upper</span><span class="p">,</span><span class="w"> </span><span class="n">middle</span><span class="p">,</span><span class="w"> </span><span class="n">lower</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">bbands</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+</span><span id="__span-34-17"><a id="__codelineno-34-17" name="__codelineno-34-17" href="#__codelineno-34-17"></a>
+</span><span id="__span-34-18"><a id="__codelineno-34-18" name="__codelineno-34-18" href="#__codelineno-34-18"></a><span class="n">high</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"high_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-34-19"><a id="__codelineno-34-19" name="__codelineno-34-19" href="#__codelineno-34-19"></a><span class="n">low</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"low_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-34-20"><a id="__codelineno-34-20" name="__codelineno-34-20" href="#__codelineno-34-20"></a><span class="n">close</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">to_a</span>
+</span><span id="__span-34-21"><a id="__codelineno-34-21" name="__codelineno-34-21" href="#__codelineno-34-21"></a><span class="n">atr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">atr</span><span class="p">(</span><span class="n">high</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">close</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="list-all-indicators">List All Indicators<a class="headerlink" href="#list-all-indicators" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="no">SQAI</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">grep</span><span class="p">(</span><span class="sr">/^[a-z]/</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span>
-</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="c1"># =&gt; [:acos, :ad, :add, :adosc, :adx, :adxr, ...]</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="no">SQAI</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">grep</span><span class="p">(</span><span class="sr">/^[a-z]/</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span>
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="c1"># =&gt; [:accbands, :ad, :adosc, :adx, :adxr, :ai, ...]</span>
 </span></code></pre></div>
 <p>See <a href="../indicators/">Technical Indicators</a> for complete reference.</p>
 <hr />
 <h2 id="error-classes">Error Classes<a class="headerlink" href="#error-classes" title="Permanent link">&para;</a></h2>
 <h3 id="sqadatafetcherror">SQA::DataFetchError<a class="headerlink" href="#sqadatafetcherror" title="Permanent link">&para;</a></h3>
 <p>Raised when unable to fetch data from API or file.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="k">begin</span>
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="w">  </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'INVALID'</span><span class="p">)</span>
-</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFetchError</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span>
-</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">message</span>
-</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">original_error</span><span class="w">  </span><span class="c1"># Wrapped exception</span>
-</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">begin</span>
+</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">  </span><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'INVALID'</span><span class="p">)</span>
+</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFetchError</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span>
+</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">message</span>
+</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">original_error</span><span class="w">  </span><span class="c1"># Wrapped exception</span>
+</span><span id="__span-36-6"><a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="k">end</span>
 </span></code></pre></div>
 <h3 id="sqaconfigurationerror">SQA::ConfigurationError<a class="headerlink" href="#sqaconfigurationerror" title="Permanent link">&para;</a></h3>
 <p>Raised for invalid or missing configuration.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="k">begin</span>
-</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">  </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">av_api_key</span>
-</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">ConfigurationError</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span>
-</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"API key not set"</span>
-</span><span id="__span-35-5"><a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="k">begin</span>
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">  </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">av_api_key</span>
+</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">ConfigurationError</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span>
+</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"API key not set"</span>
+</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="k">end</span>
 </span></code></pre></div>
 <h3 id="sqabadparametererror">SQA::BadParameterError<a class="headerlink" href="#sqabadparametererror" title="Permanent link">&para;</a></h3>
 <p>Raised for invalid method parameters.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">begin</span>
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">  </span><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"not a class"</span><span class="p">)</span>
-</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">BadParameterError</span>
-</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Invalid strategy type"</span>
-</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="k">end</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="k">begin</span>
+</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="w">  </span><span class="n">strategy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"not a class"</span><span class="p">)</span>
+</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="k">rescue</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">BadParameterError</span>
+</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="w">  </span><span class="nb">puts</span><span class="w"> </span><span class="s2">"Invalid strategy type"</span>
+</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="k">end</span>
 </span></code></pre></div>
 <h3 id="apierror">ApiError<a class="headerlink" href="#apierror" title="Permanent link">&para;</a></h3>
-<p>Raised when external API returns error response.</p>
+<p>Raised when an external API returns an error response (top-level class, not namespaced). <code>SQA::Stock</code> catches it to try its fallback sources.</p>
+<h3 id="ratelimiterror">RateLimitError<a class="headerlink" href="#ratelimiterror" title="Permanent link">&para;</a></h3>
+<p>Subclass of <code>ApiError</code>, raised on an HTTP 429 and while a source (Yahoo Finance) is in its cool-down period.</p>
 <h3 id="notimplemented">NotImplemented<a class="headerlink" href="#notimplemented" title="Permanent link">&para;</a></h3>
 <p>Raised for unimplemented features.</p>
 <hr />
 <h2 id="introspection">Introspection<a class="headerlink" href="#introspection" title="Permanent link">&para;</a></h2>
 <p>Use Ruby introspection to explore the API:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># List instance methods</span>
-</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">instance_methods</span><span class="p">(</span><span class="kp">false</span><span class="p">)</span>
-</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
-</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># List class methods</span>
-</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">methods</span><span class="p">(</span><span class="kp">false</span><span class="p">)</span>
-</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
-</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="c1"># Check method signature</span>
-</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">instance_method</span><span class="p">(</span><span class="ss">:initialize</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
-</span><span id="__span-37-9"><a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a>
-</span><span id="__span-37-10"><a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="c1"># List available indicators</span>
-</span><span id="__span-37-11"><a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a><span class="no">SQAI</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">grep</span><span class="p">(</span><span class="sr">/^[a-z]/</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># List instance methods</span>
+</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">instance_methods</span><span class="p">(</span><span class="kp">false</span><span class="p">)</span>
+</span><span id="__span-39-3"><a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>
+</span><span id="__span-39-4"><a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="c1"># List class methods</span>
+</span><span id="__span-39-5"><a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">methods</span><span class="p">(</span><span class="kp">false</span><span class="p">)</span>
+</span><span id="__span-39-6"><a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>
+</span><span id="__span-39-7"><a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="c1"># Check method signature</span>
+</span><span id="__span-39-8"><a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">instance_method</span><span class="p">(</span><span class="ss">:initialize</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+</span><span id="__span-39-9"><a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a>
+</span><span id="__span-39-10"><a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a><span class="c1"># List available indicators</span>
+</span><span id="__span-39-11"><a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a><span class="no">SQAI</span><span class="o">.</span><span class="n">methods</span><span class="o">.</span><span class="n">grep</span><span class="p">(</span><span class="sr">/^[a-z]/</span><span class="p">)</span><span class="o">.</span><span class="n">sort</span>
 </span></code></pre></div>
 
 

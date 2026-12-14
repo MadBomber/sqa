@@ -2644,8 +2644,6 @@
       
         
       
-        
-      
     
     
     
@@ -2706,34 +2704,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2877,10 +2847,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#csv-files-custom" class="md-nav__link">
+  <a href="#csv-files-import" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CSV Files (Custom)
+        CSV Files (Import)
       
     </span>
   </a>
@@ -3024,14 +2994,25 @@
 <h1 id="data-sources">Data Sources<a class="headerlink" href="#data-sources" title="Permanent link">&para;</a></h1>
 <p>SQA supports multiple data sources for historical stock price data.</p>
 <h2 id="available-data-sources">Available Data Sources<a class="headerlink" href="#available-data-sources" title="Permanent link">&para;</a></h2>
-<p><code>SQA::Stock</code> defaults to <strong>FMP</strong> and automatically falls back to <strong>Yahoo
-Finance</strong> if the FMP fetch fails (rate limit, missing key, network). Every
-adapter exposes the same <code>self.recent(ticker, full:, from_date:)</code> interface
-and returns data sorted oldest-first for TA-Lib.</p>
+<p><code>SQA::Stock</code> defaults to <strong>FMP</strong>. When a fresh fetch from the requested
+source fails (rate limit, missing key, network) it tries
+<code>SQA::Stock::FALLBACK_SOURCES</code> in order -- <strong>Yahoo Finance</strong>, then <strong>Alpha
+Vantage</strong> -- and records whichever source answered as the ticker's source.
+Every adapter exposes the same <code>self.recent(ticker, full:, from_date:)</code>
+interface and returns data sorted oldest-first for TA-Lib.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span><span class="w">                          </span><span class="c1"># FMP, with fallbacks</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="ss">:yahoo_finance</span><span class="p">)</span><span class="w">  </span><span class="c1"># ask Yahoo first</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">stock</span><span class="o">.</span><span class="n">source</span><span class="w">  </span><span class="c1"># =&gt; the source the stored prices came from</span>
+</span></code></pre></div>
+<p>Fetched bars are stored in the SQLite market store (<code>sqa.db</code> in the data
+directory). Later loads read from the store and ask the source only for bars
+newer than the last one stored -- and not at all when <code>lazy_update</code> is on,
+when the source's API key is not set, when the stored data already covers the last completed session, or within
+<code>price_recheck_minutes</code> (default 30) of the previous check.</p>
 <h3 id="fmp-financial-modeling-prep-primary">FMP — Financial Modeling Prep (Primary)<a class="headerlink" href="#fmp-financial-modeling-prep-primary" title="Permanent link">&para;</a></h3>
 <p>Free API key, ~250 requests/day, up to ~5 years of daily history.</p>
 <p><strong>Setup:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">FMP_API_KEY</span><span class="o">=</span><span class="s2">"your_key_here"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">FMP_API_KEY</span><span class="o">=</span><span class="s2">"your_key_here"</span>
 </span></code></pre></div></p>
 <p><strong>Features:</strong>
 - Daily historical OHLCV
@@ -3040,17 +3021,20 @@ and returns data sorted oldest-first for TA-Lib.</p>
 - API key required (free)</p>
 <p><a href="https://site.financialmodelingprep.com/">Get API Key →</a></p>
 <h3 id="yahoo-finance-fallback">Yahoo Finance (Fallback)<a class="headerlink" href="#yahoo-finance-fallback" title="Permanent link">&para;</a></h3>
-<p>Used automatically when the primary source fails. Calls Yahoo's undocumented
+<p>The first fallback when the primary source fails; select it directly with
+<code>source: :yahoo_finance</code>. Calls Yahoo's undocumented
 <code>chart</code> JSON API (the same endpoints finance.yahoo.com uses).</p>
 <p><strong>Features:</strong>
 - No API key required
+- Provides a split/dividend-adjusted close
+- After an HTTP 429 it stops calling Yahoo for 15 minutes (process-wide)
 - Unofficial API — can break if Yahoo changes their site
 - If Yahoo IP-rate-limits the crumb endpoint, set <code>YF_COOKIE</code> / <code>YF_CRUMB</code>
   (from a browser session) to bypass the handshake</p>
 <h3 id="alpha-vantage">Alpha Vantage<a class="headerlink" href="#alpha-vantage" title="Permanent link">&para;</a></h3>
-<p>Still supported via <code>source: :alpha_vantage</code>, but no longer the default.</p>
+<p>The last-resort fallback; select it directly with <code>source: :alpha_vantage</code>.</p>
 <p><strong>Setup:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AV_API_KEY</span><span class="o">=</span><span class="s2">"your_key_here"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">AV_API_KEY</span><span class="o">=</span><span class="s2">"your_key_here"</span>
 </span></code></pre></div></p>
 <p><strong>Features:</strong>
 - Only 25 requests/day on the free tier
@@ -3061,13 +3045,21 @@ and returns data sorted oldest-first for TA-Lib.</p>
 <p>stooq.com now serves a JavaScript proof-of-work bot challenge on its CSV
 endpoint, so <code>source: :stooq</code> cannot be reached by a plain HTTP client. The
 adapter remains in the codebase in case that challenge is lifted.</p>
-<h3 id="csv-files-custom">CSV Files (Custom)<a class="headerlink" href="#csv-files-custom" title="Permanent link">&para;</a></h3>
-<p>Import your own data from CSV files.</p>
+<h3 id="csv-files-import">CSV Files (Import)<a class="headerlink" href="#csv-files-import" title="Permanent link">&para;</a></h3>
+<p>Import your own data from CSV files. Column headers are lowercase and use
+either SQA's names or the short forms (<code>date</code>, <code>open</code>, <code>high</code>, <code>low</code>,
+<code>close</code>, <code>adjusted_close</code>, <code>volume</code>); a missing adjusted close falls back to
+the close.</p>
 <p><strong>Format:</strong>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Date,Open,High,Low,Close,Adj Close,Volume
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2024-01-01,150.0,152.0,149.0,151.0,151.0,1000000
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2024-01-02,150.0,152.0,149.0,151.0,151.0,1000000
 </span></code></pre></div></p>
-<p>Place CSV files in <code>~/sqa_data/</code> named as <code>{ticker}.csv</code>.</p>
+<p>Place the file in the data directory (<code>~/sqa_data/</code>) named <code>{ticker}.csv</code>
+(e.g. <code>aapl.csv</code>). The first time that ticker is loaded and the store holds no
+prices for it, the CSV is imported into <code>sqa.db</code>; the file itself is left
+untouched. To import a whole legacy data directory at once:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">puts</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Store</span><span class="o">::</span><span class="no">Importer</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">data_dir</span><span class="p">:</span><span class="w"> </span><span class="s1">'~/sqa_data'</span><span class="p">)</span><span class="o">.</span><span class="n">run</span>
+</span></code></pre></div>
 <h2 id="data-format">Data Format<a class="headerlink" href="#data-format" title="Permanent link">&para;</a></h2>
 <p>SQA uses a standardized column format:</p>
 <ul>
@@ -3080,11 +3072,11 @@ adapter remains in the codebase in case that challenge is lifted.</p>
 <li><code>volume</code> - Trading volume</li>
 </ul>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p>Set data directory in config:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/data"</span>
+<p>Set the data directory (where <code>sqa.db</code> and <code>portfolio.db</code> live) in config:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/data"</span>
 </span></code></pre></div>
 <p>Or via environment:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SQA_DATA_DIR</span><span class="o">=</span><span class="s2">"/path/to/data"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SQA_DATA_DIR</span><span class="o">=</span><span class="s2">"/path/to/data"</span>
 </span></code></pre></div>
 
 

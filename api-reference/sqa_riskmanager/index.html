@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2850,10 +2820,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#percent_volatilitycapital-returns-target_volatility-015-current_price" class="md-nav__link">
+  <a href="#percent_volatilitycapital-returns-current_price-target_volatility-015" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .percent_volatility(capital:, returns:, target_volatility: = 0.15, current_price:)
+        .percent_volatility(capital:, returns:, current_price:, target_volatility: = 0.15)
       
     </span>
   </a>
@@ -3040,9 +3010,10 @@ at a specified confidence level.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Float</code></p>
-<p>Value at Risk as a percentage</p>
+<p><strong>Type:</strong> <code>Float, nil</code></p>
+<p>Value at Risk as a period return (-0.02 = a 2% loss),</p>
 </div>
+<p>or nil when returns is empty</p>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">returns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="mi">0</span><span class="o">.</span><span class="mo">01</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">015</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">0</span><span class="o">.</span><span class="mo">01</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">005</span><span class="o">]</span>
@@ -3052,7 +3023,7 @@ at a specified confidence level.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L48"><code>lib/sqa/risk_manager.rb:48</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L171"><code>lib/sqa/risk_manager.rb:171</code></a></p>
 </details>
 <hr />
 <h3 id="cvarreturns-confidence-095"><code>.cvar(returns, confidence: = 0.95)</code><a class="headerlink" href="#cvarreturns-confidence-095" title="Permanent link">&para;</a></h3>
@@ -3085,18 +3056,20 @@ It provides a more conservative risk measure than VaR.</p>
 </div>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
-<p><strong>Type:</strong> <code>Float</code></p>
-<p>CVaR as a percentage</p>
+<p><strong>Type:</strong> <code>Float, nil</code></p>
+<p>CVaR as a period return (mean of the returns at or</p>
 </div>
+<p>below the VaR), or nil when returns is empty</p>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">cvar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">RiskManager</span><span class="o">.</span><span class="n">cvar</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span><span class="w"> </span><span class="ss">confidence</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">95</span><span class="p">)</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># =&gt; -0.025 (2.5% expected loss in worst 5% of cases)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">returns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="mi">0</span><span class="o">.</span><span class="mo">01</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">0</span><span class="o">.</span><span class="mo">02</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">015</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">0</span><span class="o">.</span><span class="mo">03</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mo">005</span><span class="o">]</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">cvar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">RiskManager</span><span class="o">.</span><span class="n">cvar</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span><span class="w"> </span><span class="ss">confidence</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">75</span><span class="p">)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># =&gt; -0.025 (average of the worst 25% of returns: -0.02 and -0.03)</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L77"><code>lib/sqa/risk_manager.rb:77</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L202"><code>lib/sqa/risk_manager.rb:202</code></a></p>
 </details>
 <hr />
 <h3 id="kelly_criterionwin_rate-avg_win-avg_loss-capital-max_fraction-025"><code>.kelly_criterion(win_rate:, avg_win:, avg_loss:, capital:, max_fraction: = 0.25)</code><a class="headerlink" href="#kelly_criterionwin_rate-avg_win-avg_loss-capital-max_fraction-025" title="Permanent link">&para;</a></h3>
@@ -3128,12 +3101,12 @@ where:
 <tr>
 <td><code>avg_win</code></td>
 <td><code>Float</code></td>
-<td>Average win size (as percentage)</td>
+<td>Average win size (fraction, e.g. 0.10 for 10%)</td>
 </tr>
 <tr>
 <td><code>avg_loss</code></td>
 <td><code>Float</code></td>
-<td>Average loss size (as percentage)</td>
+<td>Average loss size (fraction, same units as avg_win)</td>
 </tr>
 <tr>
 <td><code>capital</code></td>
@@ -3151,7 +3124,7 @@ where:
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Float</code></p>
-<p>Dollar amount to risk</p>
+<p>Dollar amount to allocate (0.0 when the edge is negative)</p>
 </div>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
@@ -3162,11 +3135,12 @@ where:
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="ss">capital</span><span class="p">:</span><span class="w"> </span><span class="mi">10_000</span><span class="p">,</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="ss">max_fraction</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="o">.</span><span class="mi">25</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># =&gt; 2500.0 (Kelly says 0.4, capped at max_fraction)</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L116"><code>lib/sqa/risk_manager.rb:116</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L241"><code>lib/sqa/risk_manager.rb:241</code></a></p>
 </details>
 <hr />
 <h3 id="fixed_fractionalcapital-risk_fraction-002"><code>.fixed_fractional(capital:, risk_fraction: = 0.02)</code><a class="headerlink" href="#fixed_fractionalcapital-risk_fraction-002" title="Permanent link">&para;</a></h3>
@@ -3210,10 +3184,10 @@ Simple and conservative approach.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L146"><code>lib/sqa/risk_manager.rb:146</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L263"><code>lib/sqa/risk_manager.rb:263</code></a></p>
 </details>
 <hr />
-<h3 id="percent_volatilitycapital-returns-target_volatility-015-current_price"><code>.percent_volatility(capital:, returns:, target_volatility: = 0.15, current_price:)</code><a class="headerlink" href="#percent_volatilitycapital-returns-target_volatility-015-current_price" title="Permanent link">&para;</a></h3>
+<h3 id="percent_volatilitycapital-returns-current_price-target_volatility-015"><code>.percent_volatility(capital:, returns:, current_price:, target_volatility: = 0.15)</code><a class="headerlink" href="#percent_volatilitycapital-returns-current_price-target_volatility-015" title="Permanent link">&para;</a></h3>
 <p>Calculate position size using Percent Volatility method</p>
 <p>Adjust position size based on recent volatility.
 Higher volatility = smaller position size.</p>
@@ -3268,7 +3242,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L170"><code>lib/sqa/risk_manager.rb:170</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L287"><code>lib/sqa/risk_manager.rb:287</code></a></p>
 </details>
 <hr />
 <h3 id="atr_stop_losscurrent_price-atr-multiplier-20-direction-long"><code>.atr_stop_loss(current_price:, atr:, multiplier: = 2.0, direction: = :long)</code><a class="headerlink" href="#atr_stop_losscurrent_price-atr-multiplier-20-direction-long" title="Permanent link">&para;</a></h3>
@@ -3325,7 +3299,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L204"><code>lib/sqa/risk_manager.rb:204</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L318"><code>lib/sqa/risk_manager.rb:318</code></a></p>
 </details>
 <hr />
 <h3 id="max_drawdownprices"><code>.max_drawdown(prices)</code><a class="headerlink" href="#max_drawdownprices" title="Permanent link">&para;</a></h3>
@@ -3353,17 +3327,19 @@ Higher volatility = smaller position size.</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>Hash</code></p>
-<p>{ max_drawdown: Float, peak_idx: Integer, trough_idx: Integer }</p>
+<p>{ max_drawdown: Float, peak_idx: Integer, trough_idx: Integer,</p>
 </div>
+<p>peak_value: Float, trough_value: Float } (fewer than 2 prices: only the
+first three keys, all zero)</p>
 <div class="admonition example">
 <p class="admonition-title">Usage Examples</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">dd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">RiskManager</span><span class="o">.</span><span class="n">max_drawdown</span><span class="p">(</span><span class="o">[</span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">110</span><span class="p">,</span><span class="w"> </span><span class="mi">105</span><span class="p">,</span><span class="w"> </span><span class="mi">95</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="o">]</span><span class="p">)</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># =&gt; { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3 }</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># =&gt; { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3, peak_value: 110, trough_value: 95 }</span>
 </span></code></pre></div>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L224"><code>lib/sqa/risk_manager.rb:224</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L336"><code>lib/sqa/risk_manager.rb:336</code></a></p>
 </details>
 <hr />
 <h3 id="sharpe_ratioreturns-risk_free_rate-002-periods_per_year-252"><code>.sharpe_ratio(returns, risk_free_rate: = 0.02, periods_per_year: = 252)</code><a class="headerlink" href="#sharpe_ratioreturns-risk_free_rate-002-periods_per_year-252" title="Permanent link">&para;</a></h3>
@@ -3410,7 +3386,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L269"><code>lib/sqa/risk_manager.rb:269</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L366"><code>lib/sqa/risk_manager.rb:366</code></a></p>
 </details>
 <hr />
 <h3 id="sortino_ratioreturns-target_return-00-periods_per_year-252"><code>.sortino_ratio(returns, target_return: = 0.0, periods_per_year: = 252)</code><a class="headerlink" href="#sortino_ratioreturns-target_return-00-periods_per_year-252" title="Permanent link">&para;</a></h3>
@@ -3457,7 +3433,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L294"><code>lib/sqa/risk_manager.rb:294</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L386"><code>lib/sqa/risk_manager.rb:386</code></a></p>
 </details>
 <hr />
 <h3 id="calmar_ratioreturns-periods_per_year-252"><code>.calmar_ratio(returns, periods_per_year: = 252)</code><a class="headerlink" href="#calmar_ratioreturns-periods_per_year-252" title="Permanent link">&para;</a></h3>
@@ -3499,7 +3475,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L325"><code>lib/sqa/risk_manager.rb:325</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L407"><code>lib/sqa/risk_manager.rb:407</code></a></p>
 </details>
 <hr />
 <h3 id="monte_carlo_simulationinitial_capital-returns-periods-simulations-1000"><code>.monte_carlo_simulation(initial_capital:, returns:, periods:, simulations: = 1000)</code><a class="headerlink" href="#monte_carlo_simulationinitial_capital-returns-periods-simulations-1000" title="Permanent link">&para;</a></h3>
@@ -3556,7 +3532,7 @@ Higher volatility = smaller position size.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L360"><code>lib/sqa/risk_manager.rb:360</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L433"><code>lib/sqa/risk_manager.rb:433</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

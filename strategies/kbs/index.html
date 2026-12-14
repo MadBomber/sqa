@@ -2860,8 +2860,6 @@
       
         
       
-        
-      
     
     
     
@@ -2922,34 +2920,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3333,6 +3303,14 @@
 <p>Defines trading rules with conditions and actions:
 - <strong>Conditions</strong> (<code>on</code>): Facts that must be true
 - <strong>Actions</strong> (<code>perform</code>): What to do when conditions met</p>
+<p>Each call to <code>execute(vector)</code>:</p>
+<ol>
+<li>Resets working memory</li>
+<li>Asserts market facts derived from the vector (see <a href="#available-facts">Available Facts</a>)</li>
+<li>Runs the inference engine, letting matching rules assert <code>:signal</code> facts</li>
+<li>Turns the <code>:signal</code> facts into <code>:buy</code>, <code>:sell</code>, or <code>:hold</code> (see <a href="#confidence-levels">Confidence Levels</a>)</li>
+</ol>
+<p><code>SQA::Strategy::KBS.trade(vector)</code> does the same with a fresh instance that has the default rules, so the class can be added to <code>SQA::Strategy</code> like any other strategy.</p>
 <h2 id="rule-definition">Rule Definition<a class="headerlink" href="#rule-definition" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">KBS</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">load_defaults</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">kb</span>
@@ -3347,19 +3325,79 @@
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="default-rules">Default Rules<a class="headerlink" href="#default-rules" title="Permanent link">&para;</a></h2>
-<p>The KBS strategy includes 10 default rules:</p>
-<ol>
-<li>Buy on RSI oversold in uptrend</li>
-<li>Sell on RSI overbought in downtrend</li>
-<li>Buy on bullish MACD crossover</li>
-<li>Sell on bearish MACD crossover</li>
-<li>Buy at lower Bollinger Band</li>
-<li>Sell at upper Bollinger Band</li>
-<li>Buy on stochastic oversold crossover</li>
-<li>Sell on stochastic overbought crossover</li>
-<li>Buy on SMA golden cross</li>
-<li>Sell on SMA death cross</li>
-</ol>
+<p>The KBS strategy includes 10 default rules (loaded unless <code>load_defaults: false</code>):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Rule</th>
+<th>Conditions</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>buy_oversold_uptrend</code></td>
+<td>RSI oversold, short-term trend up</td>
+<td>buy, high</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>sell_overbought_downtrend</code></td>
+<td>RSI overbought, short-term trend down</td>
+<td>sell, high</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>buy_macd_bullish</code></td>
+<td>Bullish MACD crossover, medium-term trend up</td>
+<td>buy, medium</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>sell_macd_bearish</code></td>
+<td>Bearish MACD crossover, medium-term trend down</td>
+<td>sell, medium</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>buy_bb_lower</code></td>
+<td>Price below lower Bollinger Band, short-term trend up</td>
+<td>buy, medium</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>sell_bb_upper</code></td>
+<td>Price above upper Bollinger Band, short-term trend down</td>
+<td>sell, medium</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>buy_stoch_oversold</code></td>
+<td>Stochastic oversold with bullish crossover, high volume</td>
+<td>buy, high</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>sell_stoch_overbought</code></td>
+<td>Stochastic overbought with bearish crossover, high volume</td>
+<td>sell, high</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>buy_golden_cross</code></td>
+<td>Short SMA above long SMA, high volume</td>
+<td>buy, high</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>sell_death_cross</code></td>
+<td>Short SMA below long SMA, high volume</td>
+<td>sell, high</td>
+</tr>
+</tbody>
+</table>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Use with default rules</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">KBS</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">load_defaults</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
@@ -3372,7 +3410,13 @@
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># =&gt; :buy, :sell, or :hold</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># Inspect the facts that were asserted</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">strategy</span><span class="o">.</span><span class="n">query_facts</span><span class="p">(</span><span class="ss">:trend</span><span class="p">)</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># =&gt; [#&lt;KBS::Fact ... @attributes={short_term: :neutral, medium_term: :up, strength: :weak}&gt;]</span>
 </span></code></pre></div>
+<p>Only facts whose vector fields are present get asserted, so the more fields you supply, the more rules can fire. With just <code>rsi</code> and <code>prices</code>, only rule 1 or 2 can fire.</p>
 <h2 id="advanced-example">Advanced Example<a class="headerlink" href="#advanced-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Create custom strategy without defaults</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">KBS</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">load_defaults</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="p">)</span>
@@ -3401,8 +3445,9 @@
 <p>Signals include confidence scoring:
 - <strong>High</strong>: 1.0
 - <strong>Medium</strong>: 0.6
-- <strong>Low</strong>: 0.3</p>
-<p>Multiple rules can fire, with aggregate confidence determining final signal.</p>
+- <strong>Low</strong>: 0.3
+- <strong>Missing or any other value</strong>: 0.5</p>
+<p>Multiple rules can fire. The strategy averages the confidence of all buy signals and, separately, of all sell signals. It returns <code>:buy</code> when the buy average is higher than the sell average and at least 0.5, <code>:sell</code> in the mirror case, and <code>:hold</code> otherwise (including when no signal fired). A lone <code>:low</code> confidence signal therefore never trades on its own.</p>
 <h2 id="characteristics">Characteristics<a class="headerlink" href="#characteristics" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Complexity</strong>: High</li>
@@ -3433,35 +3478,74 @@
 <li><strong>Monitor Performance</strong>: Track which rules fire most often</li>
 </ol>
 <h2 id="available-facts">Available Facts<a class="headerlink" href="#available-facts" title="Permanent link">&para;</a></h2>
-<p>The KBS strategy processes these fact types:</p>
-<ul>
-<li><code>:rsi</code> - RSI indicator data</li>
-<li><code>:macd</code> - MACD crossovers</li>
-<li><code>:trend</code> - Price trend analysis</li>
-<li><code>:bollinger</code> - Bollinger Band position</li>
-<li><code>:stochastic</code> - Stochastic oscillator</li>
-<li><code>:volume</code> - Volume analysis</li>
-<li><code>:sma_crossover</code> - SMA crossovers</li>
-</ul>
+<p>The KBS strategy asserts these fact types, each only when its vector fields are present. Indicator fields may be a single latest value or a series (the last value is used); crossovers need series.</p>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Vector fields</th>
+<th>Attributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:rsi</code></td>
+<td><code>rsi</code></td>
+<td><code>value</code>, <code>level</code> (<code>:oversold</code> &lt; 30, <code>:overbought</code> &gt; 70, else <code>:neutral</code>)</td>
+</tr>
+<tr>
+<td><code>:macd</code></td>
+<td><code>macd</code> as <code>[macd_line, signal_line, histogram]</code> (e.g. <code>SQAI.macd(prices)</code>)</td>
+<td><code>line</code>, <code>signal</code>, <code>histogram</code>, <code>crossover</code> (<code>:bullish</code>/<code>:bearish</code>/<code>:none</code>)</td>
+</tr>
+<tr>
+<td><code>:trend</code></td>
+<td><code>prices</code> (20+ values)</td>
+<td><code>short_term</code>, <code>medium_term</code> (<code>:up</code>/<code>:down</code>/<code>:neutral</code>), <code>strength</code> (<code>:strong</code>/<code>:moderate</code>/<code>:weak</code>)</td>
+</tr>
+<tr>
+<td><code>:sma_crossover</code></td>
+<td><code>sma_short</code>, <code>sma_long</code></td>
+<td><code>short</code>, <code>long</code>, <code>signal</code> (<code>:bullish</code> when short &gt; long, <code>:bearish</code> when short &lt; long, else <code>:neutral</code>)</td>
+</tr>
+<tr>
+<td><code>:volume</code></td>
+<td><code>volumes</code> or <code>volume</code> (20+ values)</td>
+<td><code>current</code>, <code>average</code>, <code>level</code> (<code>:high</code> &gt; 1.5× average, <code>:low</code> &lt; 0.5×, else <code>:normal</code>)</td>
+</tr>
+<tr>
+<td><code>:stochastic</code></td>
+<td><code>stoch_k</code>, <code>stoch_d</code></td>
+<td><code>k</code>, <code>d</code>, <code>zone</code> (<code>:oversold</code> &lt; 20, <code>:overbought</code> &gt; 80, else <code>:neutral</code>), <code>crossover</code></td>
+</tr>
+<tr>
+<td><code>:bollinger</code></td>
+<td><code>bb_upper</code>, <code>bb_lower</code>, <code>prices</code> (optional <code>bb_middle</code>)</td>
+<td><code>price</code>, <code>upper</code>, <code>lower</code>, <code>middle</code>, <code>position</code> (<code>:below</code>/<code>:above</code>/<code>:inside</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Trend direction compares the mean of the second half of the window with the first half (a move of more than 2% counts as up or down); short term uses the last 20 prices and medium term the last 50 (falling back to short term with fewer than 50).</p>
+<p>Note that <code>:sma_crossover</code> reports which SMA is on top, not the moment they cross.</p>
 <h2 id="dsl-keywords">DSL Keywords<a class="headerlink" href="#dsl-keywords" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>on</code> - Assert condition (fact must exist with attributes)</li>
+<li><code>on</code> - Assert condition (fact must exist with attributes). Attribute values may be literals or lambdas, e.g. <code>on :rsi, { value: -&gt;(v) { v &lt; 25 } }</code></li>
 <li><code>without</code> - Negated condition (fact must NOT exist)</li>
-<li><code>perform</code> - Action to execute when rule fires</li>
+<li><code>perform</code> - Action to execute when rule fires (<code>execute</code> and <code>action</code> are aliases)</li>
 </ul>
 <h2 id="important-note">Important Note<a class="headerlink" href="#important-note" title="Permanent link">&para;</a></h2>
-<p>Due to KBS gem DSL limitations, you must use <code>kb.assert</code> (not just <code>assert</code>) inside <code>perform</code> blocks:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># CORRECT</span>
+<p>The examples on this page capture the knowledge base (<code>kb = strategy.kb</code>) and call <code>kb.assert</code> inside <code>perform</code> blocks, as the built-in rules do. Earlier <code>kbs</code> releases required this. With <code>kbs</code> 0.4.0 (the version in the current bundle) a bare <code>assert</code> inside <code>perform</code> is forwarded to the knowledge base, so it works too.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Captured knowledge base (as the built-in rules do)</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">kb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strategy</span><span class="o">.</span><span class="n">kb</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add_rule</span><span class="w"> </span><span class="ss">:my_rule</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="n">on</span><span class="w"> </span><span class="ss">:condition</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="n">on</span><span class="w"> </span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:oversold</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="n">perform</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">kb</span><span class="o">.</span><span class="n">assert</span><span class="p">(</span><span class="ss">:signal</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">action</span><span class="p">:</span><span class="w"> </span><span class="ss">:buy</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">end</span>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># INCORRECT</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add_rule</span><span class="w"> </span><span class="ss">:my_rule</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="n">on</span><span class="w"> </span><span class="ss">:condition</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="n">perform</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">assert</span><span class="p">(</span><span class="ss">:signal</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">action</span><span class="p">:</span><span class="w"> </span><span class="ss">:buy</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1"># Won't work!</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># Bare assert (kbs 0.4.0)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">strategy</span><span class="o">.</span><span class="n">add_rule</span><span class="w"> </span><span class="ss">:my_other_rule</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="n">on</span><span class="w"> </span><span class="ss">:rsi</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">level</span><span class="p">:</span><span class="w"> </span><span class="ss">:oversold</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="n">perform</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">assert</span><span class="p">(</span><span class="ss">:signal</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">action</span><span class="p">:</span><span class="w"> </span><span class="ss">:buy</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>

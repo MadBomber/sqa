@@ -1323,10 +1323,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#buy-signal-golden-cross" class="md-nav__link">
+  <a href="#buy-signal-uptrend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Buy Signal (Golden Cross)
+        Buy Signal (Uptrend)
       
     </span>
   </a>
@@ -1334,10 +1334,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#sell-signal-death-cross" class="md-nav__link">
+  <a href="#sell-signal-downtrend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sell Signal (Death Cross)
+        Sell Signal (Downtrend)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
       
     </span>
   </a>
@@ -1346,6 +1357,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2800,8 +2822,6 @@
       
         
       
-        
-      
     
     
     
@@ -2862,34 +2882,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3011,10 +3003,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#buy-signal-golden-cross" class="md-nav__link">
+  <a href="#buy-signal-uptrend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Buy Signal (Golden Cross)
+        Buy Signal (Uptrend)
       
     </span>
   </a>
@@ -3022,10 +3014,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#sell-signal-death-cross" class="md-nav__link">
+  <a href="#sell-signal-downtrend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sell Signal (Death Cross)
+        Sell Signal (Downtrend)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hold-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hold Signal
       
     </span>
   </a>
@@ -3034,6 +3037,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vector-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vector Fields
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3208,30 +3222,54 @@
 
 <h1 id="sma-simple-moving-average-strategy">SMA (Simple Moving Average) Strategy<a class="headerlink" href="#sma-simple-moving-average-strategy" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The SMA strategy uses crossovers of short-term and long-term simple moving averages to identify trend changes and generate trading signals.</p>
+<p>The SMA strategy is a trend filter: it compares the latest price with its 20-period simple moving average and trades in the direction of the trend.</p>
 <h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Compares two SMAs:
-- <strong>Short SMA</strong>: Faster, more responsive (e.g., 50-day)
-- <strong>Long SMA</strong>: Slower, smoother (e.g., 200-day)</p>
+<ul>
+<li>Computes a 20-period SMA (<code>SQA::Strategy::SMA::PERIOD</code>) from <code>vector.prices</code>, or uses <code>vector.sma</code> if you supply it</li>
+<li>Compares the latest price (<code>prices.last</code>) with the latest SMA value</li>
+</ul>
+<p>It needs at least 20 prices; with fewer it returns <code>:hold</code>.</p>
 <h2 id="trading-signals">Trading Signals<a class="headerlink" href="#trading-signals" title="Permanent link">&para;</a></h2>
-<h3 id="buy-signal-golden-cross">Buy Signal (Golden Cross)<a class="headerlink" href="#buy-signal-golden-cross" title="Permanent link">&para;</a></h3>
-<p>Short SMA crosses <strong>above</strong> long SMA.</p>
-<h3 id="sell-signal-death-cross">Sell Signal (Death Cross)<a class="headerlink" href="#sell-signal-death-cross" title="Permanent link">&para;</a></h3>
-<p>Short SMA crosses <strong>below</strong> long SMA.</p>
+<h3 id="buy-signal-uptrend">Buy Signal (Uptrend)<a class="headerlink" href="#buy-signal-uptrend" title="Permanent link">&para;</a></h3>
+<p>Latest price is <strong>above</strong> the 20-period SMA.</p>
+<h3 id="sell-signal-downtrend">Sell Signal (Downtrend)<a class="headerlink" href="#sell-signal-downtrend" title="Permanent link">&para;</a></h3>
+<p>Latest price is <strong>below</strong> the 20-period SMA.</p>
+<h3 id="hold-signal">Hold Signal<a class="headerlink" href="#hold-signal" title="Permanent link">&para;</a></h3>
+<p>Price equals the SMA, or there is not enough data.</p>
+<p>Note that the signal reflects the current state, not a crossover event: it stays <code>:buy</code> for as long as price remains above the SMA.</p>
+<h2 id="vector-fields">Vector Fields<a class="headerlink" href="#vector-fields" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prices</code></td>
+<td>Yes</td>
+<td>Price history, oldest first (20+ values)</td>
+</tr>
+<tr>
+<td><code>sma</code></td>
+<td>No</td>
+<td>Precomputed SMA (latest value or series); computed from <code>prices</code> when absent</td>
+</tr>
+</tbody>
+</table>
+<p>A legacy pre-classified <code>sma: { trend: :up }</code> / <code>{ trend: :down }</code> maps directly to <code>:buy</code> / <code>:sell</code>.</p>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">sma_short</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">sma</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">sma_long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQAI</span><span class="o">.</span><span class="n">sma</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span><span class="w"> </span><span class="ss">period</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="ss">sma_short</span><span class="p">:</span><span class="w"> </span><span class="n">sma_short</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="ss">sma_long</span><span class="p">:</span><span class="w"> </span><span class="n">sma_long</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">SMA</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">vector</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">OpenStruct</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">prices</span><span class="p">:</span><span class="w"> </span><span class="n">prices</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Strategy</span><span class="o">::</span><span class="no">SMA</span><span class="o">.</span><span class="n">trade</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># =&gt; :buy when price &gt; SMA(20), :sell when price &lt; SMA(20)</span>
 </span></code></pre></div>
+<p>For a classic short/long moving average crossover (e.g. 50/200 golden cross), write a <a href="../custom/">custom strategy</a>.</p>
 <h2 id="characteristics">Characteristics<a class="headerlink" href="#characteristics" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Complexity</strong>: Low</li>

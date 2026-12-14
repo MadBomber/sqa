@@ -3081,8 +3081,6 @@
       
         
       
-        
-      
     
     
     
@@ -3143,34 +3141,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3754,19 +3724,19 @@
 
 <h1 id="dataframe-documentation">DataFrame Documentation<a class="headerlink" href="#dataframe-documentation" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The <code>SQA::DataFrame</code> class is a high-performance wrapper around the Polars DataFrame library, specifically designed for time series financial data manipulation. Polars is a Rust-backed library that provides blazingly fast operations on columnar data.</p>
+<p>The <code>SQA::DataFrame</code> class is a column-oriented container designed for time series financial data. Its columns live in <code>SQA::DataFrame::Table</code>, a small pure-Ruby, immutable columnar table (<code>lib/sqa/data_frame/table.rb</code>); each column is an <code>SQA::DataFrame::Series</code>. There is no native extension.</p>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <p>The DataFrame system consists of two main components:</p>
 <h3 id="1-sqadataframe">1. SQA::DataFrame<a class="headerlink" href="#1-sqadataframe" title="Permanent link">&para;</a></h3>
-<p>The main DataFrame class that wraps Polars::DataFrame with SQA-specific convenience methods.</p>
+<p>The main DataFrame class that wraps an <code>SQA::DataFrame::Table</code> with SQA-specific convenience methods.</p>
 <p><strong>Location</strong>: <code>lib/sqa/data_frame.rb</code></p>
 <p><strong>Key Features</strong>:
-- Wraps Polars::DataFrame for high-performance operations
-- Column-based vectorized operations (avoid row iterations)
+- Wraps a pure-Ruby <code>SQA::DataFrame::Table</code> (available as <code>df.data</code>)
+- Column-based operations (avoid row iterations)
 - CSV and JSON import/export
 - Automatic column renaming and transformations
 - FPL (Future Period Loss/Profit) analysis convenience methods
-- Method delegation to underlying Polars DataFrame</p>
+- Method delegation to the underlying <code>Table</code> (<code>head</code>, <code>tail</code>, <code>filter</code>, <code>sort</code>, ...)</p>
 <h3 id="2-sqadataframedata">2. SQA::DataFrame::Data<a class="headerlink" href="#2-sqadataframedata" title="Permanent link">&para;</a></h3>
 <p>A metadata storage class for stock information, separate from the price/volume data.</p>
 <p><strong>Location</strong>: <code>lib/sqa/data_frame/data.rb</code></p>
@@ -3774,17 +3744,17 @@
 - <code>ticker</code> - Stock symbol (e.g., 'AAPL', 'MSFT')
 - <code>name</code> - Company name
 - <code>exchange</code> - Exchange symbol (NASDAQ, NYSE, etc.)
-- <code>source</code> - Data source (<code>:fmp</code> (default), <code>:yahoo_finance</code>, <code>:alpha_vantage</code>)
+- <code>source</code> - Data source (<code>:fmp</code>, <code>:yahoo_finance</code>, <code>:alpha_vantage</code>, <code>:stooq</code>); <code>Data.new</code> defaults to <code>:alpha_vantage</code>, while <code>SQA::Stock</code> passes its own source (<code>:fmp</code> by default)
 - <code>indicators</code> - Technical indicators configuration hash
 - <code>overview</code> - Company overview data (from FMP and/or Alpha Vantage)</p>
 <p><strong>Key Features</strong>:
 - Dual initialization: from hash (JSON) or keyword arguments
 - JSON serialization with <code>to_json</code>
-- Used by <code>SQA::Stock</code> to persist metadata in <code>~/sqa_data/ticker.json</code>
+- Used by <code>SQA::Stock</code> to hold metadata, which it persists to the <code>stocks</code> table of the market store (<code>sqa.db</code>) via <code>SQA::Store.market</code>
 - All attributes are read/write accessible</p>
 <h2 id="creating-dataframes">Creating DataFrames<a class="headerlink" href="#creating-dataframes" title="Permanent link">&para;</a></h2>
 <h3 id="from-data-sources">From Data Sources<a class="headerlink" href="#from-data-sources" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using the default source (FMP), with automatic fallback to Yahoo Finance</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using the default source (FMP), with automatic fallback to Yahoo Finance, then Alpha Vantage</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="w">  </span><span class="c1"># SQA::DataFrame instance</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
@@ -3793,14 +3763,14 @@
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span>
 </span></code></pre></div>
 <h3 id="from-csv-file">From CSV File<a class="headerlink" href="#from-csv-file" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Load CSV file (Polars-compatible)</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Load a CSV file (first row is the header; numeric-looking fields become Integer/Float)</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">from_csv_file</span><span class="p">(</span><span class="s1">'path/to/stock_data.csv'</span><span class="p">)</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># The underlying Polars DataFrame is accessible via .data</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">polars_df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">data</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># The underlying SQA::DataFrame::Table is accessible via .data</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">data</span>
 </span></code></pre></div>
 <h3 id="from-json-file">From JSON File<a class="headerlink" href="#from-json-file" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Load JSON array of hashes</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Load a JSON array of objects, e.g. [{"timestamp": "2024-01-01", "close": 150.0}, ...]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">from_json_file</span><span class="p">(</span><span class="s1">'path/to/stock_data.json'</span><span class="p">)</span>
 </span></code></pre></div>
 <h3 id="from-array-of-hashes">From Array of Hashes<a class="headerlink" href="#from-array-of-hashes" title="Permanent link">&para;</a></h3>
@@ -3815,10 +3785,10 @@
 <h3 id="column-access">Column Access<a class="headerlink" href="#column-access" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Get column names</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">df</span><span class="o">.</span><span class="n">columns</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># =&gt; ["timestamp", "open", "high", "low", "close", "adj_close_price", "volume"]</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># =&gt; ["timestamp", "open_price", "high_price", "low_price", "close_price", "adj_close_price", "volume"]</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Access a column (returns Polars::Series)</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">close_prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"close"</span><span class="o">]</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Access a column (returns SQA::DataFrame::Series, which is Enumerable)</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">close_prices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">]</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Convert to Ruby array</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">prices_array</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">[</span><span class="s2">"adj_close_price"</span><span class="o">].</span><span class="n">to_a</span>
@@ -3829,23 +3799,23 @@
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">df</span><span class="o">.</span><span class="n">ncols</span><span class="w">     </span><span class="c1"># Number of columns</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Get first/last rows</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">  </span><span class="c1"># First 10 rows</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">  </span><span class="c1"># First 10 rows (an SQA::DataFrame::Table)</span>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">df</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">  </span><span class="c1"># Last 10 rows</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Column statistics (via Polars)</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"close"</span><span class="o">].</span><span class="n">mean</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">sum</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"close"</span><span class="o">].</span><span class="n">min</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"close"</span><span class="o">].</span><span class="n">max</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1"># Column statistics (Series#mean, plus Enumerable#sum/min/max)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">mean</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">df</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">].</span><span class="n">sum</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">min</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">max</span>
 </span></code></pre></div>
 <h3 id="data-transformation">Data Transformation<a class="headerlink" href="#data-transformation" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Rename columns</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">mapping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Close'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:close</span><span class="p">,</span><span class="w"> </span><span class="s1">'Volume'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:volume</span><span class="w"> </span><span class="p">}</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Rename columns (old name =&gt; new name; exact match first, then lowercase match)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">mapping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Date'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:timestamp</span><span class="p">,</span><span class="w"> </span><span class="s1">'Close'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:close</span><span class="p">,</span><span class="w"> </span><span class="s1">'Volume'</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:volume</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">df</span><span class="o">.</span><span class="n">rename_columns!</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Apply transformers</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Apply transformers (keyed by the current column names; nil values are skipped)</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">transformers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="ss">date</span><span class="p">:</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="ss">timestamp</span><span class="p">:</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="ss">volume</span><span class="p">:</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">val</span><span class="o">.</span><span class="n">to_i</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="p">}</span>
 </span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">df</span><span class="o">.</span><span class="n">apply_transformers!</span><span class="p">(</span><span class="n">transformers</span><span class="p">)</span>
@@ -3854,15 +3824,24 @@
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Combine two DataFrames</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">df1</span><span class="o">.</span><span class="n">append!</span><span class="p">(</span><span class="n">df2</span><span class="p">)</span><span class="w">  </span><span class="c1"># Modifies df1 in place</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">df1</span><span class="o">.</span><span class="n">concat!</span><span class="p">(</span><span class="n">df2</span><span class="p">)</span><span class="w">  </span><span class="c1"># Alias for append!</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># Append, drop rows with a duplicate timestamp (keeping the first), and sort</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># ascending (oldest first, as TA-Lib requires)</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">df1</span><span class="o">.</span><span class="n">concat_and_deduplicate!</span><span class="p">(</span><span class="n">df2</span><span class="p">,</span><span class="w"> </span><span class="ss">sort_column</span><span class="p">:</span><span class="w"> </span><span class="s2">"timestamp"</span><span class="p">)</span>
 </span></code></pre></div>
+<p>Both DataFrames must have the same column names, or <code>append!</code> raises <code>ArgumentError</code>.</p>
 <h3 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h3>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># To CSV</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s1">'output.csv'</span><span class="p">)</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">df</span><span class="o">.</span><span class="n">write_csv</span><span class="p">(</span><span class="s1">'output.csv'</span><span class="p">)</span><span class="w">  </span><span class="c1"># Alias</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">df</span><span class="o">.</span><span class="n">write_csv</span><span class="p">(</span><span class="s1">'output.csv'</span><span class="p">)</span><span class="w">  </span><span class="c1"># Same thing, delegated to Table#write_csv</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># To Hash</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">to_h</span>
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># =&gt; { close: [150.0, 152.0, ...], volume: [1_000_000, 1_200_000, ...] }</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># To an array of row hashes (String keys) -- the inverse of from_aofh</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">to_aofh</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># =&gt; [{ "timestamp" =&gt; "2024-01-01", "close" =&gt; 150.0, ... }, ...]</span>
 </span></code></pre></div>
 <h2 id="fpl-analysis-methods">FPL Analysis Methods<a class="headerlink" href="#fpl-analysis-methods" title="Permanent link">&para;</a></h2>
 <p>The DataFrame includes convenience methods for Future Period Loss/Profit analysis:</p>
@@ -3878,12 +3857,13 @@
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1">#   {</span>
 </span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1">#     min_delta: -2.5,</span>
 </span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1">#     max_delta: 5.3,</span>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">#     magnitude: 3.9,</span>
-</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1">#     risk: 7.8,</span>
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1">#     direction: :UP</span>
-</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1">#   },</span>
-</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1">#   ...</span>
-</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1"># ]</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">#     risk: 7.8,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1">#     direction: :UNCERTAIN,</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1">#     magnitude: 1.4,</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1">#     interpretation: "UNCERTAIN: 1.4% (±3.9% risk)"</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="c1">#   },</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="c1">#   ...</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="c1"># ]</span>
 </span></code></pre></div>
 <p>See <a href="../advanced/fpop/">FPL Analysis Documentation</a> for more details.</p>
 <h2 id="working-with-stock-metadata">Working with Stock Metadata<a class="headerlink" href="#working-with-stock-metadata" title="Permanent link">&para;</a></h2>
@@ -3915,10 +3895,12 @@
 </span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="p">}</span>
 </span></code></pre></div>
 <h3 id="persistence">Persistence<a class="headerlink" href="#persistence" title="Permanent link">&para;</a></h3>
+<p><code>SQA::Stock</code> persists its metadata to the market store (<code>stock.save_data</code>),
+not to a JSON file. For your own use, <code>Data</code> round-trips through JSON:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Serialize to JSON</span>
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">json_string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="o">.</span><span class="n">to_json</span>
 </span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Save to file (typically done by SQA::Stock)</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Save to file</span>
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="no">File</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'aapl.json'</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="o">.</span><span class="n">to_json</span><span class="p">)</span>
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Load from file</span>
@@ -3928,18 +3910,18 @@
 <h2 id="performance-tips">Performance Tips<a class="headerlink" href="#performance-tips" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p><strong>Use Column Operations</strong>: Always prefer Polars column operations over Ruby loops
-   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># GOOD: Vectorized operation</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"close"</span><span class="o">].</span><span class="n">mean</span>
+<p><strong>Work on Columns, Not Rows</strong>: Pull a column out once and work on it, rather than iterating rows
+   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># GOOD: one column</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">df</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">].</span><span class="n">mean</span>
 </span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># BAD: Ruby loop</span>
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">df</span><span class="o">[</span><span class="s2">"close"</span><span class="o">].</span><span class="n">to_a</span><span class="o">.</span><span class="n">sum</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">to_f</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># SLOWER: builds a Hash for every row</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">df</span><span class="o">.</span><span class="n">to_aofh</span><span class="o">.</span><span class="n">sum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">row</span><span class="o">|</span><span class="w"> </span><span class="n">row</span><span class="o">[</span><span class="s2">"close_price"</span><span class="o">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">to_f</span>
 </span></code></pre></div></p>
 </li>
 <li>
-<p><strong>Access Underlying Polars</strong>: Use <code>df.data</code> for direct Polars operations
-   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Direct Polars access</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">filtered</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1_000_000</span><span class="p">)</span>
+<p><strong>Use the Table for Row Selection</strong>: <code>filter</code> yields each row as a Hash and returns a new <code>Table</code>
+   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">high_volume</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">filter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">row</span><span class="o">|</span><span class="w"> </span><span class="n">row</span><span class="o">[</span><span class="s2">"volume"</span><span class="o">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1_000_000</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">high_volume</span><span class="o">.</span><span class="n">height</span><span class="w">  </span><span class="c1"># number of matching rows</span>
 </span></code></pre></div></p>
 </li>
 <li>
@@ -3950,16 +3932,15 @@
 </span></code></pre></div></p>
 </li>
 <li>
-<p><strong>Batch Operations</strong>: Combine operations when possible
-   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Instead of multiple separate operations</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">df</span><span class="o">.</span><span class="n">apply_transformers!</span><span class="p">(</span><span class="n">transformers</span><span class="p">)</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="n">df</span><span class="o">.</span><span class="n">rename_columns!</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span>
+<p><strong>Batch Operations</strong>: Pass mapping and transformers to the constructor instead of separate calls
+   <div class="language-ruby highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Renames first, then transforms</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">raw_data</span><span class="p">,</span><span class="w"> </span><span class="ss">mapping</span><span class="p">:</span><span class="w"> </span><span class="n">mapping</span><span class="p">,</span><span class="w"> </span><span class="ss">transformers</span><span class="p">:</span><span class="w"> </span><span class="n">transformers</span><span class="p">)</span>
 </span></code></pre></div></p>
 </li>
 </ol>
 <h2 id="data-sources">Data Sources<a class="headerlink" href="#data-sources" title="Permanent link">&para;</a></h2>
 <p><code>SQA::Stock</code> defaults to <strong>FMP</strong> and automatically falls back to <strong>Yahoo
-Finance</strong> if the FMP fetch fails (rate limit, missing key, network). Each
+Finance</strong>, then <strong>Alpha Vantage</strong>, if the FMP fetch fails (rate limit, missing key, network). Each
 adapter exposes the same <code>self.recent(ticker, full:, from_date:)</code> interface
 and returns an <code>SQA::DataFrame</code> sorted <strong>ascending</strong> (oldest-first) as TA-Lib
 requires.</p>
@@ -4005,8 +3986,9 @@ selectable as a working source today.</p>
 <li>Create <code>lib/sqa/data_frame/my_source.rb</code></li>
 <li>Define class <code>SQA::DataFrame::MySource</code></li>
 <li>Implement <code>self.recent(ticker, **options)</code> method</li>
-<li>Return data in Polars-compatible format</li>
+<li>Return an <code>SQA::DataFrame</code> (built from an array of row hashes or a hash of column arrays) with SQA's canonical column names</li>
 <li>Add column mapping if needed</li>
+<li>Add <code>:my_source</code> to <code>SQA::Stock::SOURCES</code> (<code>SQA::Stock.new</code> rejects any other source) and define <code>TRANSFORMERS</code></li>
 </ol>
 <p>For a plain daily-OHLCV source with no adjusted close and a compact/full/
 <code>from_date</code> fetch window, <code>extend SQA::DataFrame::DailyPriceSource</code>
@@ -4016,40 +3998,39 @@ template — then you only provide a <code>COMPACT_DAYS</code> constant and a pr
 adapters use this mixin.</p>
 <p><strong>Example</strong>:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">MySource</span>
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="no">TRANSFORMERS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">    </span><span class="ss">timestamp</span><span class="p">:</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">    </span><span class="ss">volume</span><span class="p">:</span><span class="w"> </span><span class="o">-&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">val</span><span class="o">.</span><span class="n">to_i</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
-</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">recent</span><span class="p">(</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
-</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="w">    </span><span class="c1"># Fetch data from your source</span>
-</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">    </span><span class="n">raw_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetch_from_api</span><span class="p">(</span><span class="n">ticker</span><span class="p">)</span>
-</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>
-</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="w">    </span><span class="c1"># Convert to Polars-compatible format</span>
-</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="w">    </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">raw_data</span><span class="p">,</span><span class="w"> </span><span class="ss">transformers</span><span class="p">:</span><span class="w"> </span><span class="no">TRANSFORMERS</span><span class="p">)</span>
-</span><span id="__span-21-13"><a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-21-14"><a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="k">end</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="no">HEADER_MAPPING</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"date"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:timestamp</span><span class="p">,</span><span class="w"> </span><span class="s2">"close"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:close_price</span><span class="p">,</span><span class="w"> </span><span class="s2">"volume"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="ss">:volume</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span><span class="no">TRANSFORMERS</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">YahooFinance</span><span class="o">::</span><span class="no">TRANSFORMERS</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nc">self</span><span class="o">.</span><span class="nf">recent</span><span class="p">(</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="p">,</span><span class="w"> </span><span class="ss">from_date</span><span class="p">:</span><span class="w"> </span><span class="kp">nil</span><span class="p">)</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">    </span><span class="c1"># Fetch rows from your source as an array of hashes</span>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="w">    </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetch_from_api</span><span class="p">(</span><span class="n">ticker</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:,</span><span class="w"> </span><span class="ss">from_date</span><span class="p">:)</span>
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">    </span><span class="c1"># Rename to SQA's column names, then transform values</span>
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="w">    </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="ss">mapping</span><span class="p">:</span><span class="w"> </span><span class="no">HEADER_MAPPING</span><span class="p">,</span><span class="w"> </span><span class="ss">transformers</span><span class="p">:</span><span class="w"> </span><span class="no">TRANSFORMERS</span><span class="p">)</span>
+</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="k">end</span>
 </span></code></pre></div>
 <h2 id="common-gotchas">Common Gotchas<a class="headerlink" href="#common-gotchas" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>DataFrame vs Polars</strong>:</li>
+<li><strong>DataFrame vs Table</strong>:</li>
 <li><code>df</code> is <code>SQA::DataFrame</code></li>
 <li>
-<p><code>df.data</code> is <code>Polars::DataFrame</code></p>
+<p><code>df.data</code> is <code>SQA::DataFrame::Table</code> (pure Ruby, immutable: operations return a new Table)</p>
 </li>
 <li>
 <p><strong>Column Names</strong>:</p>
 </li>
-<li>Column names are strings, not symbols</li>
+<li>Column names are stored as strings (<code>df.columns</code> returns strings)</li>
 <li>
-<p>Use <code>df["close"]</code> not <code>df[:close]</code></p>
+<p><code>df["close_price"]</code> and <code>df[:close_price]</code> both work, but <code>df.to_h</code> returns symbol keys and <code>df.to_aofh</code> string keys</p>
 </li>
 <li>
 <p><strong>Method Delegation</strong>:</p>
 </li>
-<li>Unknown methods are delegated to Polars::DataFrame</li>
+<li>Unknown methods are delegated to <code>SQA::DataFrame::Table</code>: <code>head</code>, <code>tail</code>, <code>filter</code>, <code>sort</code>, <code>unique</code>, <code>vstack</code>, <code>rename</code>, <code>with_columns</code>, <code>rows</code>, <code>shape</code>, <code>height</code>, <code>width</code>, <code>empty?</code>, <code>write_csv</code></li>
+<li>There is no <code>describe</code>, <code>select</code>, or expression API</li>
 <li>
-<p>Check Polars docs for advanced operations</p>
+<p>Keyword arguments are not passed through the delegation, so call keyword-taking Table methods on <code>df.data</code>: <code>df.data.sort("timestamp", descending: true)</code>, <code>df.data.unique(subset: ["timestamp"])</code>, <code>df.data.rows(named: true)</code></p>
 </li>
 <li>
 <p><strong>Indicators Need Arrays</strong>:</p>
@@ -4061,7 +4042,6 @@ adapters use this mixin.</p>
 <ul>
 <li><a href="../advanced/fpop/">FPL Analysis</a> - Future Period Loss/Profit utilities</li>
 <li><a href="../indicators/">Indicators</a> - Technical indicator integration</li>
-<li><a href="https://pola-rs.github.io/polars-book/">Polars Documentation</a> - Underlying library</li>
 </ul>
 <h2 id="example-complete-workflow">Example: Complete Workflow<a class="headerlink" href="#example-complete-workflow" title="Permanent link">&para;</a></h2>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>

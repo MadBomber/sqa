@@ -2821,8 +2821,6 @@
       
         
       
-        
-      
     
     
     
@@ -2883,34 +2881,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3263,6 +3233,11 @@
 <h3 id="2-run-the-script">2. Run the Script<a class="headerlink" href="#2-run-the-script" title="Permanent link">&para;</a></h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ruby<span class="w"> </span>my_first_analysis.rb
 </span></code></pre></div>
+<p>The first run downloads the full price history (from FMP when <code>FMP_API_KEY</code>
+is set, otherwise from the Yahoo Finance fallback) and stores it in
+<code>~/sqa_data/sqa.db</code>. Later runs read from that database and only ask for
+bars newer than the last one stored. Set <code>SQA.config.lazy_update = true</code>
+after <code>SQA.init</code> to work entirely from the stored data.</p>
 <p>Expected output:
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Loading AAPL data...
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>

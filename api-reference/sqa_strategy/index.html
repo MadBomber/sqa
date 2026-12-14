@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3091,11 +3061,12 @@ Strategies must be either a Class with a .trade method or a Method object.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L60"><code>lib/sqa/strategy.rb:60</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L52"><code>lib/sqa/strategy.rb:52</code></a></p>
 </details>
 <hr />
 <h3 id="auto_loadexcept-common-only"><code>#auto_load(except: = [:common], only: = [])</code><a class="headerlink" href="#auto_loadexcept-common-only" title="Permanent link">&para;</a></h3>
-<p>Auto-loads strategy files from the strategy directory.</p>
+<p>Auto-loads strategy files from the strategy directory. This only loads
+the classes; it does not #add them to this instance.</p>
 <div class="admonition info">
 <p class="admonition-title">Parameters</p>
 <table>
@@ -3110,16 +3081,13 @@ Strategies must be either a Class with a .trade method or a Method object.</p>
 <tr>
 <td><code>except</code></td>
 <td><code>Array&lt;Symbol&gt;</code></td>
-<td>Strategy names to exclude (default: [:common])</td>
-</tr>
-<tr>
-<td><code>only</code></td>
-<td><code>Array&lt;Symbol&gt;</code></td>
-<td>If provided, only load these strategies</td>
+<td>Strategy names to exclude (default: [:common];</td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>passing a list replaces the default, so include :common to keep skipping it) |
+    | <code>only</code> | <code>Array&lt;Symbol&gt;</code> | If provided, only load these strategies |</p>
 <div class="admonition success">
 <p class="admonition-title">Returns</p>
 <p><strong>Type:</strong> <code>nil</code></p>
@@ -3133,7 +3101,7 @@ Strategies must be either a Class with a .trade method or a Method object.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L79"><code>lib/sqa/strategy.rb:79</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L71"><code>lib/sqa/strategy.rb:71</code></a></p>
 </details>
 <hr />
 <h3 id="available"><code>#available()</code><a class="headerlink" href="#available" title="Permanent link">&para;</a></h3>
@@ -3151,7 +3119,7 @@ Strategies must be either a Class with a .trade method or a Method object.</p>
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L108"><code>lib/sqa/strategy.rb:108</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L91"><code>lib/sqa/strategy.rb:91</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

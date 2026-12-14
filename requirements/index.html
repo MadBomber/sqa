@@ -2732,8 +2732,6 @@
       
         
       
-        
-      
     
     
     
@@ -2797,34 +2795,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -3076,23 +3046,41 @@
 </li>
 <li>using sqlite3 because I have limited resources for rdbms</li>
 </ul>
+<blockquote>
+<p><strong>Status:</strong> persistence landed as plain <code>sqlite3</code> rather than ActiveRecord:
+<code>SQA::Store.market</code> (<code>sqa.db</code>: stocks, prices, tickers) and
+<code>SQA::Store.portfolio</code> (<code>portfolio.db</code>: portfolios, trades, positions,
+valuations). Legacy CSV/JSON files are brought in by <code>SQA::Store::Importer</code>.</p>
+</blockquote>
 <h2 id="financeyahoocom-api">finance.yahoo.com API<a class="headerlink" href="#financeyahoocom-api" title="Permanent link">&para;</a></h2>
 <p>v7 is used to download historical data as CSV.  It requires a cookie.</p>
 <p>v8 gets some company info and stock prices in JSON. It might require a cookie as well</p>
 <p>Most reliable way of getting data is the scrape the website.  The gem financial_data_pull attempts to do it but it is too old.</p>
+<blockquote>
+<p><strong>Status:</strong> the scraper is gone. <code>SQA::DataFrame::YahooFinance</code> now calls
+Yahoo's undocumented <code>chart</code> JSON API (cookie/crumb handshake) and serves as
+the fallback behind the default FMP source.</p>
+</blockquote>
 <h2 id="extract-indicators">Extract Indicators<a class="headerlink" href="#extract-indicators" title="Permanent link">&para;</a></h2>
 <p>After sleeping on it, I think the original plan with the fin_tech gem is a better idea for how to package the indicators.  I'm going to keep the name FinTech for now while I think of something better.  These are indicators; but I want them to be class-level methods with established contracts in their API.</p>
 <p>The indicators in lib/sqa/indicator are stand-alone class methods; but, its so handy to have them in this repo.  I will keep them here for a while</p>
+<blockquote>
+<p><strong>Status:</strong> the indicators have moved out. They now live in the
+<a href="https://github.com/MadBomber/sqa-tai">sqa-tai</a> gem (a TA-Lib wrapper) and
+are reached from SQA as <code>SQAI</code> / <code>SQA::TAI</code>.</p>
+</blockquote>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p>SQA::Config is managed by the gem "mixlib-config"  See the gem for full documentation.</p>
+<p>SQA::Config is managed by the gem "myway_config" (an extension of anyway_config).  See the gem for full documentation.</p>
 <p>The TL;DR is:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">'sqa'</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># read a configuration file in yaml, toml, json, ruby</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># or just accept the defaults</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Config</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">path_to_file</span><span class="p">)</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Initialize the environment</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Initialize the environment; defaults come from lib/sqa/config/defaults.yml,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># ~/.config/sqa/sqa.yml, ./config/sqa.yml and SQA_* environment variables</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="no">SQA</span><span class="o">.</span><span class="n">init</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># optionally read an explicit configuration file in yaml, toml or json</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">config_file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">path_to_file</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="no">SQA</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">from_file</span>
 </span></code></pre></div>
 <h2 id="strategy-framework">Strategy Framework<a class="headerlink" href="#strategy-framework" title="Permanent link">&para;</a></h2>
 <p>Got the first ideas for handling strategies. in place.</p>

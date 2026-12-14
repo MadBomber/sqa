@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2810,6 +2780,50 @@
     <span class="md-ellipsis">
       
         .trade(vector)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#latestraw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .latest(raw)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prices_with_at_leastvector-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .prices_with_at_least(vector, count)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#moving_average_traderaw-prices-period" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .moving_average_trade(raw, prices, period)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#price_vs_averageprice-average" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .price_vs_average(price, average)
       
     </span>
   </a>
@@ -2943,6 +2957,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#random_vote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #random_vote()
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3013,16 +3038,88 @@
 <p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L8"><code>lib/sqa/strategy/consensus.rb:8</code></a></p>
 </details>
 <hr />
+<h3 id="latestraw"><code>.latest(raw)</code><a class="headerlink" href="#latestraw" title="Permanent link">&para;</a></h3>
+<p>Reduce a raw indicator value to a single Float so strategies work whether
+they are handed the latest value (Backtest) or the full series (Stream).
+Returns nil for anything non-numeric (e.g. a legacy { trend: } hash).</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L15"><code>lib/sqa/strategy/common.rb:15</code></a></p>
+</details>
+<hr />
+<h3 id="prices_with_at_leastvector-count"><code>.prices_with_at_least(vector, count)</code><a class="headerlink" href="#prices_with_at_leastvector-count" title="Permanent link">&para;</a></h3>
+<p>The vector's price history when it holds at least +count+ prices,
+otherwise nil.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L24"><code>lib/sqa/strategy/common.rb:24</code></a></p>
+</details>
+<hr />
+<h3 id="moving_average_traderaw-prices-period"><code>.moving_average_trade(raw, prices, period)</code><a class="headerlink" href="#moving_average_traderaw-prices-period" title="Permanent link">&para;</a></h3>
+<p>Shared trend-following logic for moving-average strategies (SMA/EMA).</p>
+<p>Accepts two vector shapes via +raw+ (the strategy's indicator value read
+off the vector):
+  * legacy pre-classified hash: { trend: :up | :down }
+  * numeric latest value or full series; otherwise the moving average is
+    computed from +prices+ via the given block. Price above its moving
+    average is an uptrend (buy); below is a downtrend (sell).</p>
+<div class="admonition info">
+<p class="admonition-title">Parameters</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw</code></td>
+<td><code>Hash, Numeric, Array, nil</code></td>
+<td>indicator value off the vector</td>
+</tr>
+<tr>
+<td><code>prices</code></td>
+<td><code>Array&lt;Numeric&gt;, nil</code></td>
+<td>price history</td>
+</tr>
+<tr>
+<td><code>period</code></td>
+<td><code>Integer</code></td>
+<td>moving-average period</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Returns</p>
+<p><strong>Type:</strong> <code>Symbol</code></p>
+<p>:buy, :sell, or :hold</p>
+</div>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L45"><code>lib/sqa/strategy/common.rb:45</code></a></p>
+</details>
+<hr />
+<h3 id="price_vs_averageprice-average"><code>.price_vs_average(price, average)</code><a class="headerlink" href="#price_vs_averageprice-average" title="Permanent link">&para;</a></h3>
+<p>Price above its moving average is an uptrend (:buy), below is a
+downtrend (:sell); equal or missing values hold.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L54"><code>lib/sqa/strategy/common.rb:54</code></a></p>
+</details>
+<hr />
 <h3 id="trade_againstvector"><code>.trade_against(vector)</code><a class="headerlink" href="#trade_againstvector" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L9"><code>lib/sqa/strategy/common.rb:9</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L63"><code>lib/sqa/strategy/common.rb:63</code></a></p>
 </details>
 <hr />
 <h3 id="desc"><code>.desc()</code><a class="headerlink" href="#desc" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L23"><code>lib/sqa/strategy/common.rb:23</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/common.rb#L77"><code>lib/sqa/strategy/common.rb:77</code></a></p>
 </details>
 <hr />
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
@@ -3052,31 +3149,38 @@
 <h3 id="strat_one"><code>#strat_one()</code><a class="headerlink" href="#strat_one" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L41"><code>lib/sqa/strategy/consensus.rb:41</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L39"><code>lib/sqa/strategy/consensus.rb:39</code></a></p>
 </details>
 <hr />
 <h3 id="strat_two"><code>#strat_two()</code><a class="headerlink" href="#strat_two" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L42"><code>lib/sqa/strategy/consensus.rb:42</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L40"><code>lib/sqa/strategy/consensus.rb:40</code></a></p>
 </details>
 <hr />
 <h3 id="strat_three"><code>#strat_three()</code><a class="headerlink" href="#strat_three" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L43"><code>lib/sqa/strategy/consensus.rb:43</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L41"><code>lib/sqa/strategy/consensus.rb:41</code></a></p>
 </details>
 <hr />
 <h3 id="strat_four"><code>#strat_four()</code><a class="headerlink" href="#strat_four" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L44"><code>lib/sqa/strategy/consensus.rb:44</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L42"><code>lib/sqa/strategy/consensus.rb:42</code></a></p>
 </details>
 <hr />
 <h3 id="strat_five"><code>#strat_five()</code><a class="headerlink" href="#strat_five" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L45"><code>lib/sqa/strategy/consensus.rb:45</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L43"><code>lib/sqa/strategy/consensus.rb:43</code></a></p>
+</details>
+<hr />
+<h3 id="random_vote"><code>#random_vote()</code><a class="headerlink" href="#random_vote" title="Permanent link">&para;</a></h3>
+<p>Each strategy casts its own independent random vote.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/consensus.rb#L46"><code>lib/sqa/strategy/consensus.rb:46</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>

@@ -2617,8 +2617,6 @@
       
         
       
-        
-      
     
     
     
@@ -2679,34 +2677,6 @@
     
   
     FinViz
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../fx_pro_bit/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FX Pro Bit
   
 
     
@@ -2882,6 +2852,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#evaluateevaluator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        #evaluate(evaluator)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2974,7 +2955,7 @@
 </div>
 <div class="admonition abstract">
 <p class="admonition-title">Source Information</p>
-<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L37"><code>lib/sqa/gp.rb:37</code></a></p>
+<p><strong>Defined in:</strong> <a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L39"><code>lib/sqa/gp.rb:39</code></a></p>
 <p><strong>Inherits from:</strong> <code>Object</code></p>
 </div>
 <h2 id="instance-methods">🔨 Instance Methods<a class="headerlink" href="#instance-methods" title="Permanent link">&para;</a></h2>
@@ -2982,7 +2963,7 @@
 <p>Returns the value of attribute genes.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38"><code>lib/sqa/gp.rb:38</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40"><code>lib/sqa/gp.rb:40</code></a></p>
 </details>
 <hr />
 <h3 id="genesvalue"><code>#genes=(value)</code><a class="headerlink" href="#genesvalue" title="Permanent link">&para;</a></h3>
@@ -3008,14 +2989,14 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38"><code>lib/sqa/gp.rb:38</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40"><code>lib/sqa/gp.rb:40</code></a></p>
 </details>
 <hr />
 <h3 id="fitness"><code>#fitness()</code><a class="headerlink" href="#fitness" title="Permanent link">&para;</a></h3>
 <p>Returns the value of attribute fitness.</p>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38"><code>lib/sqa/gp.rb:38</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40"><code>lib/sqa/gp.rb:40</code></a></p>
 </details>
 <hr />
 <h3 id="fitnessvalue"><code>#fitness=(value)</code><a class="headerlink" href="#fitnessvalue" title="Permanent link">&para;</a></h3>
@@ -3041,7 +3022,7 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38"><code>lib/sqa/gp.rb:38</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40"><code>lib/sqa/gp.rb:40</code></a></p>
 </details>
 <hr />
 <h3 id="initializegenes-fitness-nil"><code>#initialize(genes: = {}, fitness: = nil)</code><a class="headerlink" href="#initializegenes-fitness-nil" title="Permanent link">&para;</a></h3>
@@ -3052,19 +3033,28 @@
 </div>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40"><code>lib/sqa/gp.rb:40</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L42"><code>lib/sqa/gp.rb:42</code></a></p>
 </details>
 <hr />
 <h3 id="clone"><code>#clone()</code><a class="headerlink" href="#clone" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L45"><code>lib/sqa/gp.rb:45</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L47"><code>lib/sqa/gp.rb:47</code></a></p>
 </details>
 <hr />
 <h3 id="to_s"><code>#to_s()</code><a class="headerlink" href="#to_s" title="Permanent link">&para;</a></h3>
 <details class="info">
 <summary>Source Location</summary>
-<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L49"><code>lib/sqa/gp.rb:49</code></a></p>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L51"><code>lib/sqa/gp.rb:51</code></a></p>
+</details>
+<hr />
+<h3 id="evaluateevaluator"><code>#evaluate(evaluator)</code><a class="headerlink" href="#evaluateevaluator" title="Permanent link">&para;</a></h3>
+<p>Score this individual with +evaluator+ (a callable taking the genes
+hash) unless it already has a fitness. A failing evaluation scores
+-Infinity so the individual is bred out.</p>
+<details class="info">
+<summary>Source Location</summary>
+<p><a href="https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L58"><code>lib/sqa/gp.rb:58</code></a></p>
 </details>
 <hr />
 <h2 id="attributes">📝 Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
