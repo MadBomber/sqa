@@ -11,18 +11,17 @@
 #   3. Print the Markdown report and its PASS / CAUTION / FAIL verdict
 #   4. Show how a signal that peeks at the future is caught
 #
-# Run it (either works):
-#   ./examples/10_strategy_lab.rb [TICKER]
+# Run it from the repository root:
 #   bundle exec ruby examples/10_strategy_lab.rb [TICKER]
 #
-# With a TICKER the bars come from SQA::Stock (cached data or your configured
-# source). Without one the example runs fully offline on a synthetic price
-# series, so the mechanics can be seen without an API key.
+# With a TICKER the bars come from SQA::Stock, read from examples/sqa-example.db
+# (AAPL, AMZN, F, GOOGL, MSFT, NVDA, TSLA; any other ticker is fetched).
+# Without one the example runs fully offline on a synthetic price series, so
+# the mechanics can be seen without an API key.
 #
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. A backtest describes the past.
 
-require_relative 'local_libs'
 require 'sqa'
 
 # A random walk with a slowly drifting trend: enough structure for a trend
@@ -49,6 +48,10 @@ end
 ticker = ARGV.first&.upcase
 bars   = if ticker
            SQA.init
+           # Read bars from the example database shipped alongside this script.
+           SQA.config.data_dir          = __dir__
+           SQA.config.database_filename = 'sqa-example.db'
+           SQA.config.lazy_update       = true
            SQA::Lab::Bars.from_stock(SQA::Stock.new(ticker: ticker))
          else
            synthetic_bars

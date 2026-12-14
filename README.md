@@ -930,11 +930,13 @@ The `examples/` directory contains comprehensive demonstrations of advanced feat
 
 Run examples:
 ```bash
-ruby examples/03_genetic_programming.rb
-ruby examples/02_strategy_generator.rb
+bundle exec ruby examples/03_genetic_programming.rb
+bundle exec ruby examples/02_strategy_generator.rb
 ```
 
-See `examples/README.md` for detailed documentation and integration patterns.
+The examples read market data from `examples/sqa-example.db`, a small database shipped with the
+repository, so they run offline from a fresh clone. See `examples/README.md` for detailed
+documentation and integration patterns.
 
 ### Web Demo Application
 

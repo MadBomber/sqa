@@ -12,23 +12,16 @@
 #   4. Working with SQA::DataFrame
 #   5. Loading real market data and running a backtest
 #
-# Run it (either works):
-#   ./examples/01_basic_usage.rb
+# Run it from the repository root:
 #   bundle exec ruby examples/01_basic_usage.rb
 #
-# Sections 1–4 run fully offline. Section 5 loads AAPL from ~/sqa_data when the
-# cached data is present, otherwise it fetches from Alpha Vantage (which needs
-# the AV_API_KEY environment variable). If no data is available it prints
-# guidance and skips — the rest of the example still runs.
+# Sections 1–4 need no market data. Section 5 loads AAPL from
+# examples/sqa-example.db, the small market database shipped with the
+# examples, so the whole script runs offline with no API key.
 #
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. Do not make real financial decisions with it.
 
-# Use THIS checkout's lib/ (and the local sqa-tai) so the example always runs
-# against the local source, even when launched directly
-# (./examples/01_basic_usage.rb) rather than through `bundle exec`. Otherwise
-# `require 'sqa'` could load a stale installed sqa gem.
-require_relative 'local_libs'
 require 'sqa'
 
 # ---------------------------------------------------------------------------
@@ -57,11 +50,18 @@ heading('1. Setup & configuration')
 # the library. Call it once before doing anything else.
 SQA.init
 
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
+
 puts <<~SETUP
   SQA version : #{SQA::VERSION}
-  Data dir    : #{SQA.data_dir}
-  (Cached <ticker>.csv / <ticker>.json files live in the data dir. When a
-   Stock isn't cached there, SQA fetches it from Alpha Vantage / Yahoo.)
+  Database    : #{SQA::Store.market_path}
+  (Daily price bars for AAPL, AMZN, F, GOOGL, MSFT, NVDA and TSLA. A ticker
+   that is not in it is fetched from FMP, then Yahoo Finance, then Alpha Vantage.)
 SETUP
 
 # ===========================================================================

@@ -1,6 +1,46 @@
 # SQA Examples
 
-This directory contains comprehensive examples demonstrating the SQA (Stock Qualitative Analysis) library. They are numbered so you can work through them in order — start with `01_basic_usage.rb`, then explore the advanced features.
+This directory contains comprehensive examples demonstrating the SQA (Stock Qualitative Analysis) core library. They are numbered so you can work through them in order — start with `01_basic_usage.rb`, then explore the advanced features.
+
+## Getting Started
+
+The examples run straight from a clone of this repository:
+
+```bash
+brew install ta-lib          # the C library behind SQA's indicators (sqa-tai)
+git clone https://github.com/MadBomber/sqa.git
+cd sqa
+bundle install
+bundle exec ruby examples/01_basic_usage.rb
+```
+
+Always launch them with `bundle exec` (from the repository root or from
+`examples/`). That loads this clone's `lib/` rather than any `sqa` gem
+installed on your system.
+
+## The Example Database
+
+The examples read market data from **`examples/sqa-example.db`**, a small
+SQLite market store shipped with the repository. It holds daily price bars
+for **AAPL, AMZN, F, GOOGL, MSFT, NVDA and TSLA**, plus each company's
+fundamentals (beta, earnings, dividend history), so every example runs
+offline with no API key.
+
+Each example points SQA at it right after `SQA.init`:
+
+```ruby
+SQA.init
+SQA.config.data_dir          = __dir__          # examples/
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true             # never refresh stored tickers
+```
+
+Settings made in code take precedence over `SQA_*` environment variables and
+config files, so the examples never touch your own `~/sqa_data/sqa.db`.
+`lazy_update` keeps the database a fixed snapshot, so the examples give the
+same results every run. A ticker that is not in the database is still
+fetched (from FMP when `FMP_API_KEY` is set, otherwise Yahoo Finance) and
+added to it.
 
 ## Available Examples
 
@@ -10,7 +50,7 @@ This directory contains comprehensive examples demonstrating the SQA (Stock Qual
 
 A gentle introduction to the core API, runnable out of the box:
 
-- Setup and configuration (`SQA.init`, data directory)
+- Setup and configuration (`SQA.init`, the example database)
 - Technical indicators (SMA, EMA, RSI) via `SQAI`
 - Portfolio management (buy / sell / value / summary)
 - Working with `SQA::DataFrame`
@@ -18,10 +58,10 @@ A gentle introduction to the core API, runnable out of the box:
 
 **Run it:**
 ```bash
-./examples/01_basic_usage.rb
+bundle exec ruby examples/01_basic_usage.rb
 ```
 
-Sections 1–4 run fully offline; section 5 uses cached data in `~/sqa_data` (or Alpha Vantage) and skips gracefully if none is available.
+Sections 1–4 need no market data at all; section 5 loads AAPL from the example database.
 
 ---
 
@@ -39,7 +79,7 @@ This example demonstrates how to mine historical data for profitable entry point
 
 **Run it:**
 ```bash
-./examples/02_strategy_generator.rb
+bundle exec ruby examples/02_strategy_generator.rb
 ```
 
 **Key Examples:**
@@ -73,7 +113,7 @@ This example shows how to use genetic algorithms to automatically find the best 
 
 **Run it:**
 ```bash
-./examples/03_genetic_programming.rb
+bundle exec ruby examples/03_genetic_programming.rb
 ```
 
 **What it demonstrates:**
@@ -105,7 +145,7 @@ This example demonstrates the knowledge-based strategy system using RETE pattern
 
 **Run it:**
 ```bash
-./examples/04_kbs_strategy.rb
+bundle exec ruby examples/04_kbs_strategy.rb
 ```
 
 **Key Examples:**
@@ -136,7 +176,7 @@ This example shows how to build real-time trading signal systems:
 
 **Run it:**
 ```bash
-./examples/05_realtime_stream.rb
+bundle exec ruby examples/05_realtime_stream.rb
 ```
 
 **Key Examples:**
@@ -167,7 +207,7 @@ This example demonstrates how to use the FPL (Future Period Loss/Profit) analysi
 
 **Run it:**
 ```bash
-./examples/06_fpop_analysis.rb
+bundle exec ruby examples/06_fpop_analysis.rb
 ```
 
 **Key Examples:**
@@ -199,7 +239,7 @@ This comprehensive example demonstrates the Pattern Context system that addresse
 
 **Run it:**
 ```bash
-./examples/07_pattern_context.rb
+bundle exec ruby examples/07_pattern_context.rb
 ```
 
 **Key Examples:**
@@ -232,7 +272,7 @@ Demonstrates the higher-level analysis and trading modules together:
 
 **Run it:**
 ```bash
-./examples/08_advanced_features.rb
+bundle exec ruby examples/08_advanced_features.rb
 ```
 
 ---
@@ -241,94 +281,57 @@ Demonstrates the higher-level analysis and trading modules together:
 
 **Rank a portfolio of dividend stocks by quality, risk, and yield**
 
-This example screens a list of dividend-paying tickers and ranks them with a
-weighted composite score:
+This example screens the stocks in the example database and ranks the
+dividend payers with a weighted composite score:
 
-- Quality: payout ratio, profit margin, ROE, earnings growth
-- Risk: debt-to-equity, beta, annualized volatility, max drawdown over a
-  trailing 3-year window (via `SQA::RiskManager`)
-- Yield: dividend yield, capped to avoid an outlier yield (often a warning
-  sign, not free money) dominating the score
+- Quality: payout ratio (trailing dividends as a share of trailing EPS;
+  a company paying a dividend while losing money scores worst) and
+  dividend growth over the trailing year
+- Risk: beta, plus annualized volatility and maximum drawdown over the
+  last 3 years (via `SQA::RiskManager`)
+- Yield: trailing 12-month dividends over the current price, capped so an
+  outlier yield (often a warning sign, not free money) can't dominate
 
-Data comes directly from Yahoo Finance's unofficial `quoteSummary`/`chart`
-JSON APIs (self-contained `YahooFinanceClient` module in the script, not
-`SQA::Stock`) rather than Alpha Vantage — no API key, no official daily
-quota, and it includes debt-to-equity, which Alpha Vantage's OVERVIEW
-endpoint doesn't provide at all. The tradeoff: it's an unauthenticated
-scrape of Yahoo's internal API via a curl-based cookie/crumb handshake, so
-it can break if Yahoo changes their site, and Yahoo does its own IP-based
-rate limiting on the crumb endpoint (429 Too Many Requests) if hit too
-often. Set `YF_COOKIE` / `YF_CRUMB` env vars (from a real browser session)
-to bypass the handshake if you hit that.
-
-If curl's network path gets IP-rate-limited independently of a browser's
-(this happens — a browser session can succeed with a 200 on `getcrumb`
-while `curl` from the same machine gets 429), use the companion script
-**`fetch_yahoo_cache.rb`** instead: it drives an actual headless Chrome
-(via the `ferrum` gem) to do the fetch, since Yahoo's rate limiting is
-apparently tied to network path rather than just source IP, and a real
-browser session can succeed where `curl` gets blocked. It writes
-`{"summary": ..., "chart": ...}` JSON per ticker into
-`examples/.yahoo_cache/<ticker-lowercase>.json`. `09_dividend_quality_screener.rb`
-checks that cache before making any network call of its own, and skips the
-cookie/crumb handshake entirely if every requested ticker is already
-cached.
-
-```bash
-gem install ferrum   # if not already installed
-ruby examples/fetch_yahoo_cache.rb F T PFE XOM ET VZ CVX AGNC NLY PSEC
-```
-
-Run with plain `ruby`, not `bundle exec ruby` — `ferrum` is intentionally
-not a `sqa` gemspec dependency (it's a one-off workaround for this single
-utility script, not something the core library needs), so install it into
-your system/rbenv gemset directly.
+Everything is read through `SQA::Stock`: prices from `stock.df`, and the
+fundamentals (beta, trailing EPS, dividend payment history) from
+`stock.overview`, where they were stored when the database was built. It
+runs offline, and stocks that paid no dividend in the last year (AMZN,
+TSLA) are listed separately rather than ranked. The fundamentals are a
+snapshot, so the figures are as of the database's last price bar.
 
 **Run it:**
 ```bash
-./examples/09_dividend_quality_screener.rb
-./examples/09_dividend_quality_screener.rb AAPL KO JNJ   # custom tickers
+bundle exec ruby examples/09_dividend_quality_screener.rb            # every stock in the database
+bundle exec ruby examples/09_dividend_quality_screener.rb AAPL MSFT F # a chosen few
 ```
 
 **Output:**
-- Raw fundamentals/risk table per ticker
+- Dividend metrics per stock: price, trailing dividends, yield, payout, growth, beta, max drawdown
 - Ranked table: highest quality, lowest risk, highest yield first
 
 ---
 
-## Utility Scripts (not numbered walkthroughs)
+### 10. Strategy Lab (`10_strategy_lab.rb`)
 
-### `download_prices.rb` — bulk / incremental daily-price CSV downloader
+**Backtest a strategy and find out whether the result means anything**
 
-Downloads daily (`1d`) historical price CSVs for a list of ticker symbols,
-with incremental updates:
+`SQA::Lab` runs a full evaluation of a signal and reports a PASS / CAUTION /
+FAIL verdict:
 
-- No CSV yet for a symbol → downloads its **maximum** available history.
-- CSV already exists → reads the last date in the file and downloads only
-  the rows **after** that date through today, appending them (deduped).
+- Look-ahead test (catches a signal that peeks at the future)
+- Permutation test (is the timing better than chance?)
+- Parameter plateau scan (is the result robust to nearby settings?)
+- Walk-forward analysis (does the edge survive out of sample?)
+- Execution-cost sensitivity and market-regime breakdown
 
+**Run it:**
 ```bash
-gem install ferrum   # if not already installed
-ruby examples/download_prices.rb AAPL MSFT KO         # into the current dir
-ruby examples/download_prices.rb --dir ~/prices AAPL  # into a chosen dir
-ruby examples/download_prices.rb --headful AAPL       # watch the browser
+bundle exec ruby examples/10_strategy_lab.rb          # synthetic prices
+bundle exec ruby examples/10_strategy_lab.rb AAPL     # bars from the example database
 ```
 
-Output CSVs are oldest-first (ascending), ISO dates, columns
-`Date,Open,High,Low,Close,Adj Close,Volume`.
-
-Notes:
-- **Source is Yahoo Finance's chart API directly** (`sqa`'s own
-  `SQA::DataFrame::YahooFinance` source), *not* stockquote.io — that site's
-  `robots.txt` explicitly disallows its `/download_csv` backend to automated
-  agents, and it's just a Yahoo frontend anyway, so this goes to the real
-  source, which carries no such directive.
-- Uses a real headless Chrome (via `ferrum`) because Yahoo rate-limits its
-  API by network path — plain `curl`/`Net::HTTP` gets 429 where a browser
-  gets 200. Run with plain `ruby`, not `bundle exec` (`ferrum` is not a
-  `sqa` gemspec dependency).
-- Yahoo's timestamp API floors at the Unix epoch, so "maximum" history
-  starts no earlier than **1970-01-02** even for older securities.
+**Output:**
+- A Markdown report with each check and its verdict
 
 ---
 
@@ -337,9 +340,9 @@ Notes:
 To run all examples in sequence:
 
 ```bash
-for example in examples/*.rb; do
+for example in examples/[0-9]*.rb; do
   echo "Running $example..."
-  ruby "$example"
+  bundle exec ruby "$example"
   echo ""
 done
 ```
@@ -458,25 +461,14 @@ end
 
 ## Data Requirements
 
-All examples require:
-- Alpha Vantage API key: `export AV_API_KEY=your_key_here`
-- Or use local CSV data in `~/sqa_data/`
+None: every example reads the example database described above.
+
+Examples 6 and 7 have extra sections that run only when
+`RUN_INTEGRATION_TESTS=1` is set; they also use the example database.
 
 ## Output Files
 
-Examples may create output files in `/tmp/`:
-- `/tmp/sqa_discovered_patterns.csv` - Exported patterns
-- `/tmp/sqa_evolution_history.csv` - GP evolution history
-- `/tmp/sqa_backtest_results.csv` - Backtest results
-
-## Web Demo Application
-
-For a complete web-based demonstration of SQA's capabilities, see the **[sqa_demo-sinatra](https://github.com/MadBomber/sqa_demo-sinatra)** gem. This Sinatra application provides a visual interface for:
-
-- Stock analysis dashboard
-- Technical indicator visualization
-- Strategy backtesting
-- Portfolio management
+- `/tmp/sqa_discovered_patterns.csv` - patterns exported by example 2
 
 ## Next Steps
 
@@ -487,7 +479,6 @@ After running these examples:
 3. **Walk-Forward Validation**: Test on out-of-sample data
 4. **Combine Techniques**: Use strategy generator + GP + KBS together
 5. **Production Deployment**: Connect to real WebSocket data feeds
-6. **Try the Web Demo**: Install [sqa_demo-sinatra](https://github.com/MadBomber/sqa_demo-sinatra) for a visual interface
 
 ## Educational Disclaimer
 

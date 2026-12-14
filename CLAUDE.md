@@ -418,8 +418,7 @@ examples/
 ├── 08_advanced_features.rb    # All advanced features demo (396 lines)
 ├── 09_dividend_quality_screener.rb  # Dividend quality/risk ranking demo
 ├── 10_strategy_lab.rb         # SQA::Lab: validated backtest (offline synthetic data or a ticker)
-├── fetch_yahoo_cache.rb        # Chrome-driven (ferrum) fetch helper for #9's Yahoo cache
-└── download_prices.rb          # Chrome-driven bulk/incremental daily-price CSV downloader (Yahoo)
+└── sqa-example.db             # Market store the examples read (AAPL AMZN F GOOGL MSFT NVDA TSLA)
 
 test/
 ├── backtest_test.rb                # ✨ NEW: Backtest tests

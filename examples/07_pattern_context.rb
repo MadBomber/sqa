@@ -17,10 +17,16 @@
 #
 # This system helps identify WHEN and WHERE patterns are valid.
 
-require_relative 'local_libs'
 require 'sqa'
 
 SQA.init
+
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
 
 puts "=" * 80
 puts "CONTEXT-AWARE PATTERN DISCOVERY SYSTEM"
@@ -86,8 +92,8 @@ if ENV['RUN_INTEGRATION_TESTS']
   puts "=" * 80
   puts
 
-  # Sector analysis needs fresh data for every stock in the sector. AAPL is
-  # cached locally, but MSFT/GOOGL may not be -- and a first-time fetch for
+  # Sector analysis needs data for every stock in the sector. AAPL, MSFT and
+  # GOOGL are all in examples/sqa-example.db, but a ticker that is not may not be -- and a first-time fetch for
   # them can fail (rate limit, network, missing key) even when AAPL-only
   # examples above succeeded. Skip this example rather than crash the rest
   # of the script, which doesn't depend on tech_stocks/sector_regime.

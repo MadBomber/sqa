@@ -13,10 +13,16 @@
 # FPOP (Future Period of Performance): The number of days to look ahead
 # from an inflection point to measure if price change exceeds threshold.
 
-require_relative 'local_libs'
 require 'sqa'
 
 SQA.init
+
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
 
 puts "=" * 70
 puts "Strategy Generator: Mining Profitable Patterns"

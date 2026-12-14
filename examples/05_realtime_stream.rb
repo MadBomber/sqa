@@ -6,10 +6,16 @@
 # This example shows how to use SQA::Stream to process live stock
 # price updates and generate trading signals in real-time.
 
-require_relative 'local_libs'
 require 'sqa'
 
 SQA.init
+
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
 
 puts "=" * 60
 puts "Real-Time Stock Price Streaming Example"
