@@ -12,27 +12,24 @@ SQA (Stock Qualitative Analysis) is a Ruby library for stock market technical an
 
 ### Running Tests
 ```bash
-rake test           # Run unit tests with Minitest
-just test          # Alternative: Run tests via justfile
-just coverage      # Run tests and open coverage report
+asgard test        # Run unit tests (minitest 6, no rake), with SimpleCov coverage in coverage/
 ```
 
 ### Building and Installing
 ```bash
-rake install       # Install gem locally
-just install       # Install with TOC update and man page generation
-rake build         # Build gem package
+asgard install     # Install gem locally
+asgard build       # Build gem package (runs the quality gate first)
 ```
 
 ### Code Quality
 ```bash
-just flay          # Static code analysis for duplication
+asgard quality     # All quality gates; must show no FAIL
 ```
 
 ### Documentation
 ```bash
-rake toc           # Update README table of contents
-rake man           # Generate man pages
+asgard toc         # Update README table of contents (tocer)
+asgard docs build  # YARD API markdown + MkDocs site (also: serve, clean, deploy)
 ```
 
 ### Interactive Console

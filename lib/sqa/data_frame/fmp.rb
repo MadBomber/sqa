@@ -63,36 +63,69 @@ class SQA::DataFrame
     # Raises ApiError on FMP's error payload ({"Error Message": ...}, plan
     # limits, invalid symbol) or any non-200 response.
     def self.fetch_dataframe(ticker, start_date: nil)
-      params = { 'symbol' => ticker.upcase, 'apikey' => SQA.fmp_api_key }
-      params['from'] = start_date.strftime('%Y-%m-%d') if start_date
+      response = CONNECTION.get("/stable/historical-price-eod/full", request_params(ticker, start_date))
+      df = records_from(response, ticker).map { |r| r.slice("date", "open", "high", "low", "close", "volume") }
 
-      response = CONNECTION.get("/stable/historical-price-eod/full", params)
-
-      body = begin
-        JSON.parse(response.body)
-      rescue JSON::ParserError
-        nil
-      end
-
-      # FMP reports invalid keys / plan limits / premium-only symbols as
-      # {"Error Message": "..."} -- sometimes with a 200, sometimes not, so
-      # check this before the status check below.
-      if body.is_a?(Hash) && body["Error Message"]
-        ApiError.raise("FMP: #{body['Error Message']}")
-      end
-
-      unless response.status == 200
-        ApiError.raise("FMP HTTP #{response.status}: #{response.body.to_s[0, 120]}")
-      end
-
-      records = Array(body)
-      if records.empty?
-        ApiError.raise("FMP returned no rows for #{ticker}")
-      end
-
-      df = records.map { |r| r.slice("date", "open", "high", "low", "close", "volume") }
       SQA::DataFrame.new(df, transformers: TRANSFORMERS, mapping: HEADER_MAPPING)
     end
     private_class_method :fetch_dataframe
+
+    # @param ticker [String]
+    # @param start_date [Date, nil] earliest date wanted; nil for everything
+    # @return [Hash] query params for the historical-price-eod endpoint
+    def self.request_params(ticker, start_date)
+      params = { 'symbol' => ticker.upcase, 'apikey' => SQA.fmp_api_key }
+      params['from'] = start_date.strftime('%Y-%m-%d') if start_date
+      params
+    end
+    private_class_method :request_params
+
+    # The price records of an FMP response.
+    #
+    # @param response [#status, #body]
+    # @param ticker [String]
+    # @return [Array<Hash>]
+    # @raise [ApiError] on an error payload, a non-200 status or no rows
+    def self.records_from(response, ticker)
+      body = parse_json(response.body)
+
+      # FMP reports invalid keys / plan limits / premium-only symbols as
+      # {"Error Message": "..."} -- sometimes with a 200, sometimes not, so
+      # check this before the status check.
+      check_error_message!(body)
+      check_status!(response)
+
+      records = Array(body)
+      ApiError.raise("FMP returned no rows for #{ticker}") if records.empty?
+      records
+    end
+    private_class_method :records_from
+
+    # @param text [String]
+    # @return [Object, nil] parsed JSON, or nil when it isn't JSON
+    def self.parse_json(text)
+      JSON.parse(text)
+    rescue JSON::ParserError
+      nil
+    end
+    private_class_method :parse_json
+
+    # @param body [Object] parsed response body
+    # @raise [ApiError] when it is FMP's {"Error Message": ...} payload
+    def self.check_error_message!(body)
+      message = body.is_a?(Hash) && body["Error Message"]
+      ApiError.raise("FMP: #{message}") if message
+    end
+    private_class_method :check_error_message!
+
+    # @param response [#status, #body]
+    # @raise [ApiError] unless the status is 200
+    def self.check_status!(response)
+      status = response.status
+      return if status == 200
+
+      ApiError.raise("FMP HTTP #{status}: #{response.body.to_s[0, 120]}")
+    end
+    private_class_method :check_status!
   end
 end

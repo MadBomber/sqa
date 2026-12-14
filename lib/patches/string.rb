@@ -34,10 +34,7 @@ class String
   ##################################
   ## Convert "CamelCase" into CamelCase
   def to_constant
-    names = split('::')
-    names.shift if names.empty? || names.first.empty?
-
-    names.reduce(Object, :const_get)
+    delete_prefix('::').split('::').reduce(Object, :const_get)
   end
 
   alias constantize to_constant

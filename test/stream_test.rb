@@ -135,7 +135,7 @@ class StreamTest < Minitest::Test
     @stream.reset
 
     assert_equal 0, @stream.data_buffer[:prices].size
-    assert_equal 0, @stream.instance_variable_get(:@update_count)
+    assert_equal 0, @stream.stats[:updates]
   end
 
   def test_thread_safety
@@ -155,8 +155,8 @@ class StreamTest < Minitest::Test
 
   def feed_ohlcv(stream, count = 60)
     count.times do |i|
-      price = 100 + Math.sin(i / 3.0) * 5
-      stream.update(price: price, volume: 1000 + i * 10, high: price + 1, low: price - 1)
+      price = 100 + (Math.sin(i / 3.0) * 5)
+      stream.update(price: price, volume: 1000 + (i * 10), high: price + 1, low: price - 1)
     end
   end
 

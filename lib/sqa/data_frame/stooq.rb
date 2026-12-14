@@ -61,28 +61,8 @@ class SQA::DataFrame
     # notice or an empty/non-CSV body (bad symbol, throttled, etc.) instead of
     # letting the CSV parser choke on it later with a confusing parse error.
     def self.fetch_dataframe(ticker, start_date: nil)
-      params = { 's' => stooq_symbol(ticker), 'i' => 'd' }
-      params['d1'] = start_date.strftime('%Y%m%d') if start_date
-
-      response = CONNECTION.get('/q/d/l/', params).to_hash
-
-      unless response[:status] == 200
-        raise "Bad Response: #{response[:status]}"
-      end
-
-      body = response[:body].to_s
-
-      # STOOQ signals a throttled key with a plain-text notice (HTTP 200).
-      if body.include?('Exceeded the daily hits limit')
-        ApiError.raise("STOOQ daily download limit exceeded for #{ticker}")
-      end
-
-      # A valid daily CSV always begins with the "Date" header. Anything else
-      # (an HTML error page, "No data", an empty body) means STOOQ gave us no
-      # usable rows -- most commonly an unknown symbol.
-      unless body.lstrip.start_with?('Date')
-        ApiError.raise("STOOQ returned no data for #{ticker}: #{body.strip[0, 120]}")
-      end
+      body = fetch_body(ticker, start_date)
+      check_body!(body, ticker)
 
       df = SQA::DataFrame::Table.read_csv(
         StringIO.new(body),
@@ -91,13 +71,45 @@ class SQA::DataFrame
 
       # Header row present but no data rows -> valid symbol, empty range, or an
       # unknown symbol STOOQ answered with a header-only stub. Treat as no data.
-      if df.height.zero?
-        ApiError.raise("STOOQ returned no rows for #{ticker}")
-      end
+      ApiError.raise("STOOQ returned no rows for #{ticker}") if df.height.zero?
 
       SQA::DataFrame.new(df, transformers: TRANSFORMERS, mapping: HEADER_MAPPING)
     end
     private_class_method :fetch_dataframe
+
+    # @param ticker [String]
+    # @param start_date [Date, nil] earliest date wanted; nil for everything
+    # @return [String] the response body
+    # @raise [RuntimeError] unless STOOQ answered 200
+    def self.fetch_body(ticker, start_date)
+      params = { 's' => stooq_symbol(ticker), 'i' => 'd' }
+      params['d1'] = start_date.strftime('%Y%m%d') if start_date
+
+      response = CONNECTION.get('/q/d/l/', params).to_hash
+      status   = response[:status]
+      raise "Bad Response: #{status}" unless status == 200
+
+      response[:body].to_s
+    end
+    private_class_method :fetch_body
+
+    # @param body [String] the response body
+    # @param ticker [String]
+    # @raise [ApiError] on the rate-limit notice or a body that isn't CSV
+    def self.check_body!(body, ticker)
+      # STOOQ signals a throttled key with a plain-text notice (HTTP 200).
+      if body.include?('Exceeded the daily hits limit')
+        ApiError.raise("STOOQ daily download limit exceeded for #{ticker}")
+      end
+
+      # A valid daily CSV always begins with the "Date" header. Anything else
+      # (an HTML error page, "No data", an empty body) means STOOQ gave us no
+      # usable rows -- most commonly an unknown symbol.
+      return if body.lstrip.start_with?('Date')
+
+      ApiError.raise("STOOQ returned no data for #{ticker}: #{body.strip[0, 120]}")
+    end
+    private_class_method :check_body!
 
     # Translate an SQA/Yahoo-style ticker into the market-qualified symbol
     # STOOQ expects. US equities need a ".us" suffix; index symbols ("^spx")

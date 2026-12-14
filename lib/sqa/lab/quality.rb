@@ -27,11 +27,15 @@ module SQA
       # @param evaluation [Evaluation]
       # @return [Array<Check>]
       def checks(evaluation)
-        [lookahead(evaluation.lookahead), costs(evaluation.backtest), trades(evaluation.backtest),
-         benchmark(evaluation.backtest), mcpt(evaluation.mcpt), plateau(evaluation.scan, evaluation.current),
-         walk_forward(evaluation.walk_forward), delay(evaluation.sensitivity),
-         fee_headroom(evaluation.sensitivity)].flatten.compact
+        [lookahead(evaluation.lookahead), backtest_checks(evaluation.backtest), mcpt(evaluation.mcpt),
+         scan_checks(evaluation), sensitivity_checks(evaluation.sensitivity)].flatten.compact
       end
+
+      def scan_checks(evaluation) = [plateau(evaluation.scan, evaluation.current), walk_forward(evaluation.walk_forward)]
+
+      def backtest_checks(backtest) = [costs(backtest), trades(backtest), benchmark(backtest)]
+
+      def sensitivity_checks(sensitivity) = [delay(sensitivity), fee_headroom(sensitivity)]
 
       # @param checks [Array<Check>]
       # @return [Symbol] :fail, :caution or :pass
@@ -53,9 +57,10 @@ module SQA
       end
 
       def costs(backtest)
-        return check(:costs, :warn, Costs.warning(backtest.fee)) if backtest.fee.zero?
+        fee = backtest.fee
+        return check(:costs, :warn, Costs.warning(fee)) if fee.zero?
 
-        check(:costs, :pass, "per-side cost #{pct(backtest.fee, 2)} applied to every position change")
+        check(:costs, :pass, "per-side cost #{pct(fee, 2)} applied to every position change")
       end
 
       def trades(backtest)
@@ -118,11 +123,14 @@ module SQA
 
       def walk_forward(result)
         return check(:walk_forward, :warn, 'walk-forward was not run (too little history)') if result.nil?
-        return check(:walk_forward, :warn, 'out-of-sample Sharpe is not positive') unless result.oos_stats.sharpe.positive?
-        return check(:walk_forward, :warn, 'in-sample Sharpe too weak to compute walk-forward efficiency') if result.wfe.nil?
+        oos_sharpe = result.oos_stats.sharpe
+        return check(:walk_forward, :warn, 'out-of-sample Sharpe is not positive') unless oos_sharpe.positive?
 
-        text = "WFE #{num(result.wfe)} (out-of-sample Sharpe #{num(result.oos_stats.sharpe)} vs in-sample #{num(result.is_sharpe)})"
-        return check(:walk_forward, :pass, text) if result.wfe >= MIN_WFE
+        wfe = result.wfe
+        return check(:walk_forward, :warn, 'in-sample Sharpe too weak to compute walk-forward efficiency') if wfe.nil?
+
+        text = "WFE #{num(wfe)} (out-of-sample Sharpe #{num(oos_sharpe)} vs in-sample #{num(result.is_sharpe)})"
+        return check(:walk_forward, :pass, text) if wfe >= MIN_WFE
 
         check(:walk_forward, :warn, "#{text}: most of the edge did not survive out of sample")
       end

@@ -12,6 +12,9 @@ module SQA
     # next-open fill lag itself. nil means "keep the previous weight".
     # Indicator math comes from sqa-tai (SQAI); only position logic lives here.
     module Signals
+      DIRECTION_SIGNS = { above: 1 }.freeze # any other direction latches below
+      ACTION_WEIGHTS  = { buy: 1.0, sell: 0.0 }.freeze # :hold (or anything else) keeps the weight
+
       module_function
 
       # Long while the fast SMA is above the slow SMA, otherwise flat.
@@ -49,7 +52,7 @@ module SQA
       # rises past `enter` and off when it falls below `exit`; `:below` is the
       # mirror image. Between the thresholds the previous weight is kept.
       def hysteresis(values, enter:, exit:, direction: :above, weight: 1.0)
-        sign = direction == :above ? 1 : -1
+        sign = DIRECTION_SIGNS.fetch(direction, -1)
         values.map do |value|
           next nil if value.nil?
           next weight if ((value - enter) * sign).positive?
@@ -70,12 +73,7 @@ module SQA
         end
       end
 
-      def weight_for(action)
-        case action
-        when :buy  then 1.0
-        when :sell then 0.0
-        end
-      end
+      def weight_for(action) = ACTION_WEIGHTS[action]
 
       # Run a TA-Lib style indicator and left-pad its (shorter) output with nil
       # so index i lines up with bar i. Too little data yields all nil.

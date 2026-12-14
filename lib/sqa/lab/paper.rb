@@ -60,9 +60,10 @@ module SQA
 
         attr_reader :directory, :audit
 
-        def initialize(directory, audit: nil)
+        # @param audit [Audit] defaults to audit.jsonl in `directory`
+        def initialize(directory, audit: Audit.new(File.join(directory, 'audit.jsonl')))
           @directory = directory
-          @audit     = audit || Audit.new(File.join(directory, 'audit.jsonl'))
+          @audit     = audit
           @tripped   = false
         end
 
@@ -101,6 +102,37 @@ module SQA
         end
       end
 
+      # One order as booked: positive quantity buys, negative sells.
+      Ticket = Data.define(:symbol, :quantity, :price, :client_order_id) do
+        def buy? = quantity.positive?
+        def notional = quantity * price
+        def bookable? = !quantity.zero? && price.positive?
+
+        # Why a long-only cash account (no margin, no shorting) holding `cash`
+        # and `held` shares must refuse this order, if it must.
+        # @return [String, nil]
+        def refusal(cash, held, cost)
+          if buy?
+            'insufficient cash for this order' if notional + cost > cash + 1e-9
+          elsif -quantity > held + 1e-9
+            'cannot sell more than is held (long-only account)'
+          end
+        end
+
+        # The position row after this fill given what was held at what
+        # average cost; nil when the position is closed out. A buy
+        # re-averages the cost, a sell keeps it.
+        def position_after(held, basis)
+          total = held + quantity
+          return nil if total.abs < 1e-9
+
+          { quantity: total, cost: buy? ? ((held * basis) + notional) / total : basis }
+        end
+
+        # Realized P&L of the part that was sold, against the average cost.
+        def realized(basis) = quantity.negative? ? -quantity * (price - basis) : 0.0
+      end
+
       # A simulated brokerage account: cash plus average-cost positions,
       # persisted atomically as JSON. Every order passes the Guard and is
       # written to the Audit log whether it fills or not.
@@ -108,6 +140,7 @@ module SQA
         DEFAULT_CASH   = 100_000.0
         MIN_ORDER      = 10.0 # dollars: smaller differences are not worth trading
         DRIFT_BAND     = 0.05 # fraction of a target a position may drift before it is rebalanced
+        EMPTY_POSITION = { quantity: 0.0, cost: 0.0 }.freeze
 
         Fill = Data.define(:id, :symbol, :quantity, :price, :fee, :realized, :client_order_id, :ts)
 
@@ -154,7 +187,7 @@ module SQA
                   symbol)
           end
 
-          book(symbol, quantity.to_f, price.to_f, client_order_id)
+          book(Ticket.new(symbol: symbol, quantity: quantity.to_f, price: price.to_f, client_order_id: client_order_id))
         end
 
         # Sell everything at the given prices. Trips the guard first, so nothing
@@ -166,7 +199,8 @@ module SQA
             price = prices[symbol] || prices[symbol.to_sym]
             next audit.record(:flatten_unpriced, symbol: symbol) && nil if price.nil?
 
-            book(symbol, -quantity(symbol), price.to_f, nil, event: :order_allowed_halt_close)
+            book(Ticket.new(symbol: symbol, quantity: -quantity(symbol), price: price.to_f, client_order_id: nil),
+                 event: :order_allowed_halt_close)
           end
         end
 
@@ -191,18 +225,27 @@ module SQA
         # plan + order, one fill per planned order.
         # @return [Array<Fill>]
         def rebalance(targets, prices)
-          plan(targets, prices).map { |planned| order(planned[:symbol], planned[:quantity], price: planned[:price]) }
+          plan(targets, prices).map do |planned|
+            planned => { symbol:, quantity:, price: }
+            order(symbol, quantity, price: price)
+          end
         end
 
         private
 
         def planned_order(symbol, target, price)
-          held    = quantity(symbol) * price
-          diff    = target - held
-          closing = target.zero? && !held.zero?
-          return nil if !closing && diff.abs < [MIN_ORDER, DRIFT_BAND * target.abs].max
+          held = quantity(symbol) * price
+          return nil if negligible?(target, held)
 
+          diff = target - held
           { symbol: symbol, quantity: diff / price, price: price, value: diff }
+        end
+
+        # True when moving from `held` to `target` dollars is not worth an
+        # order. Closing a position out is always worth it.
+        def negligible?(target, held)
+          closing = target.zero? && !held.zero?
+          !closing && (target - held).abs < [MIN_ORDER, DRIFT_BAND * target.abs].max
         end
 
         def deny!(event, error, message, symbol)
@@ -210,49 +253,45 @@ module SQA
           raise error, message
         end
 
-        def book(symbol, quantity, price, client_order_id, event: :order_ok)
-          raise Rejected, 'order: quantity must be non-zero and price positive' if quantity.zero? || !price.positive?
+        def book(ticket, event: :order_ok)
+          raise Rejected, 'order: quantity must be non-zero and price positive' unless ticket.bookable?
 
-          cost = quantity.abs * price * fee
-          check_funds!(symbol, quantity, price, cost)
-          fill = apply_fill(symbol, quantity, price, cost, client_order_id)
+          cost = ticket.quantity.abs * ticket.price * fee
+          check_funds!(ticket, cost)
+          fill = apply_fill(ticket, cost)
           save_ledger
           audit.record(event, **fill)
           Fill.new(**fill)
         end
 
         # The paper account is a long-only cash account: no margin, no shorting.
-        def check_funds!(symbol, quantity, price, cost)
-          if quantity.positive?
-            deny!(:order_rejected, Rejected, 'insufficient cash for this order', symbol) if (quantity * price) + cost > cash + 1e-9
-          elsif -quantity > quantity(symbol) + 1e-9
-            deny!(:order_rejected, Rejected, 'cannot sell more than is held (long-only account)', symbol)
-          end
+        def check_funds!(ticket, cost)
+          symbol  = ticket.symbol
+          problem = ticket.refusal(cash, quantity(symbol), cost)
+          deny!(:order_rejected, Rejected, problem, symbol) if problem
         end
 
-        def apply_fill(symbol, quantity, price, cost, client_order_id)
-          realized = update_position(symbol, quantity, price)
-          @ledger[:cash] -= (quantity * price) + cost
+        def apply_fill(ticket, cost)
+          realized = update_position(ticket)
+          @ledger[:cash] -= ticket.notional + cost
           @ledger[:seq]  += 1
-          fill = { id: format('P%08d', @ledger[:seq]), symbol: symbol, quantity: quantity, price: price, fee: cost,
-                   realized: realized, client_order_id: client_order_id, ts: Time.now.utc.iso8601 }
+          fill = { id: format('P%08d', @ledger[:seq]), **ticket.to_h.except(:client_order_id), fee: cost, realized: realized,
+                   client_order_id: ticket.client_order_id, ts: Time.now.utc.iso8601 }
           fills << fill
           fill
         end
 
-        # Average-cost netting: a buy re-averages the cost, a sell realizes
-        # against it. @return [Float] realized P&L of the part that was sold
-        def update_position(symbol, quantity, price)
-          row   = positions[symbol] || { quantity: 0.0, cost: 0.0 }
-          held  = row[:quantity]
-          basis = row[:cost]
-          total = held + quantity
-          if total.abs < 1e-9
-            positions.delete(symbol)
+        # Average-cost netting. @return [Float] realized P&L of the part that was sold
+        def update_position(ticket)
+          symbol = ticket.symbol
+          held, basis = positions.fetch(symbol, EMPTY_POSITION).values_at(:quantity, :cost)
+          row = ticket.position_after(held, basis)
+          if row
+            positions[symbol] = row
           else
-            positions[symbol] = { quantity: total, cost: quantity.positive? ? ((held * basis) + (quantity * price)) / total : basis }
+            positions.delete(symbol)
           end
-          quantity.negative? ? -quantity * (price - basis) : 0.0
+          ticket.realized(basis)
         end
 
         def load_ledger(initial_cash)

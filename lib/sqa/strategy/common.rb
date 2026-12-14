@@ -6,6 +6,9 @@
 
 class SQA::Strategy
   module Common
+    # Legacy pre-classified moving-average trend => signal
+    TREND_SIGNALS = { up: :buy, down: :sell }.freeze
+
     # Reduce a raw indicator value to a single Float so strategies work whether
     # they are handed the latest value (Backtest) or the full series (Stream).
     # Returns nil for anything non-numeric (e.g. a legacy { trend: } hash).
@@ -14,6 +17,13 @@ class SQA::Strategy
       when Numeric then raw
       when Array   then raw.compact.last
       end
+    end
+
+    # The vector's price history when it holds at least +count+ prices,
+    # otherwise nil.
+    def prices_with_at_least(vector, count)
+      prices = vector.prices if vector.respond_to?(:prices)
+      prices if prices && prices.size >= count
     end
 
     # Shared trend-following logic for moving-average strategies (SMA/EMA).
@@ -33,17 +43,15 @@ class SQA::Strategy
     # @yieldreturn [Array<Numeric>] the moving-average series
     # @return [Symbol] :buy, :sell, or :hold
     def moving_average_trade(raw, prices, period)
-      if raw.is_a?(Hash)
-        return :buy  if raw[:trend] == :up
-        return :sell if raw[:trend] == :down
-
-        return :hold
-      end
-
+      return TREND_SIGNALS.fetch(raw[:trend], :hold) if raw.is_a?(Hash)
       return :hold unless prices && prices.size >= period
 
-      average = latest(raw) || latest(yield(prices, period))
-      price   = prices.last
+      price_vs_average(prices.last, latest(raw) || latest(yield(prices, period)))
+    end
+
+    # Price above its moving average is an uptrend (:buy), below is a
+    # downtrend (:sell); equal or missing values hold.
+    def price_vs_average(price, average)
       return :hold if average.nil? || price.nil?
 
       if    price > average then :buy

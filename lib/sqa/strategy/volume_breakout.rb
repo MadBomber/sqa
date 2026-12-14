@@ -31,27 +31,25 @@ class SQA::Strategy::VolumeBreakout
 
   # Determine :buy/:sell/:hold from the current price/volume breakout state
   def self.breakout_signal(prices, volumes)
-    current_price = prices.last
-    prev_price = prices[-2]
-    current_volume = volumes.last
+    return :hold unless high_volume?(volumes)
 
-    avg_volume = volumes.last(20).sum / 20.0
-    volume_threshold = avg_volume * 1.5  # High volume threshold (1.5x average)
-
+    prev_price, current_price = prices.last(2)
     # Recent high/low (resistance/support), excluding the current price
-    lookback_prices = prices[...-1].last(20)
-    recent_high = lookback_prices.max
-    recent_low = lookback_prices.min
+    recent_low, recent_high = prices[...-1].last(20).minmax
 
-    high_volume = current_volume > volume_threshold
-
-    if current_price > recent_high && prev_price <= recent_high && high_volume
+    if current_price > recent_high && prev_price <= recent_high
       :buy
-    elsif current_price < recent_low && prev_price >= recent_low && high_volume
+    elsif current_price < recent_low && prev_price >= recent_low
       :sell
     else
       :hold
     end
   end
   private_class_method :breakout_signal
+
+  # Is the latest volume above 1.5x the 20-bar average volume?
+  def self.high_volume?(volumes)
+    volumes.last > (volumes.last(20).sum / 20.0) * 1.5
+  end
+  private_class_method :high_volume?
 end

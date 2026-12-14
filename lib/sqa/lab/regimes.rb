@@ -24,21 +24,27 @@ module SQA
       end
 
       def year_masks(dates)
-        dates.map(&:year).uniq.sort.map { |year| ['By Year', year.to_s, dates.map { |d| d.year == year }] }
+        dates.map(&:year).uniq.sort.map { |year| ['By Year', year.to_s, year_mask(dates, year)] }
       end
 
+      def year_mask(dates, year) = dates.map { |date| date.year == year }
+
       def trend_masks(closes, window)
-        average = rolling(closes, window) { |slice| slice.sum / slice.size }
-        [['Trend', "Bull (close > MA#{window})", closes.each_index.map { |i| average[i] && closes[i] > average[i] }],
-         ['Trend', "Bear (close <= MA#{window})", closes.each_index.map { |i| average[i] && closes[i] <= average[i] }]]
+        pairs = closes.zip(rolling(closes, window) { |slice| slice.sum / slice.size })
+        [['Trend', "Bull (close > MA#{window})", pairs.map { |close, average| average && close > average }],
+         ['Trend', "Bear (close <= MA#{window})", pairs.map { |close, average| average && close <= average }]]
       end
 
       def volatility_masks(closes, window)
-        changes = closes.each_with_index.map { |close, i| i.zero? ? 0.0 : Math.log(close / closes[i - 1]) }
-        vol     = rolling(changes, window) { |slice| Stats.stddev(slice) }
-        median  = Benchmark.percentile(vol.compact.sort, 50)
+        vol    = rolling(log_changes(closes), window) { |slice| Stats.stddev(slice) }
+        median = Benchmark.percentile(vol.compact.sort, 50)
         [['Volatility', 'High vol (> median)', vol.map { |v| v && v > median }],
          ['Volatility', 'Low vol (<= median)', vol.map { |v| v && v <= median }]]
+      end
+
+      # Log return of each close over the one before it (0.0 for the first bar).
+      def log_changes(closes)
+        closes.each_with_index.map { |close, i| i.zero? ? 0.0 : Math.log(close / closes[i - 1]) }
       end
 
       # Trailing-window statistic; nil until the window is full.
@@ -48,14 +54,19 @@ module SQA
 
       def bucket(group, label, returns, mask, periods_per_year)
         picked = returns.each_index.filter_map { |i| returns[i] if mask[i] }
-        return nil if picked.size < 2
+        count  = picked.size
+        return nil if count < 2
 
+        Bucket.new(group: group, label: label, **bucket_stats(picked, periods_per_year),
+                   time_share: count.to_f / returns.size)
+      end
+
+      # Annualized return, volatility and Sharpe, and max drawdown of `picked` returns.
+      def bucket_stats(picked, periods_per_year)
         curve = Stats.equity(picked)
-        Bucket.new(group: group, label: label,
-                   annual_return: Stats.annualize(curve.last, picked.size, periods_per_year),
-                   annual_volatility: Stats.stddev(picked) * Math.sqrt(periods_per_year),
-                   sharpe: Stats.sharpe(picked, periods_per_year), max_drawdown: Stats.max_drawdown(curve),
-                   time_share: picked.size.to_f / returns.size)
+        { annual_return: Stats.annualize(curve.last, picked.size, periods_per_year),
+          annual_volatility: Stats.stddev(picked) * Math.sqrt(periods_per_year),
+          sharpe: Stats.sharpe(picked, periods_per_year), max_drawdown: Stats.max_drawdown(curve) }
       end
     end
   end

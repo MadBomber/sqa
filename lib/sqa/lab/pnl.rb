@@ -33,16 +33,23 @@ module SQA
       def price(bars, positions, fee:)
         raise Error, "positions (#{positions.size}) and bars (#{bars.size}) differ in length" unless positions.size == bars.size
 
-        target = fill_forward(positions)
-        held   = lag(target, 1)
-        prior  = lag(target, 2)
+        held, prior = holdings(positions)
         legs   = price_legs(bars)
-        delta  = held.zip(prior).map { |now, before| now - before }
+        delta  = weight_changes(held, prior)
         costs  = delta.map { |change| change.abs * fee }
 
         Result.new(returns: combine(held, prior, legs, costs), held: held, delta_w: delta,
                    costs: costs, overnight: legs.first, intraday: legs.last)
       end
+
+      # @return [Array(Array<Float>, Array<Float>)] the weight held during each
+      #   bar (after its fill) and the weight carried into it
+      def holdings(positions)
+        target = fill_forward(positions)
+        [lag(target, 1), lag(target, 2)]
+      end
+
+      def weight_changes(held, prior) = held.zip(prior).map { |now, before| now - before }
 
       # nil keeps the previous weight; leading nils are flat.
       def fill_forward(positions)

@@ -13,18 +13,35 @@ class Tasks
     sh "bin/sqa-console"
   end
 
+  desc "Update the table of contents in the Markdown files (tocer)"
+  def toc
+    sh "bundle exec tocer upsert"
+  end
+
   class DocsCommands < Tasks
-    desc "Build YARD + MkDocs documentation"
+    desc "build", "Build YARD API markdown + MkDocs site into site/"
     def build
-      sh "bundle exec rake docs:build"
+      sh "ruby bin/generate_api_docs.rb"
+      sh "mkdocs build"
     end
 
-    desc "Serve MkDocs documentation locally"
+    desc "serve", "Serve MkDocs documentation locally with live reload"
     def serve
-      sh "bundle exec rake docs:serve"
+      sh "mkdocs serve"
+    end
+
+    desc "clean", "Remove generated documentation (docs/api-reference, site, .yardoc)"
+    def clean
+      sh "rm -rf docs/api-reference site .yardoc"
+    end
+
+    desc "deploy", "Build, then deploy the documentation to GitHub Pages"
+    def deploy
+      build
+      sh "mkdocs gh-deploy --force"
     end
   end
 
-  desc "docs SUBCOMMAND", "Documentation tasks (build, serve)"
+  desc "docs SUBCOMMAND", "Documentation tasks (build, serve, clean, deploy)"
   subcommand "docs", DocsCommands
 end

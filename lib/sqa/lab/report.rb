@@ -24,24 +24,36 @@ module SQA
       # @param evaluation [Evaluation]
       # @return [String]
       def markdown(evaluation)
-        [header(evaluation), headline(evaluation.backtest), verdict_section(evaluation),
-         performance(evaluation.backtest), trades(evaluation.backtest), validation(evaluation),
-         walk_forward(evaluation.walk_forward), sensitivity(evaluation.sensitivity),
-         regimes(evaluation.regimes), notes(evaluation.notes), "_#{DISCLAIMER}_"].compact.join("\n\n")
+        test = evaluation.backtest
+        [header(evaluation), headline(test), verdict_section(evaluation), performance(test), trades(test),
+         *validation_sections(evaluation), notes(evaluation.notes), "_#{DISCLAIMER}_"].compact.join("\n\n")
+      end
+
+      # Validation, walk-forward, execution-sensitivity and regime sections.
+      def validation_sections(evaluation)
+        [validation(evaluation), walk_forward(evaluation.walk_forward), sensitivity(evaluation.sensitivity),
+         regimes(evaluation.regimes)]
       end
 
       # @return [Hash] headline numbers for JSON / tool output
       def summary(evaluation)
-        test = evaluation.backtest
         { name: evaluation.name, symbol: evaluation.symbol, params: evaluation.current,
-          verdict: evaluation.verdict, headline: headline(test),
-          strategy: stats_hash(test.stats), buy_and_hold: stats_hash(test.benchmark),
-          trades: test.trade_stats.count, win_rate: test.trade_stats.win_rate, fee_per_side: test.fee,
-          mcpt_p_value: evaluation.mcpt.p_value, lookahead: evaluation.lookahead.verdict,
-          plateau_params: evaluation.scan && [evaluation.scan.best_row, evaluation.scan.best_col],
-          walk_forward_efficiency: evaluation.walk_forward&.wfe,
-          out_of_sample_sharpe: evaluation.walk_forward&.oos_stats&.sharpe,
+          verdict: evaluation.verdict, **backtest_summary(evaluation.backtest), **validation_summary(evaluation),
           checks: evaluation.checks.map(&:to_h), notes: evaluation.notes }
+      end
+
+      def backtest_summary(test)
+        trade_stats = test.trade_stats
+        { headline: headline(test), strategy: stats_hash(test.stats), buy_and_hold: stats_hash(test.benchmark),
+          trades: trade_stats.count, win_rate: trade_stats.win_rate, fee_per_side: test.fee }
+      end
+
+      def validation_summary(evaluation)
+        scan = evaluation.scan
+        walk = evaluation.walk_forward
+        { mcpt_p_value: evaluation.mcpt.p_value, lookahead: evaluation.lookahead.verdict,
+          plateau_params: scan && [scan.best_row, scan.best_col],
+          walk_forward_efficiency: walk&.wfe, out_of_sample_sharpe: walk&.oos_stats&.sharpe }
       end
 
       def stats_hash(stats)
@@ -51,10 +63,19 @@ module SQA
 
       def header(evaluation)
         test = evaluation.backtest
-        params = evaluation.axes.map(&:name).zip(evaluation.current).map { |name, value| "#{name}=#{value}" }.join(', ')
         "# #{evaluation.name}#{" on #{evaluation.symbol}" if evaluation.symbol}\n\n" \
-          "#{test.bars.dates.first} to #{test.bars.dates.last} (#{test.bars.size} bars) | #{params} | " \
-          "cost #{pct(test.fee, 2)} per side | fills at the next open"
+          "#{period(test.bars)} | #{params(evaluation)} | cost #{pct(test.fee, 2)} per side | fills at the next open"
+      end
+
+      # "first to last (n bars)"
+      def period(bars)
+        dates = bars.dates
+        "#{dates.first} to #{dates.last} (#{bars.size} bars)"
+      end
+
+      # "fast=20, slow=60"
+      def params(evaluation)
+        evaluation.axes.map(&:name).zip(evaluation.current).map { |name, value| "#{name}=#{value}" }.join(', ')
       end
 
       # The benchmark comparison always comes first.

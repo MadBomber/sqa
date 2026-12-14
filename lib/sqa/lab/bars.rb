@@ -32,15 +32,21 @@ module SQA
 
       # Build bars from arrays. Anything but dates and closes is optional;
       # a missing open/high/low falls back to the close.
+      # @param columns [Hash] opens:, highs:, lows:, volumes: (each optional)
       # @return [Bars]
-      def self.build(dates:, closes:, opens: nil, highs: nil, lows: nil, volumes: nil)
+      def self.build(dates:, closes:, **columns)
         closes = closes.map(&:to_f)
-        bars = new(dates: dates.map { |d| d.is_a?(Date) ? d : Date.parse(d.to_s) },
-                   opens: (opens || closes).map(&:to_f), highs: (highs || closes).map(&:to_f),
-                   lows: (lows || closes).map(&:to_f), closes: closes,
-                   volumes: (volumes || Array.new(closes.size, 0)).map(&:to_f))
-        bars.validate!
+        new(dates: dates.map { |date| to_date(date) }, closes: closes, **optional_columns(closes, columns)).validate!
       end
+
+      # Opens, highs, lows and volumes as Floats; a missing (or nil) column
+      # falls back to the closes (zero for volumes).
+      def self.optional_columns(closes, given)
+        fallback = { opens: closes, highs: closes, lows: closes, volumes: Array.new(closes.size, 0) }
+        fallback.merge(given.compact).transform_values { |values| values.map(&:to_f) }
+      end
+
+      def self.to_date(value) = value.is_a?(Date) ? value : Date.parse(value.to_s)
 
       # Scale `values` from the raw-close basis onto the adjusted-close basis.
       def self.rebase(values, raw_closes, adjusted_closes)

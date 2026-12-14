@@ -35,7 +35,9 @@ module SQA
 
       # What the run did. Every collection holds ticker symbols or filenames,
       # so a caller can act on the result rather than only print it.
-      Report = Data.define(:prices, :metadata, :quarantined, :tickers, :portfolios, :skipped) do
+      Report = Data.define(:prices, :metadata, :quarantined, :tickers, :portfolios, :skipped)
+
+      class Report
         # @return [Integer] Total price rows written across all tickers
         def price_rows = prices.values.sum
 
@@ -46,14 +48,37 @@ module SQA
               metadata      #{metadata.size} stock(s)
               ticker list   #{tickers} symbol(s)
               portfolios    #{portfolios.size} #{portfolios.join(', ')}
-              quarantined   #{quarantined.size} file(s)#{" -> #{QUARANTINE_DIRNAME}/" unless quarantined.empty?}
-              skipped       #{skipped.size} file(s)#{": #{skipped.join(', ')}" unless skipped.empty?}
+              quarantined   #{quarantined.size} file(s)#{quarantine_note}
+              skipped       #{skipped.size} file(s)#{skipped_note}
           REPORT
         end
+
+        private
+
+        def quarantine_note = quarantined.empty? ? '' : " -> #{QUARANTINE_DIRNAME}/"
+
+        def skipped_note = skipped.empty? ? '' : ": #{skipped.join(', ')}"
       end
 
       # @return [Pathname] The legacy data directory being read
       attr_reader :data_dir
+
+      # Report state gathered during one run; `run` starts a fresh one.
+      Tally = Struct.new(:prices, :metadata, :quarantined, :tickers, :portfolios, :skipped)
+
+      class Tally
+        # @return [Tally] nothing imported yet
+        def self.empty = new({}, [], [], 0, [], [])
+
+        # @return [Report] the frozen result of the run
+        def to_report = Report.new(**to_h)
+      end
+
+      # What a legacy portfolio.csv/trades.csv pair is imported as.
+      LEGACY_PORTFOLIO_NAME = 'Imported Portfolio'
+
+      # What read_json answers for a file that is not valid JSON.
+      UNPARSEABLE = :unparseable
 
       # @param data_dir [String, Pathname] Legacy directory to import from
       # @param market [SQA::Store::Market] Destination for stocks/prices/tickers
@@ -64,16 +89,9 @@ module SQA
         @data_dir       = Pathname.new(data_dir.to_s).expand_path
         @market         = market
         @portfolio      = portfolio
-        @quarantine_dir = Pathname.new((quarantine_dir || (@data_dir + QUARANTINE_DIRNAME)).to_s)
-
-        # Report state; `run` resets these at the start of every import.
-        @dry_run     = false
-        @prices      = {}
-        @metadata    = []
-        @quarantined = []
-        @skipped     = []
-        @portfolios  = []
-        @tickers     = 0
+        @quarantine_dir = Pathname.new([quarantine_dir, @data_dir + QUARANTINE_DIRNAME].compact.first.to_s)
+        @dry_run        = false
+        @tally          = Tally.empty
       end
 
       # @return [SQA::Store::Market]
@@ -87,21 +105,109 @@ module SQA
       # @param dry_run [Boolean] Report what would happen without writing
       # @return [Report]
       def run(dry_run: false)
-        @dry_run     = dry_run
-        @prices      = {}
-        @metadata    = []
-        @quarantined = []
-        @skipped     = []
-        @portfolios  = []
-        @tickers     = 0
+        @dry_run = dry_run
+        @tally   = Tally.empty
 
         import_metadata
         import_prices
         import_ticker_universe
         import_legacy_portfolio
 
-        Report.new(prices: @prices, metadata: @metadata, quarantined: @quarantined,
-                   tickers: @tickers, portfolios: @portfolios, skipped: @skipped)
+        @tally.to_report
+      end
+
+      # Pure readers for the legacy file formats: no store access, no state.
+      module Legacy
+        module_function
+
+        # Parses a legacy JSON file.
+        #
+        # @param file [Pathname]
+        # @return [Object] the parsed document, or UNPARSEABLE
+        def read_json(file)
+          JSON.parse(file.read)
+        rescue JSON::ParserError
+          UNPARSEABLE
+        end
+
+        # The save_stock keywords (besides ticker:) for a legacy metadata document.
+        #
+        # @param document [Hash] parsed `<ticker>.json`
+        # @return [Hash]
+        def stock_attributes(document)
+          {
+            source:     document['source'] || :fmp,
+            name:       document['name'],
+            exchange:   document['exchange'],
+            overview:   document['overview']   || {},
+            indicators: document['indicators'] || {}
+          }
+        end
+
+        # The record_trade keywords (besides portfolio_id:) for one
+        # portfolio.csv row, imported as an `open` position.
+        #
+        # @param row [CSV::Row, Hash]
+        # @return [Hash, nil] nil when shares or avg_cost is not positive
+        def position(row)
+          shares = row['shares'].to_f
+          cost   = row['avg_cost'].to_f
+          return unless shares.positive? && cost.positive?
+
+          { ticker: row['ticker'], action: 'open', shares:, price: cost, note: 'imported from portfolio.csv' }
+        end
+
+        # The record_trade keywords (besides portfolio_id:) for one trades.csv row.
+        #
+        # @param row [CSV::Row, Hash]
+        # @return [Hash, nil] nil when shares or price is not positive
+        def trade(row)
+          shares = row['shares'].to_f
+          price  = row['price'].to_f
+          return unless shares.positive? && price.positive?
+
+          { ticker: row['ticker'], action: row['action'].to_s.downcase, shares:, price:,
+            commission: row['commission'].to_f, traded_on: row['date'], note: 'imported from trades.csv' }
+        end
+
+        # @return [String] the report line for a trades.csv row the store refused
+        def skipped_trade_note(file, row, error)
+          "#{file.basename} #{row['ticker']} #{row['action']} (#{error.message})"
+        end
+
+        # @param hash [Hash] one CSV row
+        # @return [Hash, nil] store-shaped row, or nil for a blank/undated row
+        def csv_price_row(hash)
+          return if blank_row?(hash)
+
+          stamp = hash['timestamp'] || hash['date']
+          return if stamp.to_s.strip.empty?
+
+          price_row(hash, stamp)
+        end
+
+        def blank_row?(hash) = hash.values.all? { |value| value.to_s.strip.empty? }
+
+        # Store price column => its pre-migration name.
+        PRICE_COLUMNS = {
+          'open_price'      => 'open',
+          'high_price'      => 'high',
+          'low_price'       => 'low',
+          'close_price'     => 'close',
+          'adj_close_price' => 'adjusted_close'
+        }.freeze
+
+        # A missing adjusted close falls back to the close.
+        def price_row(hash, stamp)
+          prices = PRICE_COLUMNS.to_h { |column, legacy| [column, numeric(hash[column] || hash[legacy])] }
+          prices['adj_close_price'] ||= prices['close_price']
+
+          { 'timestamp' => stamp, **prices, 'volume' => volume(hash['volume']) }
+        end
+
+        def numeric(value) = value.to_s.strip.empty? ? nil : value.to_f
+
+        def volume(value) = value.to_s.strip.empty? ? nil : value.to_i
       end
 
       class << self
@@ -124,68 +230,37 @@ module SQA
         # @param file [String, Pathname]
         # @return [Array<Hash>] Empty if the file is unreadable or has no rows
         def price_rows_from_csv(file)
-          CSV.read(file.to_s, headers: true).filter_map do |row|
-            hash = row.to_h
-            next if hash.values.all? { |value| value.nil? || value.to_s.strip.empty? }
-
-            stamp = hash['timestamp'] || hash['date']
-            next if stamp.to_s.strip.empty?
-
-            price_row(hash, stamp)
-          end
+          CSV.read(file.to_s, headers: true).filter_map { |row| Legacy.csv_price_row(row.to_h) }
         rescue CSV::MalformedCSVError, Errno::ENOENT
           []
         end
-
-        private
-
-        def price_row(hash, stamp)
-          close = numeric(hash['close_price'] || hash['close'])
-
-          {
-            'timestamp'       => stamp,
-            'open_price'      => numeric(hash['open_price'] || hash['open']),
-            'high_price'      => numeric(hash['high_price'] || hash['high']),
-            'low_price'       => numeric(hash['low_price']  || hash['low']),
-            'close_price'     => close,
-            'adj_close_price' => numeric(hash['adj_close_price'] || hash['adjusted_close']) || close,
-            'volume'          => hash['volume'].to_s.strip.empty? ? nil : hash['volume'].to_i
-          }
-        end
-
-        def numeric(value) = value.to_s.strip.empty? ? nil : value.to_f
       end
 
       private
 
       def import_metadata
-        @data_dir.glob('*.json').sort.each do |file|
-          document = parse_json(file) or next
+        @data_dir.glob('*.json').sort.each { |file| import_json(file) }
+      end
 
-          case self.class.classify(document)
-          when :metadata    then save_metadata(file, document)
-          when :yahoo_cache then quarantine(file)
-          else                   @skipped << file.basename.to_s
-          end
+      # Routes one JSON file by its schema. A file holding JSON null/false is
+      # passed over without being reported, as it always was.
+      def import_json(file)
+        document = Legacy.read_json(file)
+        return unless document
+
+        case self.class.classify(document)
+        when :metadata    then save_metadata(file, document)
+        when :yahoo_cache then quarantine(file)
+        else                   skip(file)
         end
       end
 
       def save_metadata(file, document)
         ticker = document['ticker'].to_s
-        return @skipped << file.basename.to_s if ticker.empty?
+        return skip(file) if ticker.empty?
 
-        write do
-          market.save_stock(
-            ticker:,
-            source:     document['source'] || :fmp,
-            name:       document['name'],
-            exchange:   document['exchange'],
-            overview:   document['overview']   || {},
-            indicators: document['indicators'] || {}
-          )
-        end
-
-        @metadata << ticker
+        write { market.save_stock(ticker:, **Legacy.stock_attributes(document)) }
+        @tally.metadata << ticker
       end
 
       # Moved, never deleted -- these files are someone's cache, and the point
@@ -196,42 +271,43 @@ module SQA
           FileUtils.mv(file.to_s, (@quarantine_dir + file.basename).to_s)
         end
 
-        @quarantined << file.basename.to_s
+        @tally.quarantined << file.basename.to_s
       end
 
       def import_prices
         @data_dir.glob('*.csv').sort.each do |file|
-          next if file.basename.to_s.start_with?(TICKER_UNIVERSE_PREFIX)
-
-          ticker = file.basename('.csv').to_s.downcase
-          rows   = self.class.price_rows_from_csv(file)
-
-          if rows.empty?
-            @skipped << file.basename.to_s
-            next
-          end
-
-          write do
-            # A price CSV can exist with no metadata sidecar, and prices are
-            # foreign-keyed to stocks, so ensure the parent row exists first.
-            market.save_stock(ticker:, source: :fmp) unless market.stock?(ticker)
-            market.save_prices(ticker, rows)
-          end
-
-          @prices[ticker] = rows.size
+          import_price_file(file) unless file.basename.to_s.start_with?(TICKER_UNIVERSE_PREFIX)
         end
+      end
+
+      def import_price_file(file)
+        rows = self.class.price_rows_from_csv(file)
+        return skip(file) if rows.empty?
+
+        ticker = file.basename('.csv').to_s.downcase
+        write { save_prices(ticker, rows) }
+        @tally.prices[ticker] = rows.size
+      end
+
+      # A price CSV can exist with no metadata sidecar, and prices are
+      # foreign-keyed to stocks, so ensure the parent row exists first.
+      def save_prices(ticker, rows)
+        market.save_stock(ticker:, source: :fmp) unless market.stock?(ticker)
+        market.save_prices(ticker, rows)
       end
 
       # The newest ticker-universe snapshot wins; older ones are only history.
       def import_ticker_universe
-        files = @data_dir.children.select { |child| child.basename.to_s.start_with?(TICKER_UNIVERSE_PREFIX) }.sort
+        files = ticker_universe_files
         return if files.empty?
 
         rows = CSV.read(files.last.to_s, headers: true).map(&:to_h)
         write { market.replace_tickers(rows) }
 
-        @tickers = rows.size
+        @tally.tickers = rows.size
       end
+
+      def ticker_universe_files = @data_dir.children.select { |child| child.basename.to_s.start_with?(TICKER_UNIVERSE_PREFIX) }.sort
 
       # The legacy portfolio.csv carried positions only -- no cash, no
       # initial_cash, no commission (SQA::Portfolio#save_to_csv never wrote
@@ -241,55 +317,44 @@ module SQA
         positions = @data_dir + SQA.config.portfolio_filename
         trades    = @data_dir + SQA.config.trades_filename
         return unless positions.exist? || trades.exist?
+        return @tally.skipped << "#{LEGACY_PORTFOLIO_NAME} (name already taken)" if legacy_portfolio_taken?
 
-        name = 'Imported Portfolio'
-        return @skipped << "#{name} (name already taken)" if !@dry_run && portfolio.portfolio(name)
+        @tally.portfolios << LEGACY_PORTFOLIO_NAME
+        write { create_legacy_portfolio(positions, trades) }
+      end
 
-        @portfolios << name
-        return if @dry_run
+      # A dry run writes nothing, so it never collides with an existing name.
+      def legacy_portfolio_taken? = !@dry_run && !portfolio.portfolio(LEGACY_PORTFOLIO_NAME).nil?
 
-        id = portfolio.create_portfolio(name:, kind: 'simulated')
+      def create_legacy_portfolio(positions, trades)
+        id = portfolio.create_portfolio(name: LEGACY_PORTFOLIO_NAME, kind: 'simulated')
         import_legacy_positions(id, positions) if positions.exist?
         import_legacy_trades(id, trades)       if trades.exist?
       end
 
       def import_legacy_positions(id, file)
         CSV.foreach(file.to_s, headers: true) do |row|
-          shares = row['shares'].to_f
-          cost   = row['avg_cost'].to_f
-          next unless shares.positive? && cost.positive?
-
-          portfolio.record_trade(portfolio_id: id, ticker: row['ticker'], action: 'open',
-                                 shares:, price: cost, note: 'imported from portfolio.csv')
+          trade = Legacy.position(row) or next
+          portfolio.record_trade(portfolio_id: id, **trade)
         end
       end
 
       def import_legacy_trades(id, file)
         CSV.foreach(file.to_s, headers: true) do |row|
-          shares = row['shares'].to_f
-          price  = row['price'].to_f
-          next unless shares.positive? && price.positive?
-
-          portfolio.record_trade(portfolio_id: id, ticker: row['ticker'], action: row['action'].to_s.downcase,
-                                 shares:, price:, commission: row['commission'].to_f,
-                                 traded_on: row['date'], note: 'imported from trades.csv')
+          trade = Legacy.trade(row) or next
+          portfolio.record_trade(portfolio_id: id, **trade)
         rescue SQA::BadParameterError => e
           # A legacy trades.csv has no guarantee of internal consistency -- it
           # was written without any constraint that a sale be covered.
-          @skipped << "#{file.basename} #{row['ticker']} #{row['action']} (#{e.message})"
+          @tally.skipped << Legacy.skipped_trade_note(file, row, e)
         end
       end
+
+      def skip(file) = @tally.skipped << file.basename.to_s
 
       # Store mutations funnel through here so a dry run reports without writing.
       def write
         yield unless @dry_run
-      end
-
-      def parse_json(file)
-        JSON.parse(file.read)
-      rescue JSON::ParserError
-        @skipped << file.basename.to_s
-        nil
       end
     end
   end

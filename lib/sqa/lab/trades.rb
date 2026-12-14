@@ -17,62 +17,78 @@ module SQA
       Summary = Data.define(:count, :wins, :losses, :win_rate, :profit_factor, :average_win,
                             :average_loss, :average_bars, :exposure, :turnover)
 
+      # One bar of a priced position series: the weight held after its fill
+      # (`now`) and the weight carried into it (`before`).
+      Step = Data.define(:pnl, :index, :now, :before) do
+        def side = Trades.side_of(now)
+        def holding? = !now.zero?
+
+        # Contribution of the bar on which a trade is entered at the open.
+        def entry_leg = intraday - (now.abs * fee_rate)
+
+        # Contribution of a later bar to a trade still open after its fill.
+        def holding_leg = overnight + intraday - resize_cost
+
+        # Contribution of the bar on which a trade is exited at the open.
+        def exit_leg = overnight - (before.abs * fee_rate)
+
+        def overnight = before * pnl.overnight[index]
+        def intraday = now * pnl.intraday[index]
+
+        # The per-side fee rate implied by this bar's cost.
+        def fee_rate
+          change = pnl.delta_w[index].abs
+          change.zero? ? 0.0 : pnl.costs[index] / change
+        end
+
+        # A same-sign resize is paid for by the trade it belongs to.
+        def resize_cost = side == Trades.side_of(before) ? pnl.costs[index] : 0.0
+      end
+
+      # A trade being built during one pass: mutable on purpose.
+      OpenTrade = Struct.new(:side, :entry, :legs) do
+        # The first bar added is the entry bar.
+        def add(step) = legs << (legs.empty? ? step.entry_leg : step.holding_leg)
+
+        # @param final_leg [Float, nil] the exit bar's contribution, if exited at an open
+        # @param open [Boolean] true when the data ended with the trade still open
+        def finish(exit_date, final_leg, open:)
+          held = legs
+          all  = final_leg ? held + [final_leg] : held
+          Trade.new(entry_date: entry, exit_date: exit_date, side: side.positive? ? :long : :short,
+                    bars: held.size, pnl: all.reduce(1.0) { |level, leg| level * (1.0 + leg) } - 1.0, open: open)
+        end
+      end
+
       module_function
 
       # @param pnl [Pnl::Result]
       # @param dates [Array<Date>]
       # @return [Array<Trade>]
       def extract(pnl, dates)
-        held   = pnl.held
         prior  = pnl.prior
         trades = []
         open   = nil
-
-        held.each_index do |i|
-          now    = held[i]
-          before = prior[i]
-          if open && side_of(now) != open[:side]
-            trades << close(open, dates[i], exit_leg(pnl, i, before), open: false)
-            open = nil
-          end
-          open ||= { side: side_of(now), entry: dates[i], legs: [], first: i } unless now.zero?
-          open[:legs] << holding_leg(pnl, i, now, before, open[:first]) if open
+        pnl.held.each_with_index do |now, i|
+          open = advance(open, Step.new(pnl: pnl, index: i, now: now, before: prior[i]), dates[i], trades)
         end
-        trades << close(open, dates.last, nil, open: true) if open
+        trades << open.finish(dates.last, nil, open: true) if open
         trades
       end
 
+      # Close `open` when this bar leaves its side, open a trade when one
+      # starts, and add the bar's leg. @return [OpenTrade, nil] the trade open after the bar
+      def advance(open, step, date, trades)
+        if open && open.side != step.side
+          trades << open.finish(date, step.exit_leg, open: false)
+          open = nil
+        end
+        open ||= OpenTrade.new(side: step.side, entry: date, legs: []) if step.holding?
+        open&.add(step)
+        open
+      end
+
       def side_of(weight) = weight <=> 0.0
-
-      # Contribution of bar `i` to a trade that is (still) open after its fill.
-      def holding_leg(pnl, index, now, before, first)
-        intraday = now * pnl.intraday[index]
-        return intraday - (now.abs * entry_fee_rate(pnl, index)) if index == first
-
-        (before * pnl.overnight[index]) + intraday - resize_cost(pnl, index, now, before)
-      end
-
-      # Contribution of the bar on which a trade is exited at the open.
-      def exit_leg(pnl, index, before)
-        (before * pnl.overnight[index]) - (before.abs * entry_fee_rate(pnl, index))
-      end
-
-      # The per-side fee rate implied by bar `index`'s cost.
-      def entry_fee_rate(pnl, index)
-        change = pnl.delta_w[index].abs
-        change.zero? ? 0.0 : pnl.costs[index] / change
-      end
-
-      # A same-sign resize is paid for by the trade it belongs to.
-      def resize_cost(pnl, index, now, before)
-        side_of(now) == side_of(before) ? pnl.costs[index] : 0.0
-      end
-
-      def close(state, exit_date, final_leg, open:)
-        legs = final_leg ? state[:legs] + [final_leg] : state[:legs]
-        Trade.new(entry_date: state[:entry], exit_date: exit_date, side: state[:side].positive? ? :long : :short,
-                  bars: state[:legs].size, pnl: legs.reduce(1.0) { |level, leg| level * (1.0 + leg) } - 1.0, open: open)
-      end
 
       # @param trades [Array<Trade>]
       # @param pnl [Pnl::Result]

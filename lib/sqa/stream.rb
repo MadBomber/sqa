@@ -36,32 +36,109 @@ module SQA
     # Price points required before strategies run; window_size must be at least this.
     MIN_DATA_POINTS = 30
 
+    # One market-data update as handed to #update.
+    Bar = Data.define(:price, :volume, :high, :low, :timestamp) do
+      # Values appended to each buffer: missing volume is 0, missing
+      # high/low fall back to the price.
+      def buffer_values
+        {
+          prices: price.to_f,
+          volumes: (volume || 0).to_f,
+          highs: (high || price).to_f,
+          lows: (low || price).to_f,
+          timestamps: timestamp
+        }
+      end
+    end
+
+    # Stateless helpers: strategy execution, vote counting, price range.
+    module Support
+      module_function
+
+      # One strategy's signal for +vector+: a Class is asked to .trade, a
+      # callable is called, anything else (or a failure) holds.
+      def run_strategy(strategy, vector)
+        if strategy.is_a?(Class)
+          strategy.trade(vector)
+        elsif strategy.respond_to?(:call)
+          strategy.call(vector)
+        else
+          :hold
+        end
+      rescue => e
+        puts "Warning: Strategy #{strategy} failed: #{e.message}"
+        :hold
+      end
+
+      # Determine consensus signal from multiple strategy outputs
+      def consensus_signal(signals)
+        votes = signals.tally
+        buy_votes = votes[:buy] || 0
+        sell_votes = votes[:sell] || 0
+        hold_votes = votes[:hold] || 0
+
+        # Majority wins
+        if buy_votes > sell_votes && buy_votes > hold_votes
+          :buy
+        elsif sell_votes > buy_votes && sell_votes > hold_votes
+          :sell
+        else
+          :hold
+        end
+      end
+
+      # Min, max and range of +prices+ (nil when empty)
+      def price_range(prices)
+        return nil if prices.empty?
+
+        min, max = prices.minmax
+        { min: min, max: max, range: max - min }
+      end
+    end
+
+    # Latest emitted signal and number of updates received.
+    Status = Struct.new(:last_signal, :update_count)
+
+    # Indicators computed from high, low and close; all others take prices only.
+    HLC_INDICATORS = %i[stoch adx atr].freeze
+
+    # Built-in indicators; any other name must be an SQAI method.
+    PRICE_INDICATORS = %i[rsi sma ema macd bbands].freeze
+
+    # A point-in-time copy of the price buffers that computes indicators.
+    Series = Data.define(:prices, :volumes, :highs, :lows) do
+      # Calculate technical indicator +name+ via SQAI.
+      # @raise [RuntimeError] for a name SQAI does not provide
+      def calculate(name, **)
+        return SQAI.public_send(name, highs, lows, prices, **) if HLC_INDICATORS.include?(name)
+        raise "Unknown indicator: #{name}" unless PRICE_INDICATORS.include?(name) || SQAI.respond_to?(name)
+
+        SQAI.public_send(name, prices, **)
+      end
+    end
+
     attr_reader :ticker, :window_size, :strategies, :data_buffer, :indicator_cache
 
     def initialize(ticker:, window_size: 100, strategies: [])
-      if window_size < MIN_DATA_POINTS
-        raise ArgumentError, "window_size must be at least #{MIN_DATA_POINTS} (got #{window_size})"
-      end
-
       @ticker = ticker
-      @window_size = window_size
+      @window_size = self.class.validated_window_size(window_size)
       @strategies = Array(strategies)
-      @signal_callbacks = []
-      @update_callbacks = []
+      @callbacks = { signal: [], update: [] }
 
       # Thread-safe data structures
       @mutex = Mutex.new
-      @data_buffer = {
-        prices: [],
-        volumes: [],
-        highs: [],
-        lows: [],
-        timestamps: []
-      }
+      @data_buffer = { prices: [], volumes: [], highs: [], lows: [], timestamps: [] }
 
       @indicator_cache = {}
-      @last_signal = :hold
-      @update_count = 0
+      @status = Status.new(:hold, 0)
+    end
+
+    # @return [Integer] +window_size+ when it holds at least MIN_DATA_POINTS
+    # @raise [ArgumentError] when it is smaller
+    def self.validated_window_size(window_size)
+      return window_size if window_size >= MIN_DATA_POINTS
+
+      raise ArgumentError, "window_size must be at least #{MIN_DATA_POINTS} (got #{window_size})"
     end
 
     # Add a strategy to the stream processor
@@ -79,7 +156,7 @@ module SQA
     #     puts "#{signal.upcase} at $#{data[:price]}"
     #   end
     def on_signal(&block)
-      @signal_callbacks << block
+      @callbacks[:signal] << block
       self
     end
 
@@ -90,7 +167,7 @@ module SQA
     #     puts "Price updated: $#{data[:price]}"
     #   end
     def on_update(&block)
-      @update_callbacks << block
+      @callbacks[:update] << block
       self
     end
 
@@ -99,35 +176,12 @@ module SQA
     # Required fields: price
     # Optional fields: volume, high, low, timestamp
     def update(price:, volume: nil, high: nil, low: nil, timestamp: Time.now)
-      @mutex.synchronize do
-        # Add to buffers
-        @data_buffer[:prices] << price.to_f
-        @data_buffer[:volumes] << (volume || 0).to_f
-        @data_buffer[:highs] << (high || price).to_f
-        @data_buffer[:lows] << (low || price).to_f
-        @data_buffer[:timestamps] << timestamp
-
-        # Trim buffers to window size
-        trim_buffers
-
-        # Clear indicator cache (will be recalculated on demand)
-        @indicator_cache.clear
-
-        @update_count += 1
-      end
-
-      # Prepare update data
-      update_data = {
-        price: price,
-        volume: volume,
-        high: high,
-        low: low,
-        timestamp: timestamp,
-        count: @update_count
-      }
+      bar = Bar.new(price:, volume:, high:, low:, timestamp:)
+      @mutex.synchronize { append_bar(bar) }
 
       # Notify update callbacks
-      @update_callbacks.each { |callback| callback.call(update_data) }
+      update_data = bar.to_h.merge(count: @status.update_count)
+      @callbacks[:update].each { |callback| callback.call(update_data) }
 
       # Process strategies if we have enough data
       process_strategies if sufficient_data?
@@ -163,37 +217,29 @@ module SQA
       cache_key = [name, options].hash
 
       @mutex.synchronize do
-        return @indicator_cache[cache_key] if @indicator_cache.key?(cache_key)
-
-        prices = @data_buffer[:prices].dup
-        volumes = @data_buffer[:volumes].dup
-        highs = @data_buffer[:highs].dup
-        lows = @data_buffer[:lows].dup
-
-        result = calculate_indicator(name, prices, volumes, highs, lows, **options)
-        @indicator_cache[cache_key] = result
-        result
+        @indicator_cache.fetch(cache_key) { @indicator_cache[cache_key] = snapshot.calculate(name, **options) }
       end
     end
 
     # Get current trading signal from last strategy execution
     def current_signal
-      @last_signal
+      @status.last_signal
     end
 
     # Get statistics about the stream
     def stats
       @mutex.synchronize do
+        prices = @data_buffer[:prices]
         {
           ticker: @ticker,
-          updates: @update_count,
-          buffer_size: @data_buffer[:prices].size,
+          updates: @status.update_count,
+          buffer_size: prices.size,
           window_size: @window_size,
-          current_price: @data_buffer[:prices].last,
-          price_range: price_range,
-          last_signal: @last_signal,
+          current_price: prices.last,
+          price_range: Support.price_range(prices),
+          last_signal: @status.last_signal,
           strategies: @strategies.size,
-          callbacks: @signal_callbacks.size
+          callbacks: @callbacks[:signal].size
         }
       end
     end
@@ -203,8 +249,7 @@ module SQA
       @mutex.synchronize do
         @data_buffer.each_value(&:clear)
         @indicator_cache.clear
-        @last_signal = :hold
-        @update_count = 0
+        @status = Status.new(:hold, 0)
       end
       self
     end
@@ -214,6 +259,20 @@ module SQA
     # Check if we have enough data to run strategies
     def sufficient_data?
       @data_buffer[:prices].size >= MIN_DATA_POINTS
+    end
+
+    # Append one bar to the buffers, trim them to the window and invalidate
+    # the indicator cache (recalculated on demand). Caller holds @mutex.
+    def append_bar(bar)
+      bar.buffer_values.each { |buffer, value| @data_buffer[buffer] << value }
+      trim_buffers
+      @indicator_cache.clear
+      @status.update_count += 1
+    end
+
+    # Copy of the price/volume/high/low buffers.
+    def snapshot
+      Series.new(*@data_buffer.values_at(:prices, :volumes, :highs, :lows).map(&:dup))
     end
 
     # Trim buffers to maintain window size
@@ -230,131 +289,62 @@ module SQA
       # Build vector with current market data and indicators
       vector = build_vector
 
-      # Execute each strategy
-      signals = @strategies.map do |strategy|
-        if strategy.is_a?(Class)
-          strategy.trade(vector)
-        elsif strategy.respond_to?(:call)
-          strategy.call(vector)
-        else
-          :hold
-        end
-      rescue => e
-        puts "Warning: Strategy #{strategy} failed: #{e.message}"
-        :hold
-      end
-
-      # Determine consensus signal
-      signal = consensus_signal(signals)
+      signals = @strategies.map { |strategy| Support.run_strategy(strategy, vector) }
+      signal  = Support.consensus_signal(signals)
 
       # Only emit if signal changed
-      return unless signal != @last_signal
-      @last_signal = signal
+      emit_signal(signal, signals.tally) unless signal == @status.last_signal
+    end
+
+    # Record +signal+ as the latest and notify the signal callbacks.
+    def emit_signal(signal, strategies_vote)
+      @status.last_signal = signal
 
       signal_data = {
         signal: signal,
         price: current_price,
         timestamp: @data_buffer[:timestamps].last,
-        strategies_vote: signals.tally
+        strategies_vote: strategies_vote
       }
 
-      # Notify signal callbacks
-      @signal_callbacks.each { |callback| callback.call(signal, signal_data) }
+      @callbacks[:signal].each { |callback| callback.call(signal, signal_data) }
     end
 
     # Build data vector for strategy execution
     def build_vector
       require 'ostruct'
 
-      prices = @data_buffer[:prices].dup
-      volumes = @data_buffer[:volumes].dup
-      highs = @data_buffer[:highs].dup
-      lows = @data_buffer[:lows].dup
+      series = snapshot
+      prices = series.prices
 
       OpenStruct.new(
-        ticker: @ticker,
-        prices: prices,
-        volumes: volumes,
-        highs: highs,
-        lows: lows,
-        current_price: prices.last,
-
-        # Common indicators (lazy calculated)
-        rsi: lazy_indicator(:rsi, prices, period: 14),
-        sma: lazy_indicator(:sma, prices, period: 20),
-        ema: lazy_indicator(:ema, prices, period: 20),
-        macd: lazy_indicator(:macd, prices),
-        stoch_k: lazy_indicator(:stoch, prices, volumes, highs, lows, &:first),
-        stoch_d: lazy_indicator(:stoch, prices, volumes, highs, lows, &:last),
-        bb_upper: lazy_indicator(:bbands, prices, &:first),
-        bb_middle: lazy_indicator(:bbands, prices) { |r| r[1] },
-        bb_lower: lazy_indicator(:bbands, prices) { |r| r[2] }
+        ticker: @ticker, prices: prices, volumes: series.volumes, highs: series.highs, lows: series.lows,
+        current_price: prices.last, **indicator_values(series)
       )
     end
 
-    # Lazy indicator calculation (only if accessed)
-    def lazy_indicator(name, *, **, &extractor)
-      lambda do
-        result = calculate_indicator(name, *, **)
-        extractor ? extractor.call(result) : result
-      end.call
+    # Common indicators for the strategy vector (nil when one cannot be computed).
+    def indicator_values(series)
+      {
+        rsi: lazy_indicator(series, :rsi, period: 14),
+        sma: lazy_indicator(series, :sma, period: 20),
+        ema: lazy_indicator(series, :ema, period: 20),
+        macd: lazy_indicator(series, :macd),
+        stoch_k: lazy_indicator(series, :stoch, &:first),
+        stoch_d: lazy_indicator(series, :stoch, &:last),
+        bb_upper: lazy_indicator(series, :bbands, &:first),
+        bb_middle: lazy_indicator(series, :bbands) { |r| r[1] },
+        bb_lower: lazy_indicator(series, :bbands) { |r| r[2] }
+      }
+    end
+
+    # Indicator +name+ from +series+, passed through +extractor+ when given;
+    # nil if the calculation fails.
+    def lazy_indicator(series, name, **, &extractor)
+      result = series.calculate(name, **)
+      extractor ? extractor.call(result) : result
     rescue
       nil
-    end
-
-    # Calculate technical indicator
-    # _volumes is accepted for call-site symmetry; no cached indicator uses it yet.
-    def calculate_indicator(name, prices, _volumes = nil, highs = nil, lows = nil, **)
-      case name
-      when :rsi
-        SQAI.rsi(prices, **)
-      when :sma
-        SQAI.sma(prices, **)
-      when :ema
-        SQAI.ema(prices, **)
-      when :macd
-        SQAI.macd(prices, **)
-      when :stoch
-        SQAI.stoch(highs, lows, prices, **)
-      when :bbands
-        SQAI.bbands(prices, **)
-      when :adx
-        SQAI.adx(highs, lows, prices, **)
-      when :atr
-        SQAI.atr(highs, lows, prices, **)
-      else
-        # Try to call indicator directly
-        raise "Unknown indicator: #{name}" unless SQAI.respond_to?(name)
-        SQAI.send(name, prices, **)
-
-      end
-    end
-
-    # Determine consensus signal from multiple strategy outputs
-    def consensus_signal(signals)
-      votes = signals.tally
-      buy_votes = votes[:buy] || 0
-      sell_votes = votes[:sell] || 0
-      hold_votes = votes[:hold] || 0
-
-      # Majority wins
-      if buy_votes > sell_votes && buy_votes > hold_votes
-        :buy
-      elsif sell_votes > buy_votes && sell_votes > hold_votes
-        :sell
-      else
-        :hold
-      end
-    end
-
-    # Calculate price range in buffer
-    def price_range
-      prices = @data_buffer[:prices]
-      return nil if prices.empty?
-
-      min = prices.min
-      max = prices.max
-      { min: min, max: max, range: max - min }
     end
   end
 end

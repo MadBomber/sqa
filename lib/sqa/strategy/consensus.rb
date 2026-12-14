@@ -24,10 +24,8 @@ class SQA::Strategy::Consensus
   end
 
   def consensus
-    count = @results.tally
-
-    buy_count = count[:buy].to_i
-    sell_count = count[:sell].to_i
+    buy_count  = @results.count(:buy)
+    sell_count = @results.count(:sell)
 
     if buy_count > sell_count
       :buy

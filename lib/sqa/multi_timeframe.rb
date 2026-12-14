@@ -21,6 +21,169 @@ module SQA
   #   # => { daily: :up, weekly: :up, monthly: :up, aligned: true }
   #
   class MultiTimeframe
+    # Pure price-series analysis behind the timeframe comparisons.
+    module Analysis
+      module_function
+
+      # Bars on each side of a local extremum (see .find_levels).
+      LEVEL_WINDOW = 5
+
+      # Strategy signal taken in each higher-timeframe trend direction.
+      ALIGNED_SIGNALS = { up: :buy, down: :sell }.freeze
+
+      # [price rising?, RSI rising?] => divergence.
+      DIVERGENCES = {
+        [true, false] => :bearish_divergence,
+        [false, true] => :bullish_divergence,
+        [true, true] => :no_divergence,
+        [false, false] => :no_divergence
+      }.freeze
+
+      # Simple trend: the latest price against the mean of the last
+      # +lookback+ prices (2% band).
+      #
+      # @return [Symbol] :up, :down, or :sideways
+      def trend_direction(prices, lookback)
+        recent = prices.last([lookback, prices.size].min)
+        current = recent.last
+        avg = recent.sum / recent.size.to_f
+
+        if current > avg * 1.02
+          :up
+        elsif current < avg * 0.98
+          :down
+        else
+          :sideways
+        end
+      end
+
+      # +trends+ ({ timeframe => trend }) plus their .alignment.
+      def with_alignment(trends)
+        trends.merge(alignment(trends.values))
+      end
+
+      # Whether every trend agrees, and the shared direction.
+      #
+      # @param trends [Array<Symbol>]
+      # @return [Hash] { aligned: Boolean, direction: :bullish/:bearish/:mixed }
+      def alignment(trends)
+        all_up = trends.all?(:up)
+        all_down = trends.all?(:down)
+        direction = if all_up
+                      :bullish
+                    elsif all_down
+                      :bearish
+                    else
+                      :mixed
+                    end
+
+        { aligned: all_up || all_down, direction: direction }
+      end
+
+      # :up when the latest price is above the mean of the last 10, else :down.
+      def higher_trend(prices)
+        recent = prices.last(10)
+        prices.last > recent.sum / recent.size.to_f ? :up : :down
+      end
+
+      # Price vs RSI(14) direction over the last 10 periods, or nil when
+      # there are too few prices (or RSI values) to compare.
+      #
+      # @return [Symbol, nil]
+      def divergence(prices)
+        return nil if prices.size < 20
+
+        rsi = SQAI.rsi(prices, period: 14)
+        return nil if rsi.size < 20
+
+        DIVERGENCES[[prices[-1] > prices[-10], rsi[-1] > rsi[-10]]]
+      end
+
+      # Two or more agreeing signals confirm a :buy or :sell.
+      #
+      # @param signals [Array<Symbol>]
+      # @return [Hash] { confirmed: Boolean, consensus: Symbol }
+      def consensus(signals)
+        buy_count = signals.count(:buy)
+        sell_count = signals.count(:sell)
+        consensus = if buy_count >= 2
+                      :buy
+                    elsif sell_count >= 2
+                      :sell
+                    else
+                      :hold
+                    end
+
+        { confirmed: buy_count >= 2 || sell_count >= 2, consensus: consensus }
+      end
+
+      # Support and resistance levels of +prices+, each tagged with +timeframe+.
+      #
+      # @return [Hash] { support: [{ price:, timeframe: }], resistance: [...] }
+      def tagged_levels(prices, timeframe)
+        find_levels(prices).transform_values { |level_prices| tag_levels(level_prices, timeframe) }
+      end
+
+      def tag_levels(level_prices, timeframe)
+        level_prices.map { |price| { price: price, timeframe: timeframe } }
+      end
+
+      # Find support/resistance levels using local extrema
+      #
+      # @param prices [Array<Float>] Price array
+      # @return [Hash] Support and resistance levels
+      def find_levels(prices)
+        return { support: [], resistance: [] } if prices.size < 20
+
+        { support: local_extremes(prices, :<=), resistance: local_extremes(prices, :>=) }
+      end
+
+      # Prices that compare true (by +comparison+, e.g. :<= for a minimum)
+      # against every price within LEVEL_WINDOW bars on both sides.
+      def local_extremes(prices, comparison)
+        (LEVEL_WINDOW...(prices.size - LEVEL_WINDOW)).filter_map do |idx|
+          prices[idx] if extreme?(prices, idx, comparison)
+        end
+      end
+
+      def extreme?(prices, idx, comparison)
+        current = prices[idx]
+        neighbors = prices[(idx - LEVEL_WINDOW)...idx] + prices[(idx + 1)..(idx + LEVEL_WINDOW)]
+        neighbors.all? { |price| current.public_send(comparison, price) }
+      end
+
+      # Cluster similar levels across timeframes
+      #
+      # @param levels [Array<Hash>] Levels with { price:, timeframe: }
+      # @param tolerance [Float] Price tolerance
+      # @return [Array<Hash>] Clustered levels, strongest (most timeframes) first
+      def cluster_levels(levels, tolerance)
+        levels.each_with_object([]) { |level, clusters| add_to_clusters(clusters, level, tolerance) }
+              .sort_by { |cluster| -cluster[:count] }
+      end
+
+      # Add +level+ to the first cluster within +tolerance+ of its price, or
+      # start a new cluster.
+      def add_to_clusters(clusters, level, tolerance)
+        price = level[:price]
+        cluster = clusters.find { |candidate| (candidate[:price] - price).abs / candidate[:price] < tolerance }
+        return clusters << { price: price, timeframes: [level[:timeframe]], count: 1 } unless cluster
+
+        join_cluster(cluster, level)
+      end
+
+      # Add +level+ to +cluster+, updating its count and average price.
+      def join_cluster(cluster, level)
+        count = cluster[:count] + 1
+        cluster[:timeframes] << level[:timeframe]
+        cluster[:count] = count
+        cluster[:price] = ((cluster[:price] * (count - 1)) + level[:price]) / count
+      end
+    end
+
+    # Indicators #indicators can calculate.
+    INDICATORS = %i[sma ema rsi macd].freeze
+
     attr_reader :stock, :timeframes
 
     ##
@@ -54,39 +217,7 @@ module SQA
     # @return [Hash] Trend direction for each timeframe
     #
     def trend_alignment(lookback: 20)
-      trends = {}
-
-      @timeframes.each do |timeframe, data|
-        prices = data["adj_close_price"].to_a
-        recent = prices.last([lookback, prices.size].min)
-
-        # Simple trend: compare current to average
-        current = recent.last
-        avg = recent.sum / recent.size.to_f
-
-        trends[timeframe] = if current > avg * 1.02
-                              :up
-                            elsif current < avg * 0.98
-                              :down
-                            else
-                              :sideways
-                            end
-      end
-
-      # Check if all timeframes aligned
-      all_up = trends.values.all? { |t| t == :up }
-      all_down = trends.values.all? { |t| t == :down }
-
-      trends[:aligned] = all_up || all_down
-      trends[:direction] = if all_up
-                             :bullish
-                           elsif all_down
-                             :bearish
-                           else
-                             :mixed
-                           end
-
-      trends
+      Analysis.with_alignment(prices_by_timeframe.transform_values { |prices| Analysis.trend_direction(prices, lookback) })
     end
 
     ##
@@ -100,32 +231,11 @@ module SQA
     # @return [Symbol] :buy, :sell, or :hold
     #
     def signal(strategy_class:, higher_timeframe: :weekly, lower_timeframe: :daily)
-      # Get trend from higher timeframe
-      higher_data = @timeframes[higher_timeframe]
-      higher_prices = higher_data["adj_close_price"].to_a
-
-      recent_higher = higher_prices.last(10)
-      higher_trend = if higher_prices.last > recent_higher.sum / recent_higher.size.to_f
-                       :up
-                     else
-                       :down
-                     end
-
-      # Get signal from lower timeframe
-      lower_data = @timeframes[lower_timeframe]
-      lower_vector = create_vector(lower_data)
-
-      lower_signal = strategy_class.trade(lower_vector)
+      higher_trend = Analysis.higher_trend(@timeframes[higher_timeframe]["adj_close_price"].to_a)
+      lower_signal = strategy_class.trade(create_vector(@timeframes[lower_timeframe]))
 
       # Combine: only take trades aligned with higher timeframe
-      case higher_trend
-      when :up
-        lower_signal == :buy ? :buy : :hold
-      when :down
-        lower_signal == :sell ? :sell : :hold
-      else
-        :hold
-      end
+      lower_signal == Analysis::ALIGNED_SIGNALS[higher_trend] ? lower_signal : :hold
     end
 
     ##
@@ -137,23 +247,12 @@ module SQA
     # @return [Hash] Support and resistance levels
     #
     def support_resistance(tolerance: 0.02)
-      all_levels = { support: [], resistance: [] }
-
-      @timeframes.each do |timeframe, data|
-        prices = data["adj_close_price"].to_a
-        levels = find_levels(prices)
-
-        all_levels[:support] += levels[:support].map { |l| { price: l, timeframe: timeframe } }
-        all_levels[:resistance] += levels[:resistance].map { |l| { price: l, timeframe: timeframe } }
-      end
+      tagged = prices_by_timeframe.map { |timeframe, prices| Analysis.tagged_levels(prices, timeframe) }
 
       # Find levels that appear on multiple timeframes
-      strong_support = cluster_levels(all_levels[:support], tolerance)
-      strong_resistance = cluster_levels(all_levels[:resistance], tolerance)
-
       {
-        support: strong_support,
-        resistance: strong_resistance,
+        support: Analysis.cluster_levels(tagged.flat_map { |levels| levels[:support] }, tolerance),
+        resistance: Analysis.cluster_levels(tagged.flat_map { |levels| levels[:resistance] }, tolerance),
         current_price: @stock.df.data["adj_close_price"].to_a.last
       }
     end
@@ -163,30 +262,18 @@ module SQA
     #
     # @param indicator [Symbol] Indicator to calculate
     # @param options [Hash] Indicator options
-    # @return [Hash] Indicator values for each timeframe
+    # @return [Hash] Indicator values for each timeframe (nil values for an
+    #   unknown indicator; timeframes too short for the period are left out)
     #
     def indicators(indicator:, **)
-      results = {}
+      known = INDICATORS.include?(indicator)
 
-      @timeframes.each do |timeframe, data|
-        prices = data["adj_close_price"].to_a
-
-        results[timeframe] = case indicator
-                             when :sma
-                               SQAI.sma(prices, **)
-                             when :ema
-                               SQAI.ema(prices, **)
-                             when :rsi
-                               SQAI.rsi(prices, **)
-                             when :macd
-                               SQAI.macd(prices, **)
-                             end
+      prices_by_timeframe.each_with_object({}) do |(timeframe, prices), results|
+        results[timeframe] = (SQAI.public_send(indicator, prices, **) if known)
       rescue SQA::TAI::InvalidParameterError
         # Too few bars on this timeframe for the requested period; skip it.
         next
       end
-
-      results
     end
 
     ##
@@ -197,29 +284,10 @@ module SQA
     # @return [Hash] Divergence information
     #
     def detect_divergence
-      divergences = {}
-
-      @timeframes.each do |timeframe, data|
-        prices = data["adj_close_price"].to_a
-        next if prices.size < 20
-
-        rsi = SQAI.rsi(prices, period: 14)
-        next if rsi.size < 20
-
-        # Compare last 10 periods
-        price_trend = prices[-1] > prices[-10]
-        rsi_trend = rsi[-1] > rsi[-10]
-
-        divergences[timeframe] = if price_trend && !rsi_trend
-                                   :bearish_divergence
-                                 elsif !price_trend && rsi_trend
-                                   :bullish_divergence
-                                 else
-                                   :no_divergence
-                                 end
-      end
-
-      divergences
+      prices_by_timeframe.filter_map do |timeframe, prices|
+        divergence = Analysis.divergence(prices)
+        [timeframe, divergence] if divergence
+      end.to_h
     end
 
     ##
@@ -229,31 +297,22 @@ module SQA
     # @return [Hash] Confirmation status
     #
     def confirmation(strategy_class:)
-      signals = {}
-
-      @timeframes.each do |timeframe, data|
-        vector = create_vector(data)
-        signals[timeframe] = strategy_class.trade(vector)
-      end
+      signals = @timeframes.transform_values { |data| strategy_class.trade(create_vector(data)) }
 
       # Check agreement
-      buy_count = signals.values.count(:buy)
-      sell_count = signals.values.count(:sell)
-
-      {
-        signals: signals,
-        confirmed: buy_count >= 2 || sell_count >= 2,
-        consensus: if buy_count >= 2
-                     :buy
-                   elsif sell_count >= 2
-                     :sell
-                   else
-                     :hold
-                   end
-      }
+      { signals: signals }.merge(Analysis.consensus(signals.values))
     end
 
     private
+
+    ##
+    # Adjusted close prices of each timeframe
+    #
+    # @return [Hash{Symbol => Array<Float>}]
+    #
+    def prices_by_timeframe
+      @timeframes.transform_values { |data| data["adj_close_price"].to_a }
+    end
 
     ##
     # Resample daily data to longer timeframes
@@ -263,104 +322,13 @@ module SQA
     # @return [SQA::DataFrame::Table] Resampled data
     #
     def resample(daily_data, period:)
-      prices = daily_data["adj_close_price"].to_a
-      volumes = daily_data["volume"].to_a
-
-      resampled_prices = []
-      resampled_volumes = []
-
-      (0...prices.size).step(period) do |i|
-        chunk_prices = prices[i, period]
-        chunk_volumes = volumes[i, period]
-
-        next if chunk_prices.nil? || chunk_prices.empty?
-
-        # OHLC would be better, but we'll use close for simplicity
-        resampled_prices << chunk_prices.last
-        resampled_volumes << chunk_volumes.sum
-      end
-
-      # Create new DataFrame
+      # OHLC would be better, but we'll use close for simplicity
       SQA::DataFrame.new(
         {
-          "adj_close_price" => resampled_prices,
-          "volume" => resampled_volumes
+          "adj_close_price" => daily_data["adj_close_price"].to_a.each_slice(period).map(&:last),
+          "volume" => daily_data["volume"].to_a.each_slice(period).map(&:sum)
         }
       ).data
-    end
-
-    ##
-    # Find support/resistance levels using local extrema
-    #
-    # @param prices [Array<Float>] Price array
-    # @return [Hash] Support and resistance levels
-    #
-    def find_levels(prices)
-      return { support: [], resistance: [] } if prices.size < 20
-
-      support = []
-      resistance = []
-
-      window = 5
-
-      (window...(prices.size - window)).each do |idx|
-        current = prices[idx]
-        left = prices[(idx - window)...idx]
-        right = prices[(idx + 1)..(idx + window)]
-
-        # Local minimum (support)
-        if left.all? { |p| current <= p } && right.all? { |p| current <= p }
-          support << current
-        end
-
-        # Local maximum (resistance)
-        if left.all? { |p| current >= p } && right.all? { |p| current >= p }
-          resistance << current
-        end
-      end
-
-      { support: support, resistance: resistance }
-    end
-
-    ##
-    # Cluster similar levels across timeframes
-    #
-    # @param levels [Array<Hash>] Levels with { price:, timeframe: }
-    # @param tolerance [Float] Price tolerance
-    # @return [Array<Hash>] Clustered levels
-    #
-    def cluster_levels(levels, tolerance)
-      return [] if levels.empty?
-
-      clusters = []
-
-      levels.each do |level|
-        price = level[:price]
-
-        # Find existing cluster
-        cluster = clusters.find do |c|
-          (c[:price] - price).abs / c[:price] < tolerance
-        end
-
-        if cluster
-          # Add to existing cluster
-          count = cluster[:count] + 1
-          cluster[:timeframes] << level[:timeframe]
-          cluster[:count] = count
-          # Update average price
-          cluster[:price] = ((cluster[:price] * (count - 1)) + price) / count
-        else
-          # Create new cluster
-          clusters << {
-            price: price,
-            timeframes: [level[:timeframe]],
-            count: 1
-          }
-        end
-      end
-
-      # Sort by strength (number of timeframes)
-      clusters.sort_by { |c| -c[:count] }
     end
 
     ##

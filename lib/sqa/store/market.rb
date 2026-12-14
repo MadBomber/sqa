@@ -6,6 +6,16 @@ require_relative 'base'
 
 module SQA
   module Store
+    # The JSON document columns of a stocks row, in column order. Both are
+    # optional; a nil document is stored as {}. Unknown keywords raise
+    # ArgumentError, so save_stock keeps its keyword contract.
+    StockDocuments = Data.define(:overview, :indicators) do
+      def initialize(overview: nil, indicators: nil) = super
+
+      # @return [Array<String>] each document JSON-encoded, in column order
+      def json_columns = to_h.values.map { |document| JSON.generate(document.to_h) }
+    end
+
     # Persistent store for market data: stock metadata, daily price history,
     # and the ticker universe. Backed by `sqa.db`.
     #
@@ -82,26 +92,28 @@ module SQA
       # @param source [Symbol, String] Data source the prices came from
       # @param name [String, nil] Company name
       # @param exchange [String, nil] Listing exchange
-      # @param overview [Hash, nil] Company overview, stored as JSON
-      # @param indicators [Hash, nil] Cached indicator config, stored as JSON
+      # @param documents [Hash] the JSON columns, each optional (nil means {}):
+      #   :overview (company overview) and :indicators (cached indicator
+      #   config). Any other keyword raises ArgumentError.
       # @return [String] The ticker written
-      def save_stock(ticker:, source:, name: nil, exchange: nil, overview: {}, indicators: {})
+      def save_stock(ticker:, source:, name: nil, exchange: nil, **documents)
         key = normalize(ticker)
-
-        db.execute(<<~SQL, [key, name, exchange, source.to_s, JSON.generate(overview || {}), JSON.generate(indicators || {}), Base.now])
-          INSERT INTO stocks (ticker, name, exchange, source, overview, indicators, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(ticker) DO UPDATE SET
-            name       = COALESCE(excluded.name, stocks.name),
-            exchange   = COALESCE(excluded.exchange, stocks.exchange),
-            source     = excluded.source,
-            overview   = excluded.overview,
-            indicators = excluded.indicators,
-            updated_at = excluded.updated_at
-        SQL
-
+        db.execute(UPSERT_STOCK, [key, name, exchange, source.to_s, *StockDocuments.new(**documents).json_columns, Base.now])
         key
       end
+
+      # Upserts one stocks row; a nil name or exchange keeps the stored value.
+      UPSERT_STOCK = <<~SQL
+        INSERT INTO stocks (ticker, name, exchange, source, overview, indicators, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(ticker) DO UPDATE SET
+          name       = COALESCE(excluded.name, stocks.name),
+          exchange   = COALESCE(excluded.exchange, stocks.exchange),
+          source     = excluded.source,
+          overview   = excluded.overview,
+          indicators = excluded.indicators,
+          updated_at = excluded.updated_at
+      SQL
 
       # Fetches a stock's metadata, decoding the JSON columns.
       #
@@ -208,12 +220,12 @@ module SQA
       # @param ticker [String]
       # @return [Hash{Symbol => String, nil}] `{ first:, last:, count: }`
       def coverage(ticker)
-        row = db.get_first_row(
+        first, last, count = db.get_first_row(
           'SELECT MIN(timestamp) AS first, MAX(timestamp) AS last, COUNT(*) AS count FROM prices WHERE ticker = ?',
           [normalize(ticker)]
-        )
+        ).values_at('first', 'last', 'count')
 
-        { first: row['first'], last: row['last'], count: row['count'].to_i }
+        { first:, last:, count: count.to_i }
       end
 
       # @param ticker [String]

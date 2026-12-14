@@ -58,29 +58,46 @@ module SQA
       priceToEarningsRatioTTM netIncomePerShareTTM priceToBookRatioTTM priceToSalesRatioTTM
     ].freeze
 
+    # Optional .overview sections: option keyword => the overview key (and
+    # the class method that fetches it). Each is on unless its option is
+    # given as false/nil.
+    OVERVIEW_SECTIONS = {
+      include_executives: "executives",
+      include_dividends:  "dividends"
+    }.freeze
+
     ################################################################
 
     # Build a company fundamentals Hash for `ticker`, ready to merge into
     # SQA::Stock#overview.
     #
-    # ticker             String  the security (e.g. "AAPL")
-    # include_executives Boolean fetch the key-executives list (1 extra call)
-    # include_dividends  Boolean fetch the dividend history  (1 extra call)
+    # ticker   String  the security (e.g. "AAPL")
+    # sections Hash    include_executives: fetch the key-executives list
+    #                  (1 extra call; default true) and include_dividends:
+    #                  fetch the dividend history (1 extra call; default true)
     #
     # Returns: Hash with snake_case scalar keys (name, sector, industry,
     #          pe_ratio, market_capitalization, ceo, ...) plus "executives"
     #          and "dividends" arrays when requested.
-    def self.overview(ticker, include_executives: true, include_dividends: true)
-      result = {}
+    def self.overview(ticker, **sections)
+      result = normalize(profile(ticker), PROFILE_FIELDS).merge(normalize(ratios(ticker), RATIOS_FIELDS))
 
-      result.merge!(normalize(profile(ticker), PROFILE_FIELDS))
-      result.merge!(normalize(ratios(ticker),  RATIOS_FIELDS))
-
-      result["executives"] = executives(ticker) if include_executives
-      result["dividends"]  = dividends(ticker)   if include_dividends
-
+      section_names(sections).each { |name| result[name] = public_send(name, ticker) }
       result
     end
+
+    # The overview sections to fetch.
+    #
+    # @param options [Hash{Symbol => Boolean}] OVERVIEW_SECTIONS option keywords
+    # @return [Array<String>] the wanted sections' names, in OVERVIEW_SECTIONS order
+    # @raise [ArgumentError] on an unknown option keyword
+    def self.section_names(options)
+      unknown = options.keys - OVERVIEW_SECTIONS.keys
+      raise ArgumentError, "unknown keyword: #{unknown.map(&:inspect).join(', ')}" unless unknown.empty?
+
+      OVERVIEW_SECTIONS.filter_map { |option, name| name if options.fetch(option, true) }
+    end
+    private_class_method :section_names
 
     # GET /stable/profile -- company profile (name, sector, industry, ceo,
     # beta, description, exchange, ...). Returns the first (only) record Hash,
@@ -122,29 +139,44 @@ module SQA
     # path   String  e.g. "/stable/profile"
     # params Hash     query params (apikey is added automatically)
     def self.get_json(path, **params)
-      response = CONNECTION.get(path) do |req|
-        params.each { |key, value| req.params[key.to_s] = value }
-        req.params['apikey'] = SQA.fmp_api_key
-      end
-
-      body = begin
-        JSON.parse(response.body)
-      rescue JSON::ParserError
-        nil
-      end
+      query    = params.to_h { |key, value| [key.to_s, value] }.merge('apikey' => SQA.fmp_api_key)
+      response = CONNECTION.get(path) { |req| req.params.update(query) }
+      body     = parse_json(response.body)
 
       # FMP reports invalid keys / plan limits as {"Error Message": "..."}.
-      if body.is_a?(Hash) && body["Error Message"]
-        ApiError.raise("FMP: #{body['Error Message']}")
-      end
-
-      unless response.status == 200
-        ApiError.raise("FMP HTTP #{response.status}: #{response.body.to_s[0, 120]}")
-      end
+      check_error_message!(body)
+      check_status!(response)
 
       body
     end
     private_class_method :get_json
+
+    # @param text [String]
+    # @return [Object, nil] parsed JSON, or nil when it isn't JSON
+    def self.parse_json(text)
+      JSON.parse(text)
+    rescue JSON::ParserError
+      nil
+    end
+    private_class_method :parse_json
+
+    # @param body [Object] parsed response body
+    # @raise [ApiError] when it is FMP's {"Error Message": ...} payload
+    def self.check_error_message!(body)
+      message = body.is_a?(Hash) && body["Error Message"]
+      ApiError.raise("FMP: #{message}") if message
+    end
+    private_class_method :check_error_message!
+
+    # @param response [#status, #body]
+    # @raise [ApiError] unless the status is 200
+    def self.check_status!(response)
+      status = response.status
+      return if status == 200
+
+      ApiError.raise("FMP HTTP #{status}: #{response.body.to_s[0, 120]}")
+    end
+    private_class_method :check_status!
 
     # FMP list endpoints return a JSON array; single-entity ones a 1-element
     # array. Reduce to the first Hash, or {} when there are no rows.

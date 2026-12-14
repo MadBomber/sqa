@@ -28,7 +28,9 @@ class SQA::DataFrame
       String  => ->(text) { text }
     }.freeze
 
-    class << self
+    # Builds a table's columns from CSV text, a Hash of columns or an Array
+    # of rows. Extended onto Table, so these are Table's class methods.
+    module Construction
       # Parses CSV text (first row is the header) into a Table.
       #
       # Without an explicit type a field becomes an Integer or Float when it
@@ -38,11 +40,14 @@ class SQA::DataFrame
       # @param types [Hash{String => Class}] Column name => Float, Integer or String
       # @return [Table]
       def read_csv(source, types: {})
-        text  = source.respond_to?(:read) ? source.read : File.read(source.to_s)
-        table = CSV.parse(text, headers: true)
+        table = CSV.parse(csv_text(source), headers: true)
 
         new(table.headers.compact.to_h { |header| [header, cast_column(table[header], types[header])] })
       end
+
+      # @param source [String, Pathname, IO] A path, or anything that responds to #read
+      # @return [String] the CSV text
+      def csv_text(source) = source.respond_to?(:read) ? source.read : File.read(source.to_s)
 
       # @param fields [Array<String, nil>] One column's raw CSV fields
       # @param type [Class, nil] Explicit type, or nil to infer one per field
@@ -91,10 +96,11 @@ class SQA::DataFrame
       # @param rows [Array<Hash>] One hash per row
       # @return [Hash{String => Array}] Columns in first-seen order; a key a row lacks is nil
       def columns_from_rows(rows)
-        rows  = rows.map { |row| row.to_h.transform_keys(&:to_s) }
-        names = rows.flat_map(&:keys).uniq
+        string_rows = rows.map { |row| row.to_h.transform_keys(&:to_s) }
+        names       = string_rows.flat_map(&:keys).uniq
+        values      = string_rows.map { |row| row.values_at(*names) }.transpose
 
-        names.to_h { |name| [name, pluck(rows, name)] }
+        names.zip(values).to_h
       end
 
       # @param rows [Array<Hash>]
@@ -112,6 +118,7 @@ class SQA::DataFrame
         columns
       end
     end
+    extend Construction
 
     # @param source [Table, Hash{String, Symbol => Array}, Array<Hash>, nil]
     #   Columns as a hash of arrays, rows as an array of hashes, or nothing
@@ -189,11 +196,12 @@ class SQA::DataFrame
 
     # Drops rows that repeat an earlier (or later) row's values in `subset`.
     #
-    # @param subset [Array<String>, String, nil] Columns that define a duplicate (default: all)
+    # @param subset [Array<String>, String, nil] Columns that define a duplicate (default, or empty: all)
     # @param keep [String, Symbol] "first" or "last" occurrence
     # @return [Table] Rows in their original order
     def unique(subset: nil, keep: 'first')
-      names   = Array(subset || columns).map(&:to_s)
+      names   = Array(subset).map(&:to_s)
+      names   = columns if names.empty?
       indexes = (0...height).to_a
       indexes.reverse! if keep.to_s == 'last'
 
@@ -207,8 +215,7 @@ class SQA::DataFrame
     # @return [Table]
     def sort(by, descending: false)
       values = @columns.fetch(by.to_s) { raise KeyError, "no column named #{by.to_s.inspect}" }
-      present, missing = (0...height).partition { |index| !values[index].nil? }
-      ordered = present.sort_by.with_index { |index, position| [values[index], position] }
+      ordered, missing = sorted_indexes(values)
       ordered = ordered.reverse if descending
 
       take(ordered + missing)
@@ -243,6 +250,14 @@ class SQA::DataFrame
     # @param names [Array<String>] Columns to read
     # @return [Array] That row's values in those columns
     def values_at_row(index, names) = names.map { |name| @columns.fetch(name)[index] }
+
+    # @param values [Array] one column's values
+    # @return [Array(Array<Integer>, Array<Integer>)] the positions of the
+    #   non-nil values in stable ascending order, and the positions of the nils
+    def sorted_indexes(values)
+      present, missing = (0...values.size).partition { |index| !values[index].nil? }
+      [present.sort_by.with_index { |index, position| [values[index], position] }, missing]
+    end
 
     # @param indexes [Array<Integer>] Row positions to keep, in output order
     # @return [Table]

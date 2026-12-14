@@ -31,10 +31,11 @@ require 'shellwords'
 
 class SQA::DataFrame
   class YahooFinance
-    BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' \
-                 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+    # Request headers that pass for a browser; the curl handshake sends the
+    # same User-Agent.
     BASE_HEADERS = {
-      'User-Agent' => BROWSER_UA,
+      'User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' \
+                      'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       'Accept' => 'application/json, text/plain, */*',
       'Accept-Language' => 'en-US,en;q=0.9',
       'Referer' => 'https://finance.yahoo.com',
@@ -76,10 +77,6 @@ class SQA::DataFrame
     # actual listing date, so it just means "everything you have".
     EARLIEST_DATE = Date.new(1970, 1, 1)
 
-    # Largest plausible gap between consecutive daily bars: a three-day weekend
-    # plus stacked holidays.
-    MAX_DAILY_GAP = 5
-
     class << self
       attr_accessor :cookie, :crumb, :auth_at
 
@@ -116,29 +113,21 @@ class SQA::DataFrame
     # Get recent daily data from Yahoo Finance.
     #
     # ticker    String  the security to retrieve (e.g. "AAPL")
-    # full      Boolean whether to fetch full available history (true) or
-    #                   just the last COMPACT_DAYS (false)
-    # from_date Date    optional; fetch data strictly AFTER this date (for
-    #                   incremental updates). Overrides the compact window.
+    # window    Hash    full: (full available history rather than the last
+    #                   COMPACT_DAYS) / from_date: (fetch data strictly AFTER
+    #                   this date, for incremental updates; overrides the
+    #                   compact window); see FetchWindow
     #
     # Returns: SQA::DataFrame sorted ASCENDING (oldest to newest) for TA-Lib.
-    def self.recent(ticker, full: false, from_date: nil)
-      period1 = from_date || (full ? EARLIEST_DATE : Date.today - COMPACT_DAYS)
-      result  = chart(ticker, period1:, period2: Date.today + 1)
-      rows    = rows_from_chart(result)
+    def self.recent(ticker, **window)
+      fetch_window = FetchWindow.new(**window)
+      period1 = fetch_window.start_date(COMPACT_DAYS) || EARLIEST_DATE
+      rows    = rows_from_chart(chart(ticker, period1:, period2: Date.today + 1))
 
       ensure_daily!(ticker, rows)
 
       sqa_df = SQA::DataFrame.new(rows)
-
-      # Exclude the from_date itself (> not >=) so an incremental update that
-      # overlaps the last cached day doesn't reintroduce a duplicate row.
-      if from_date
-        sqa_df.data = sqa_df.data.filter { |row| row["timestamp"] > from_date.to_s }
-      end
-
-      sqa_df.data = sqa_df.data.sort("timestamp", descending: false)
-
+      sqa_df.data = fetch_window.trim(sqa_df.data).sort("timestamp", descending: false)
       sqa_df
     end
 
@@ -182,15 +171,16 @@ class SQA::DataFrame
     #
     # @param ticker [String]
     # @param rows [Array<Hash>] rows from {rows_from_chart}
+    # @param max_gap [Integer] largest plausible median gap, in days, between
+    #   consecutive daily bars: a three-day weekend plus stacked holidays
     # @return [void]
     # @raise [ApiError] if the series is coarser than daily
-    def self.ensure_daily!(ticker, rows)
+    def self.ensure_daily!(ticker, rows, max_gap: 5)
       return if rows.size < 3
 
-      dates = rows.map { |row| Date.parse(row['timestamp']) }.sort
-      gaps  = dates.each_cons(2).map { |a, b| (b - a).to_i }.sort
-      median = gaps[gaps.size / 2]
-      return if median <= MAX_DAILY_GAP
+      dates  = rows.map { |row| Date.parse(row['timestamp']) }.sort
+      median = median_gap(dates)
+      return if median <= max_gap
 
       ApiError.raise(
         "Yahoo Finance returned #{median}-day bars for #{ticker}, not daily " \
@@ -198,18 +188,36 @@ class SQA::DataFrame
       )
     end
 
+    # @param dates [Array<Date>] sorted, at least two
+    # @return [Integer] the median gap, in days, between consecutive dates
+    def self.median_gap(dates)
+      gaps = dates.each_cons(2).map { |a, b| (b - a).to_i }.sort
+      gaps[gaps.size / 2]
+    end
+    private_class_method :median_gap
+
     # Convert one chart() result into an array of row Hashes ready for
     # SQA::DataFrame.new, using SQA's canonical column names directly.
     def self.rows_from_chart(result)
       timestamps = Array(result['timestamp'])
       ApiError.raise("Yahoo Finance returned no rows") if timestamps.empty?
 
-      quote    = result.dig('indicators', 'quote', 0) || {}
-      adjclose = Array(result.dig('indicators', 'adjclose', 0, 'adjclose') || quote['close'])
-      series   = %w[open high low close volume].map { |k| Array(quote[k]) } << adjclose
-
-      timestamps.zip(*series).filter_map { |row| row_from_chart(row) }
+      timestamps.zip(*chart_series(result)).filter_map { |row| row_from_chart(row) }
     end
+
+    # The parallel value arrays of a chart() result: open, high, low, close,
+    # volume and adjclose (the close when Yahoo gives no adjclose).
+    #
+    # @param result [Hash] chart.result[0]
+    # @return [Array<Array>]
+    def self.chart_series(result)
+      indicators = result['indicators'] || {}
+      quote      = indicators.dig('quote', 0) || {}
+      adjclose   = Array(indicators.dig('adjclose', 0, 'adjclose') || quote['close'])
+
+      %w[open high low close volume].map { |k| Array(quote[k]) } << adjclose
+    end
+    private_class_method :chart_series
     # Deliberately public: Yahoo rate-limits the chart endpoint by network
     # path, so bin/sqa-yf-fetch fetches the same JSON from inside a real
     # browser and needs to convert it. Parsing lives here, in one place,
@@ -222,15 +230,8 @@ class SQA::DataFrame
       ts, op, h, l, c, v, adj = row
       return nil if c.nil?
 
-      {
-        HEADERS[0].to_s => Time.at(ts).utc.strftime('%Y-%m-%d'),
-        HEADERS[1].to_s => op&.to_f,
-        HEADERS[2].to_s => h&.to_f,
-        HEADERS[3].to_s => l&.to_f,
-        HEADERS[4].to_s => c.to_f,
-        HEADERS[5].to_s => (adj || c).to_f,
-        HEADERS[6].to_s => v.to_i
-      }
+      values = [Time.at(ts).utc.strftime('%Y-%m-%d'), *[op, h, l].map { |price| price&.to_f }, c.to_f, (adj || c).to_f, v.to_i]
+      HEADERS.map(&:to_s).zip(values).to_h
     end
     private_class_method :row_from_chart
 
@@ -285,45 +286,75 @@ class SQA::DataFrame
     # override), re-acquiring via #acquire_cookie_and_crumb once it's older
     # than COOKIE_TTL.
     def self.cookie_and_crumb
-      return [ENV['YF_COOKIE'], ENV['YF_CRUMB']] if ENV['YF_COOKIE'] && ENV['YF_CRUMB']
+      env_pair = ENV.values_at('YF_COOKIE', 'YF_CRUMB')
+      return env_pair if env_pair.all?
 
-      stale = auth_at.nil? || (Time.now.to_i - auth_at) > COOKIE_TTL
-      if stale
-        self.cookie, self.crumb = acquire_cookie_and_crumb
-        self.auth_at = Time.now.to_i
-      end
+      refresh_auth! if auth_stale?
       [cookie, crumb]
     end
     private_class_method :cookie_and_crumb
 
+    # @param now [Integer] Unix seconds
+    # @return [Boolean] true when there is no cookie/crumb pair or it is older than COOKIE_TTL
+    def self.auth_stale?(now = Time.now.to_i)
+      stamp = auth_at
+      stamp.nil? || now - stamp > COOKIE_TTL
+    end
+    private_class_method :auth_stale?
+
+    # Acquires a fresh cookie/crumb pair and stamps it.
+    def self.refresh_auth!
+      self.cookie, self.crumb = acquire_cookie_and_crumb
+      self.auth_at = Time.now.to_i
+    end
+    private_class_method :refresh_auth!
+
     def self.acquire_cookie_and_crumb
-      cookie_file = Tempfile.new('sqa_yf_')
-      cookie_path = cookie_file.path
-      cookie_file.close
-
-      `curl -s -L -c #{cookie_path.shellescape} -H #{"User-Agent: #{BROWSER_UA}".shellescape} \
-        -H "Accept: text/html" "https://finance.yahoo.com/" -o /dev/null 2>&1`
-
-      crumb = `curl -s -b #{cookie_path.shellescape} -H #{"User-Agent: #{BROWSER_UA}".shellescape} \
-        -H "Referer: https://finance.yahoo.com" \
-        "https://query2.finance.yahoo.com/v1/test/getcrumb" 2>&1`.strip
-
+      cookie_path = Tempfile.create('sqa_yf_').tap(&:close).path
+      crumb = fetch_crumb(cookie_path)
       check_crumb!(crumb)
 
-      lines = File.readlines(cookie_path).reject { |l| l.start_with?('#') || l.strip.empty? }
-      cookie_str = lines.filter_map do |line|
-        parts = line.chomp.split("\t")
-        next if parts.length < 7
-
-        "#{parts[5]}=#{parts[6]}"
-      end.join('; ')
-
-      ApiError.raise('No cookies obtained from Yahoo Finance') if cookie_str.empty?
-
-      [cookie_str, crumb]
+      [cookie_header(cookie_path), crumb]
     ensure
       File.delete(cookie_path) if cookie_path && File.exist?(cookie_path)
     end
     private_class_method :acquire_cookie_and_crumb
+
+    # Visits finance.yahoo.com to fill the cookie jar, then asks for a crumb.
+    #
+    # @param cookie_path [String] curl cookie-jar file
+    # @return [String] the crumb endpoint's answer, stripped
+    def self.fetch_crumb(cookie_path)
+      jar    = cookie_path.shellescape
+      agent  = "User-Agent: #{BASE_HEADERS['User-Agent']}".shellescape
+
+      `curl -s -L -c #{jar} -H #{agent} -H "Accept: text/html" "https://finance.yahoo.com/" -o /dev/null 2>&1`
+
+      `curl -s -b #{jar} -H #{agent} -H "Referer: https://finance.yahoo.com" \
+        "https://query2.finance.yahoo.com/v1/test/getcrumb" 2>&1`.strip
+    end
+    private_class_method :fetch_crumb
+
+    # @param cookie_path [String] curl (Netscape-format) cookie-jar file
+    # @return [String] "name=value; ..." for the Cookie header
+    # @raise [ApiError] when the jar holds no cookies
+    def self.cookie_header(cookie_path)
+      header = File.readlines(cookie_path).filter_map { |line| cookie_pair(line) }.join('; ')
+      ApiError.raise('No cookies obtained from Yahoo Finance') if header.empty?
+
+      header
+    end
+    private_class_method :cookie_header
+
+    # @param line [String] one cookie-jar line
+    # @return [String, nil] "name=value", or nil for a comment, blank or
+    #   malformed line
+    def self.cookie_pair(line)
+      return if line.start_with?('#')
+
+      parts = line.chomp.split("\t")
+      "#{parts[5]}=#{parts[6]}" if parts.length >= 7
+    end
+    private_class_method :cookie_pair
   end
 end

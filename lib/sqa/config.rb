@@ -179,13 +179,19 @@ module SQA
 
       FileUtils.touch(config_file)
 
-      case File.extname(config_file).downcase
-      when '.json'         then File.write(config_file, JSON.pretty_generate(as_hash))
-      when '.yml', '.yaml' then File.write(config_file, as_hash.to_yaml)
-      when '.toml'         then File.write(config_file, TomlRB.dump(as_hash))
-      else raise BadParameterError, "Invalid Config File Type: #{config_file}"
+      dumper = DUMPERS.fetch(File.extname(config_file).downcase) do
+        raise BadParameterError, "Invalid Config File Type: #{config_file}"
       end
+      File.write(config_file, dumper.call(as_hash))
     end
+
+    # Config file extension => how #dump_file serializes the settings hash.
+    DUMPERS = {
+      '.json' => ->(settings) { JSON.pretty_generate(settings) },
+      '.yml'  => lambda(&:to_yaml),
+      '.yaml' => lambda(&:to_yaml),
+      '.toml' => ->(settings) { TomlRB.dump(settings) }
+    }.freeze
 
     # Injects additional properties registered by plugins.
     #
@@ -218,13 +224,27 @@ module SQA
     # @param incoming [Hash] values loaded from the config file
     # @return [void]
     def apply_incoming(incoming)
-      incoming = translate_keys(incoming)
-      incoming[:data_dir] = HOME_COERCION.call(incoming[:data_dir]) if incoming.key?(:data_dir)
+      expand_data_dir(translate_keys(incoming)).each { |key, value| assign_setting(key, value) }
+    end
 
-      incoming.each do |key, value|
-        writer = "#{key}="
-        public_send(writer, value) if respond_to?(writer)
-      end
+    # Expands a leading ~ in the :data_dir entry, if there is one.
+    #
+    # @param settings [Hash] canonical, symbolized settings
+    # @return [Hash] a copy with :data_dir expanded (or the same hash)
+    def expand_data_dir(settings)
+      return settings unless settings.key?(:data_dir)
+
+      settings.merge(data_dir: HOME_COERCION.call(settings[:data_dir]))
+    end
+
+    # Assigns one setting through its writer; unknown keys are ignored.
+    #
+    # @param key [Symbol] attribute name
+    # @param value [Object] new value
+    # @return [void]
+    def assign_setting(key, value)
+      writer = "#{key}="
+      public_send(writer, value) if respond_to?(writer)
     end
 
     # @return [String] the downcased extension if config_file is readable, else "invalid"

@@ -38,12 +38,22 @@ module SQA
         target = Pnl.fill_forward(positions)
         gross  = Pnl.price(bars, target, fee: 0.0)
         volume = gross.delta_w.sum(&:abs)
-        years  = bars.size / Stats.periods_per_year(bars.dates)
 
-        Result.new(delays: DELAYS.to_h { |k| [k, cell(bars, Pnl.lag(target, k), fee)] },
-                   fees: EXTRA_FEES.to_h { |extra| [extra, cell(bars, target, fee + extra)] },
+        Result.new(delays: delay_cells(bars, target, fee), fees: fee_cells(bars, target, fee),
                    breakeven_fee: volume.positive? ? gross.returns.sum / volume : nil,
-                   turnover_per_year: years.positive? ? volume / years : 0.0, base_fee: fee)
+                   turnover_per_year: turnover(bars, volume), base_fee: fee)
+      end
+
+      # { delay in bars => Cell } for the same positions filled late.
+      def delay_cells(bars, target, fee) = DELAYS.to_h { |delay| [delay, cell(bars, Pnl.lag(target, delay), fee)] }
+
+      # { extra per-side cost => Cell } for the same positions at a higher cost.
+      def fee_cells(bars, target, fee) = EXTRA_FEES.to_h { |extra| [extra, cell(bars, target, fee + extra)] }
+
+      # Total absolute weight change (`volume`) per year of bars.
+      def turnover(bars, volume)
+        years = bars.size / Stats.periods_per_year(bars.dates)
+        years.positive? ? volume / years : 0.0
       end
 
       def cell(bars, positions, fee)

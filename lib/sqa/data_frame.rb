@@ -30,6 +30,15 @@ require_relative 'data_frame/fmp'
 class SQA::DataFrame
   extend Forwardable
 
+  # The rewrites .underscore_key applies, in order: split acronym runs and
+  # camelCase humps with "_", then turn each run of other characters into
+  # one space.
+  KEY_REWRITES = [
+    [/([A-Z]+)([A-Z][a-z])/, '\1_\2'],
+    [/([a-z\d])([A-Z])/,     '\1_\2'],
+    [/[^a-zA-Z0-9]+/,        ' ']
+  ].freeze
+
   # @!attribute [rw] data
   #   @return [SQA::DataFrame::Table] The underlying columnar table
   attr_accessor :data
@@ -104,18 +113,11 @@ class SQA::DataFrame
   #   df1.append!(df2)
   #
   def append!(other_df)
-    other_data = other_df.data
-    self_row_count = @data.shape[0]
-    other_row_count = other_data.shape[0]
-
-    @data = if self_row_count.zero?
-              other_data
-            else
-              @data.vstack(other_data)
-            end
+    other_data         = other_df.data
+    expected_row_count = @data.shape[0] + other_data.shape[0]
+    @data              = stacked_with(other_data)
 
     post_append_row_count = @data.shape[0]
-    expected_row_count = self_row_count + other_row_count
     return if post_append_row_count == expected_row_count
 
     raise "Append Error: expected #{expected_row_count}, got #{post_append_row_count} "
@@ -156,11 +158,7 @@ class SQA::DataFrame
     end
 
     # Concatenate the dataframes
-    @data = if @data.shape[0].zero?
-              other_df.data
-            else
-              @data.vstack(other_df.data)
-            end
+    @data = stacked_with(other_df.data)
 
     # Remove duplicates based on sort_column, keeping first occurrence
     @data = @data.unique(subset: [sort_column], keep: "first")
@@ -176,14 +174,11 @@ class SQA::DataFrame
     @data.columns
   end
 
-  # Returns the column names of the DataFrame.
-  # Alias for {#columns}.
-  #
-  # @return [Array<String>] List of column names
-  def keys
-    @data.columns
-  end
-  alias vectors keys
+  # @!method keys
+  #   Returns the column names of the DataFrame. Alias for {#columns}.
+  #   @return [Array<String>] List of column names
+  alias keys columns
+  alias vectors columns
 
   # Converts the DataFrame to a Ruby Hash.
   #
@@ -293,9 +288,8 @@ class SQA::DataFrame
   # Checks if the DataFrame responds to a method.
   #
   # @param method_name [Symbol] Method name to check
-  # @param include_private [Boolean] Include private methods
   # @return [Boolean] true if method is available
-  def respond_to_missing?(method_name, include_private = false)
+  def respond_to_missing?(method_name, *)
     @data.respond_to?(method_name) || super
   end
 
@@ -304,19 +298,17 @@ class SQA::DataFrame
     # This is the primary method for loading persisted DataFrames
     #
     # @param source [String, Pathname] Path to CSV file
-    # @param transformers [Hash] Column transformations to apply (usually not needed for cached data)
-    # @param mapping [Hash] Column name mappings (usually not needed for cached data)
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
+    #   (usually not needed for cached data)
     # @return [SQA::DataFrame] Loaded DataFrame
     #
     # Note: For cached CSV files, transformers and mapping should typically be empty
     # since transformations were already applied when the data was first fetched.
     # We only apply them if the CSV has old-format column names that need migration.
-    def load(source:, transformers: {}, mapping: {})
-      df = Table.read_csv(source)
-
-      # Auto-detect if CSV needs migration (has old column names like "open" instead of "open_price")
-      # Only apply mapping if explicitly provided (for migration scenarios)
-      new(df, mapping: mapping, transformers: transformers)
+    def load(source:, **)
+      # Only apply mapping/transformers if explicitly provided (for migration scenarios);
+      # new validates the keywords.
+      new(Table.read_csv(source), **)
     end
 
     # Creates a DataFrame from an array of hashes.
@@ -339,22 +331,20 @@ class SQA::DataFrame
     # Creates a DataFrame from a CSV file.
     #
     # @param source [String, Pathname] Path to CSV file
-    # @param mapping [Hash] Column name mappings to apply
-    # @param transformers [Hash] Column transformers to apply
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
     # @return [SQA::DataFrame] New DataFrame instance
-    def from_csv_file(source, mapping: {}, transformers: {})
-      new(Table.read_csv(source), mapping: mapping, transformers: transformers)
+    def from_csv_file(source, **)
+      new(Table.read_csv(source), **)
     end
 
     # Creates a DataFrame from a JSON file.
     #
     # @param source [String, Pathname] Path to JSON file containing array of objects
-    # @param mapping [Hash] Column name mappings to apply
-    # @param transformers [Hash] Column transformers to apply
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
     # @return [SQA::DataFrame] New DataFrame instance
-    def from_json_file(source, mapping: {}, transformers: {})
+    def from_json_file(source, **)
       aofh = JSON.parse(File.read(source)).map { |entry| entry.transform_keys(&:to_s) }
-      from_aofh(aofh, mapping: mapping, transformers: transformers)
+      from_aofh(aofh, **)
     end
 
     # Generates a mapping of original keys to underscored keys.
@@ -377,15 +367,11 @@ class SQA::DataFrame
     #   underscore_key("Close Price") # => :close_price
     #
     def underscore_key(key)
-      key.to_s
-         .gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2')
-         .gsub(/([a-z\d])([A-Z])/, '\1_\2')
-         .gsub(/[^a-zA-Z0-9]/, ' ')
-         .squeeze(' ')
-         .strip
-         .tr(' ', '_')
-         .downcase
-         .to_sym
+      KEY_REWRITES.reduce(key.to_s) { |text, (pattern, replacement)| text.gsub(pattern, replacement) }
+                  .strip
+                  .tr(' ', '_')
+                  .downcase
+                  .to_sym
     end
 
     alias sanitize_key underscore_key
@@ -418,8 +404,15 @@ class SQA::DataFrame
     # @return [Hash{String => Array}] Hash with column names as keys and arrays as values
     def aofh_to_hofa(aofh, **_options)
       hofa = Hash.new { |h, k| h[k.downcase] = [] }
-      aofh.each { |entry| entry.each { |key, value| hofa[key.to_s.downcase] << value } }
+      aofh.flat_map(&:to_a).each { |key, value| hofa[key.to_s.downcase] << value }
       hofa
     end
   end
+
+  private
+
+  # @param other_data [SQA::DataFrame::Table]
+  # @return [SQA::DataFrame::Table] this frame's table with other_data stacked
+  #   below it (or other_data itself when this frame is empty)
+  def stacked_with(other_data) = @data.shape[0].zero? ? other_data : @data.vstack(other_data)
 end

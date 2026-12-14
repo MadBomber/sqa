@@ -25,6 +25,14 @@ module SQA
       Result = Data.define(:allocator, :lookback, :dates, :returns, :weights_history, :stats, :random,
                            :turnover_per_year)
 
+      # The knobs of .walk_forward.
+      WalkSettings = Data.define(:allocator, :lookback, :random_count, :seed) do
+        def self.from(options) = new(allocator: :equal, lookback: 90, random_count: RANDOM_COUNT, seed: 42, **options)
+
+        # The allocator's name for the Result: a builtin's symbol, or :custom.
+        def label = allocator.is_a?(Symbol) ? allocator : :custom
+      end
+
       module_function
 
       # @param method [Symbol, #call] a BUILTIN name or a custom allocator
@@ -65,24 +73,33 @@ module SQA
       # No silent repair: a bad allocator fails loudly.
       # @raise [SQA::Lab::Error] on unknown names, negative, non-finite or all-zero weights
       def clean(raw, names)
+        check_names!(raw, names)
+        weights = names.to_h { |name| [name, raw.fetch(name, 0.0).to_f] }
+        check_weights!(weights.values)
+        total = weights.values.sum
+        round_to_grid(weights.transform_values { |weight| weight / total })
+      end
+
+      def check_names!(raw, names)
         unknown = raw.keys - names
         raise Error, "allocator returned unknown names: #{unknown.join(', ')}" unless unknown.empty?
+      end
 
-        weights = names.to_h { |name| [name, raw.fetch(name, 0.0).to_f] }
-        raise Error, 'allocator weights must be finite and >= 0' unless weights.values.all? { |weight| weight.finite? && !weight.negative? }
-
-        total = weights.values.sum
-        raise Error, 'allocator returned all-zero weights' unless total.positive?
-
-        round_to_grid(weights.transform_values { |weight| weight / total })
+      def check_weights!(values)
+        raise Error, 'allocator weights must be finite and >= 0' unless values.all? { |weight| weight.finite? && !weight.negative? }
+        raise Error, 'allocator returned all-zero weights' unless values.sum.positive?
       end
 
       def round_to_grid(weights)
         exact = weights.transform_values { |weight| weight * WEIGHT_GRID }
         units = exact.transform_values(&:floor)
-        spare = WEIGHT_GRID - units.values.sum
-        exact.sort_by { |name, value| [units[name] - value, name.to_s] }.first(spare).map(&:first).each { |name| units[name] += 1 }
+        largest_remainders(exact, units).first(WEIGHT_GRID - units.values.sum).each { |name| units[name] += 1 }
         units.transform_values { |count| count.to_f / WEIGHT_GRID }
+      end
+
+      # Names ordered by how much flooring took away from them (largest first, ties by name).
+      def largest_remainders(exact, units)
+        exact.sort_by { |name, value| [units[name] - value, name.to_s] }.map(&:first)
       end
 
       # Walk-forward test of a weighting METHOD: on each day fit the weights on
@@ -92,21 +109,40 @@ module SQA
       #
       # @param returns [Hash{String => Array<Float>}] aligned daily returns, one series per leg
       # @param dates [Array<Date>] one date per day
+      # @param options [Hash] allocator: (:equal), lookback: (90), random_count: (RANDOM_COUNT), seed: (42)
       # @return [Result]
-      def walk_forward(returns, dates, allocator: :equal, lookback: 90, random_count: RANDOM_COUNT, seed: 42)
+      def walk_forward(returns, dates, **options)
+        settings = WalkSettings.from(options)
+        lookback = settings.lookback
         check_aligned!(returns, dates, lookback)
-        days    = (lookback...dates.size).to_a
-        history = days.map { |day| allocate(allocator, window(returns, day - lookback, day), lookback: lookback) }
-        earned  = days.each_with_index.map { |day, k| history[k].sum { |name, weight| weight * returns[name][day] } }
-        stats   = Stats.summarize(earned, dates[lookback..])
-
-        Result.new(allocator: allocator.is_a?(Symbol) ? allocator : :custom, lookback: lookback,
-                   dates: dates[lookback..], returns: earned, weights_history: history, stats: stats,
-                   random: random_reference(returns, dates, lookback, stats, random_count, seed),
+        history   = fitted_weights(returns, dates.size, settings)
+        earned    = earned_returns(returns, history, lookback)
+        oos_dates = dates[lookback..]
+        stats     = Stats.summarize(earned, oos_dates)
+        Result.new(allocator: settings.label, lookback: lookback, dates: oos_dates, returns: earned, weights_history: history,
+                   stats: stats, random: random_reference(out_of_sample(returns, lookback), oos_dates, stats, settings),
                    turnover_per_year: turnover(history, stats.periods_per_year))
       end
 
+      # Weights fitted on each day from `lookback` onwards, using only the days before it.
+      def fitted_weights(returns, day_count, settings)
+        lookback = settings.lookback
+        (lookback...day_count).map do |day|
+          allocate(settings.allocator, window(returns, day - lookback, day), lookback: lookback)
+        end
+      end
+
+      # The return earned on each out-of-sample day with that day's fitted weights.
+      def earned_returns(returns, history, lookback)
+        history.each_with_index.map { |weights, offset| day_return(weights, returns, lookback + offset) }
+      end
+
+      def day_return(weights, returns, day) = weights.sum { |name, weight| weight * returns[name][day] }
+
       def window(returns, from, upto) = returns.transform_values { |series| series[from...upto] }
+
+      # One series per leg, from `lookback` onwards.
+      def out_of_sample(returns, lookback) = returns.values.map { |series| series[lookback..] }
 
       def check_aligned!(returns, dates, lookback)
         sizes = returns.values.map(&:size).uniq
@@ -114,19 +150,20 @@ module SQA
         raise Error, "allocator: need more than #{lookback} days of history" unless dates.size > lookback + 1
       end
 
-      def random_reference(returns, dates, lookback, stats, count, seed)
-        matrix = returns.values.map { |series| series[lookback..] }
-        Benchmark.random_portfolios(matrix, dates[lookback..], strategy_return: stats.total_return,
-                                                               strategy_sharpe: stats.sharpe, n: count, seed: seed)
+      def random_reference(matrix, dates, stats, settings)
+        Benchmark.random_portfolios(matrix, dates, strategy_return: stats.total_return, strategy_sharpe: stats.sharpe,
+                                                   n: settings.random_count, seed: settings.seed)
       end
 
       # Sum of absolute weight changes per year: what a fitted method costs to follow.
       def turnover(history, periods_per_year)
         return 0.0 if history.size < 2
 
-        moved = history.each_cons(2).sum { |before, after| after.sum { |name, weight| (weight - before[name]).abs } }
+        moved = history.each_cons(2).sum { |before, after| weight_change(before, after) }
         moved * periods_per_year / history.size
       end
+
+      def weight_change(before, after) = after.sum { |name, weight| (weight - before[name]).abs }
     end
   end
 end

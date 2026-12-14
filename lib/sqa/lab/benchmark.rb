@@ -13,6 +13,11 @@ module SQA
       RandomResult = Data.define(:count, :alpha, :median_return, :p5_return, :p95_return, :median_sharpe,
                                  :beats_return_pct, :beats_sharpe_pct)
 
+      # What .random_portfolios compares against, and how it draws.
+      RandomRequest = Data.define(:strategy_return, :strategy_sharpe, :n, :seed, :held) do
+        def self.from(options) = new(n: 1000, seed: 42, held: nil, **options)
+      end
+
       ALPHA_MIN = 1e-4
 
       module_function
@@ -29,31 +34,31 @@ module SQA
       #
       # @param returns_matrix [Array<Array<Float>>] one return series per asset
       # @param dates [Array<Date>] one date per bar
-      # @param strategy_return [Float] strategy total return
-      # @param strategy_sharpe [Float]
-      # @param held [Numeric, nil] the strategy's typical number of names; sets
-      #   how concentrated the random portfolios are. nil = uniform on the simplex.
+      # @param options [Hash] strategy_return: [Float] strategy total return (required),
+      #   strategy_sharpe: [Float] (required), n: (1000), seed: (42),
+      #   held: [Numeric, nil] the strategy's typical number of names; sets how
+      #   concentrated the random portfolios are. nil = uniform on the simplex.
       # @return [RandomResult]
-      def random_portfolios(returns_matrix, dates, strategy_return:, strategy_sharpe:, n: 1000, seed: 42, held: nil)
-        assets = returns_matrix.size
-        alpha  = dirichlet_alpha(held, assets)
-        rng    = Random.new(seed)
-        stats  = Array.new(n) do
-          weights = dirichlet(assets, alpha, rng)
-          Stats.summarize(mix(returns_matrix, weights), dates)
-        end
-
-        summarize_random(stats, alpha, strategy_return, strategy_sharpe)
+      def random_portfolios(returns_matrix, dates, **options)
+        request = RandomRequest.from(options)
+        assets  = returns_matrix.size
+        alpha   = dirichlet_alpha(request.held, assets)
+        rng     = Random.new(request.seed)
+        stats   = Array.new(request.n) { Stats.summarize(mix(returns_matrix, dirichlet(assets, alpha, rng)), dates) }
+        summarize_random(stats, alpha, request)
       end
 
-      def summarize_random(stats, alpha, strategy_return, strategy_sharpe)
+      def summarize_random(stats, alpha, request)
         totals  = stats.map(&:total_return).sort
         sharpes = stats.map(&:sharpe).sort
-        RandomResult.new(count: stats.size, alpha: alpha, median_return: percentile(totals, 50),
-                         p5_return: percentile(totals, 5), p95_return: percentile(totals, 95),
+        RandomResult.new(count: stats.size, alpha: alpha, **return_percentiles(totals),
                          median_sharpe: percentile(sharpes, 50),
-                         beats_return_pct: beats(totals, strategy_return),
-                         beats_sharpe_pct: beats(sharpes, strategy_sharpe))
+                         beats_return_pct: beats(totals, request.strategy_return),
+                         beats_sharpe_pct: beats(sharpes, request.strategy_sharpe))
+      end
+
+      def return_percentiles(totals)
+        { median_return: percentile(totals, 50), p5_return: percentile(totals, 5), p95_return: percentile(totals, 95) }
       end
 
       # Strictly-less-than: a tie is not a win.
@@ -62,7 +67,11 @@ module SQA
       # Per-bar return of a constant-mix portfolio rebalanced every bar.
       def mix(returns_matrix, weights)
         bars = returns_matrix.first.size
-        Array.new(bars) { |t| weights.each_with_index.sum { |weight, asset| weight * returns_matrix[asset][t].to_f } }
+        Array.new(bars) { |bar| weighted_return(returns_matrix, weights, bar) }
+      end
+
+      def weighted_return(returns_matrix, weights, bar)
+        weights.each_with_index.sum { |weight, asset| weight * returns_matrix[asset][bar].to_f }
       end
 
       # Symmetric Dirichlet concentration whose expected effective holdings
@@ -88,10 +97,10 @@ module SQA
         d = shape - (1.0 / 3.0)
         c = 1.0 / Math.sqrt(9.0 * d)
         loop do
-          x = standard_normal(rng)
-          v = (1.0 + (c * x))**3
+          normal = standard_normal(rng)
+          v = (1.0 + (c * normal))**3
           next unless v.positive?
-          return d * v if Math.log(1.0 - rng.rand) < (0.5 * x * x) + d - (d * v) + (d * Math.log(v))
+          return d * v if Math.log(1.0 - rng.rand) < (0.5 * normal * normal) + d - (d * v) + (d * Math.log(v))
         end
       end
 

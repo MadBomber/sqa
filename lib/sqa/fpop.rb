@@ -26,6 +26,14 @@
 
 module SQA
   module FPOP
+    # [falls below current price?, rises above it?] => direction
+    DIRECTIONS = {
+      [false, true] => :UP,
+      [true, false] => :DOWN,
+      [true, true] => :UNCERTAIN,
+      [false, false] => :FLAT
+    }.freeze
+
     class << self
       # Calculate Future Period Loss/Profit for each point in price series
       #
@@ -45,17 +53,30 @@ module SQA
         validate_fpl_inputs(price, fpop)
 
         price_floats = price.map(&:to_f)
-        result = []
 
-        price_floats.each_with_index do |current_price, index|
-          future_prices = price_floats[(index + 1)..(index + fpop)]
-          break if future_prices.nil? || future_prices.empty?
+        # The last price has no future window, so it gets no entry.
+        (0...(price_floats.size - 1)).map { |index| delta_range(price_floats, index, fpop) }
+      end
 
-          deltas = future_prices.map { |p| ((p - current_price) / current_price) * 100.0 }
-          result << deltas.minmax
-        end
+      # [min, max] percentage change from prices[index] over the next +fpop+ prices.
+      #
+      # @param prices [Array<Float>] Price series
+      # @param index [Integer] Position of the reference price (not the last)
+      # @param fpop [Integer] Future Period of Performance
+      # @return [Array<Float, Float>]
+      #
+      def delta_range(prices, index, fpop)
+        percent_deltas(prices[index], prices[(index + 1)..(index + fpop)]).minmax
+      end
 
-        result
+      # Percentage change from +current_price+ to each of +future_prices+.
+      #
+      # @param current_price [Float] Reference price
+      # @param future_prices [Array<Float>] Prices to compare against it
+      # @return [Array<Float>] Percentage deltas
+      #
+      def percent_deltas(current_price, future_prices)
+        future_prices.map { |p| ((p - current_price) / current_price) * 100.0 }
       end
 
       # Perform comprehensive FPL analysis with risk metrics and classification
@@ -110,15 +131,7 @@ module SQA
       # @return [Symbol] :UP, :DOWN, :UNCERTAIN, or :FLAT
       #
       def determine_direction(min_delta, max_delta)
-        if !min_delta.negative? && max_delta.positive?
-          :UP
-        elsif min_delta.negative? && !max_delta.positive?
-          :DOWN
-        elsif min_delta.negative? && max_delta.positive?
-          :UNCERTAIN
-        else
-          :FLAT
-        end
+        DIRECTIONS.fetch([min_delta.negative?, max_delta.positive?])
       end
 
       # Calculate average expected movement (magnitude)

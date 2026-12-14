@@ -5,15 +5,16 @@
 
 module SQA
   class PluginManager
-    @registered_properties = {}
-
     class << self
-      attr_accessor :registered_properties
+      attr_writer :registered_properties
+
+      # @return [Hash{Symbol => Hash}] property name to its options
+      def registered_properties = @registered_properties ||= {}
 
       # name (Symbol)
 
       def new_property(name, options = {})
-        @registered_properties[name.to_sym] = options
+        registered_properties[name.to_sym] = options
       end
     end
   end

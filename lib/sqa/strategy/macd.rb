@@ -5,42 +5,38 @@
 # Buy when MACD line crosses above signal line (bullish)
 # Sell when MACD line crosses below signal line (bearish)
 #
-class SQA::Strategy::MACD
-  def self.trade(vector)
-    return :hold unless vector.respond_to?(:prices) && (vector.prices&.size&.>= 35)
+require_relative 'common'
 
-    prices = vector.prices
+class SQA::Strategy::MACD
+  extend SQA::Strategy::Common
+
+  def self.trade(vector)
+    prices = prices_with_at_least(vector, 35)
+    return :hold unless prices
 
     # Calculate MACD using SQAI (returns macd, signal, histogram)
-    macd_line, signal_line, = SQAI.macd(
-      prices,
-      fast_period: 12,
-      slow_period: 26,
-      signal_period: 9
-    )
-
+    macd_line, signal_line, = SQAI.macd(prices, fast_period: 12, slow_period: 26, signal_period: 9)
     return :hold if macd_line.nil? || signal_line.nil? || macd_line.size < 2
 
-    # Get current and previous values
-    current_macd = macd_line[-1]
-    current_signal = signal_line[-1]
-    prev_macd = macd_line[-2]
-    prev_signal = signal_line[-2]
-
-    # Bullish crossover: MACD crosses above signal
-    if prev_macd <= prev_signal && current_macd > current_signal
-      :buy
-
-    # Bearish crossover: MACD crosses below signal
-    elsif prev_macd >= prev_signal && current_macd < current_signal
-      :sell
-
-    # No crossover
-    else
-      :hold
-    end
+    crossover_signal(macd_line, signal_line)
   rescue => e
     warn "MACD strategy error: #{e.message}"
     :hold
   end
+
+  # :buy when the MACD line crosses above the signal line over the last two
+  # bars, :sell when it crosses below, :hold otherwise.
+  def self.crossover_signal(macd_line, signal_line)
+    prev_macd, current_macd     = macd_line.last(2)
+    prev_signal, current_signal = signal_line.last(2)
+
+    if prev_macd <= prev_signal && current_macd > current_signal
+      :buy
+    elsif prev_macd >= prev_signal && current_macd < current_signal
+      :sell
+    else
+      :hold
+    end
+  end
+  private_class_method :crossover_signal
 end

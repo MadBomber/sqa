@@ -21,6 +21,21 @@ class SQA::Portfolio
       return 0.0 if avg_cost.zero?
       (current_price - avg_cost).fdiv(avg_cost) * 100.0
     end
+
+    # Add +added_shares+ bought for +cost+ in total, re-averaging the cost.
+    def add(added_shares, cost)
+      self.shares += added_shares
+      self.total_cost += cost
+      self.avg_cost = total_cost.fdiv(shares)
+    end
+
+    # Remove +sold_shares+, reducing the total cost proportionally;
+    # avg_cost stays the same.
+    def remove(sold_shares)
+      cost_per_share = total_cost.fdiv(shares)
+      self.shares -= sold_shares
+      self.total_cost -= (cost_per_share * sold_shares)
+    end
   end
 
   # Represents a single trade
@@ -36,7 +51,22 @@ class SQA::Portfolio
         commission: commission
       }
     end
+
+    # The position after this buy: +position+ with the shares added, or a
+    # new position when there is none yet.
+    def bought_into(position)
+      return Position.new(ticker, shares, price, total) unless position
+
+      position.add(shares, total)
+      position
+    end
   end
+
+  # Columns of the positions CSV (#save_to_csv / .load_from_csv)
+  POSITION_COLUMNS = %w[ticker shares avg_cost total_cost].freeze
+
+  # Columns of the trade history CSV (#save_trades_to_csv)
+  TRADE_COLUMNS = %i[date ticker action shares price total commission].freeze
 
   def initialize(initial_cash: 10_000.0, commission: 0.0)
     @initial_cash = initial_cash
@@ -66,40 +96,15 @@ class SQA::Portfolio
   #   portfolio.positions.size  # => 2
   #
   def buy(ticker, shares:, price:, date: Date.today)
-    raise BadParameterError, "Shares must be positive" if shares <= 0
-    raise BadParameterError, "Price must be positive" if price <= 0
+    validate_trade!(shares, price)
 
     total_cost = shares * price
     commission = calculate_commission(total_cost)
-    total_with_commission = total_cost + commission
+    debit_cash!(total_cost + commission)
 
-    raise "Insufficient funds: need #{total_with_commission}, have #{@cash}" if total_with_commission > @cash
-
-    # Update or create position
-    if @positions[ticker]
-      pos = @positions[ticker]
-      total_shares = pos.shares + shares
-      total_cost_basis = pos.total_cost + total_cost
-      pos.shares = total_shares
-      pos.avg_cost = total_cost_basis.fdiv(total_shares)
-      pos.total_cost = total_cost_basis
-    else
-      @positions[ticker] = Position.new(
-        ticker,
-        shares,
-        price,
-        total_cost
-      )
-    end
-
-    # Deduct cash
-    @cash -= total_with_commission
-
-    # Record trade
     trade = Trade.new(ticker, :buy, shares, price, date, total_cost, commission)
-    @trades << trade
-
-    trade
+    @positions[ticker] = trade.bought_into(@positions[ticker])
+    @trades.push(trade).last
   end
 
   # Sell shares of a stock
@@ -122,38 +127,15 @@ class SQA::Portfolio
   #   portfolio.position('AAPL').shares  # => 50
   #
   def sell(ticker, shares:, price:, date: Date.today)
-    raise BadParameterError, "Shares must be positive" if shares <= 0
-    raise BadParameterError, "Price must be positive" if price <= 0
-    raise "No position in #{ticker}" unless @positions[ticker]
-
-    pos = @positions[ticker]
-    held = pos.shares
-    raise "Insufficient shares: trying to sell #{shares}, have #{held}" if shares > held
+    validate_trade!(shares, price)
+    check_holding!(ticker, shares)
 
     total_sale = shares * price
     commission = calculate_commission(total_sale)
-    net_proceeds = total_sale - commission
 
-    # Update position
-    if shares == held
-      # Selling entire position
-      @positions.delete(ticker)
-    else
-      # Partial sale - reduce shares and total cost proportionally
-      cost_per_share = pos.total_cost.fdiv(held)
-      pos.shares -= shares
-      pos.total_cost -= (cost_per_share * shares)
-      # avg_cost stays the same
-    end
-
-    # Add cash
-    @cash += net_proceeds
-
-    # Record trade
-    trade = Trade.new(ticker, :sell, shares, price, date, total_sale, commission)
-    @trades << trade
-
-    trade
+    close_or_reduce(ticker, shares)
+    @cash += total_sale - commission
+    @trades.push(Trade.new(ticker, :sell, shares, price, date, total_sale, commission)).last
   end
 
   # Get current position for a ticker
@@ -259,31 +241,15 @@ class SQA::Portfolio
   # Save portfolio to CSV file
   # @param filename [String] Path to CSV file
   def save_to_csv(filename)
-    CSV.open(filename, 'wb') do |csv|
-      csv << %w[ticker shares avg_cost total_cost]
-      @positions.each do |ticker, pos|
-        csv << [ticker, pos.shares, pos.avg_cost, pos.total_cost]
-      end
-    end
+    rows = @positions.map { |ticker, pos| [ticker, *pos.to_h.values_at(:shares, :avg_cost, :total_cost)] }
+    File.binwrite(filename, CSV.generate_lines([POSITION_COLUMNS, *rows]))
   end
 
   # Save trade history to CSV file
   # @param filename [String] Path to CSV file
   def save_trades_to_csv(filename)
-    CSV.open(filename, 'wb') do |csv|
-      csv << %w[date ticker action shares price total commission]
-      @trades.each do |trade|
-        csv << [
-          trade.date,
-          trade.ticker,
-          trade.action,
-          trade.shares,
-          trade.price,
-          trade.total,
-          trade.commission
-        ]
-      end
-    end
+    rows = @trades.map { |trade| trade.to_h.values_at(*TRADE_COLUMNS) }
+    File.binwrite(filename, CSV.generate_lines([TRADE_COLUMNS.map(&:to_s), *rows]))
   end
 
   # Load portfolio from CSV file
@@ -317,5 +283,35 @@ class SQA::Portfolio
   def calculate_commission(_total)
     # Simple flat commission model
     @commission
+  end
+
+  # @raise [BadParameterError] unless shares and price are both positive
+  def validate_trade!(shares, price)
+    raise BadParameterError, "Shares must be positive" if shares <= 0
+    raise BadParameterError, "Price must be positive" if price <= 0
+  end
+
+  # Deduct +amount+ from cash.
+  # @raise [RuntimeError] if cash is short of +amount+ (cash is unchanged)
+  def debit_cash!(amount)
+    raise "Insufficient funds: need #{amount}, have #{@cash}" if amount > @cash
+
+    @cash -= amount
+  end
+
+  # Checks that a position in +ticker+ holds at least +shares+.
+  # @raise [RuntimeError] if there is no position or too few shares
+  def check_holding!(ticker, shares)
+    held = @positions[ticker]&.shares
+    raise "No position in #{ticker}" unless held
+    raise "Insufficient shares: trying to sell #{shares}, have #{held}" if shares > held
+  end
+
+  # Remove +shares+ from the position in +ticker+, closing it when all are sold.
+  def close_or_reduce(ticker, shares)
+    pos = @positions[ticker]
+    return @positions.delete(ticker) if shares == pos.shares
+
+    pos.remove(shares)
   end
 end

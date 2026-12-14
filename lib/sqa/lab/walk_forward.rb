@@ -46,6 +46,94 @@ module SQA
         def distinct_params = runs.map(&:params).uniq.size
       end
 
+      # Training-window length and re-pick interval, in calendar days.
+      Schedule = Data.define(:lookback_days, :step_days) do
+        # The given windows, or the defaults for the bars' history unless both are given.
+        def self.for(bars, lookback_days: nil, step_days: nil)
+          return new(lookback_days: lookback_days, step_days: step_days) if lookback_days && step_days
+
+          new(*WalkForward.default_windows(bars.span_days))
+        end
+      end
+
+      # What every run of a walk-forward pass shares: the bars, the grid, the
+      # cached positions of every valid cell and the scan settings.
+      Search = Data.define(:bars, :row_vals, :col_vals, :cells, :positions, :setup) do
+        # The plateau pick for one training window: { params:, train_sharpe: }.
+        def pick(span)
+          train = (span[0] + setup.warmup)...span[1]
+          grid  = train_grid(train)
+          (row_index, col_index), = ParamScan.find_plateau(grid)
+          { params: [row_vals[row_index], col_vals[col_index]], train_sharpe: grid[row_index][col_index] }
+        end
+
+        # Sharpe of every valid cell over the `train` bar range (nil elsewhere).
+        def train_grid(train)
+          slice = bars.slice(train)
+          grid  = blank_grid
+          cells.each { |row, col| grid[row_vals.index(row)][col_vals.index(col)] = cell_sharpe(slice, train, row, col) }
+          grid
+        end
+
+        def blank_grid = Array.new(row_vals.size) { Array.new(col_vals.size) }
+
+        # Sharpe of one cell over the `train` range, priced on its `slice` of bars.
+        def cell_sharpe(slice, train, row, col) = ParamScan.cell_sharpe(slice, positions[[row, col]][train], setup.fee)
+
+        # Each run's test window, taken from that run's own winner.
+        def stitch(spans, picks)
+          spans.each_with_index.flat_map { |(_train_from, test_from, test_to), k| positions[picks[k][:params]][test_from...test_to] }
+        end
+
+        # The stitched test windows priced once, as ONE out-of-sample series.
+        def price_out_of_sample(spans, picks)
+          range    = WalkForward.oos_range(spans)
+          oos_bars = bars.slice(range)
+          pnl      = Pnl.price(oos_bars, stitch(spans, picks), fee: setup.fee)
+          Stitched.new(dates: bars.dates, oos_dates: oos_bars.dates, offset: range.begin, pnl: pnl)
+        end
+      end
+
+      # The priced out-of-sample series and where it starts on the full bars.
+      Stitched = Data.define(:dates, :oos_dates, :pnl, :offset) do
+        def returns = pnl.returns
+        def stats = Stats.summarize(returns, oos_dates)
+
+        # @param fields [Hash] is_sharpe:, excluded_runs:, lookback_days:, step_days:, tail_days:
+        # @return [Result]
+        def result(spans, picks, **fields)
+          oos_stats = stats
+          Result.new(runs: runs(spans, picks), oos_stats: oos_stats, oos_trades: Pnl.count_trades(pnl.delta_w),
+                     oos_returns: returns, oos_dates: oos_dates,
+                     wfe: WalkForward.efficiency(oos_stats.sharpe, fields[:is_sharpe]), **fields)
+        end
+
+        def runs(spans, picks) = spans.each_with_index.map { |span, k| run_for(span, picks[k], k + 1) }
+
+        # Per-run test numbers are cut out of the ONE stitched series, never re-priced.
+        def run_for(span, pick, number)
+          train_from, test_from, test_to = span
+          Run.new(number: number, params: pick[:params], train_sharpe: pick[:train_sharpe],
+                  **window_dates(train_from, test_from, test_to), **test_numbers(test_from, test_to))
+        end
+
+        def window_dates(train_from, test_from, test_to)
+          { train_start: dates[train_from], train_end: dates[test_from - 1],
+            test_start: dates[test_from], test_end: dates[test_to - 1] }
+        end
+
+        # Positions of bars [test_from, test_to) within the stitched series.
+        def segment(test_from, test_to) = (test_from - offset)...(test_to - offset)
+
+        # Sharpe, return and trades of the test window [test_from, test_to).
+        def test_numbers(test_from, test_to)
+          segment = segment(test_from, test_to)
+          slice   = returns[segment]
+          { test_sharpe: Stats.summarize(slice, dates[test_from...test_to]).sharpe,
+            test_return: WalkForward.compound(slice), trades: Pnl.count_trades(pnl.delta_w[segment]) }
+        end
+      end
+
       module_function
 
       # Default (lookback_days, step_days) for a history of `total_days`.
@@ -83,67 +171,46 @@ module SQA
         bounds
       end
 
-      # @param signal [#call] (bars, row_value, col_value) -> positions
+      # @param options [Hash] the scan settings (signal: [#call] (bars, row_value, col_value) -> positions,
+      #   fee:, warmup: (0), valid: (nil)) plus lookback_days: and step_days: (nil = defaults for the history)
       # @return [Result]
-      def run(bars, row_vals, col_vals, signal:, fee:, warmup: 0, valid: nil, lookback_days: nil, step_days: nil)
-        lookback_days, step_days = default_windows(bars.span_days) unless lookback_days && step_days
-        spans, tail = windows(bars, lookback_days, step_days, warmup)
-        positions   = position_cache(bars, signal)
-        cells       = row_vals.product(col_vals).select { |row, col| valid.nil? || valid.call(row, col) }
-        picks       = spans.map { |span| pick(bars, span, cells, positions, row_vals, col_vals, fee, warmup) }
-
-        assemble(bars, spans, picks, positions, fee, lookback_days: lookback_days, step_days: step_days, tail_days: tail)
+      def run(bars, row_vals, col_vals, **options)
+        schedule = Schedule.for(bars, **options.slice(:lookback_days, :step_days))
+        setup    = ScanSetup.from(options.except(:lookback_days, :step_days))
+        spans, tail = windows(bars, schedule.lookback_days, schedule.step_days, setup.warmup)
+        search = search_for(bars, row_vals, col_vals, setup)
+        assemble(search, spans, spans.map { |span| search.pick(span) }, schedule, tail)
       end
+
+      def search_for(bars, row_vals, col_vals, setup)
+        Search.new(bars: bars, row_vals: row_vals, col_vals: col_vals, setup: setup,
+                   cells: row_vals.product(col_vals).select { |row, col| setup.tests?(row, col) },
+                   positions: position_cache(bars, setup.signal))
+      end
+
+      # Bars covered by the stitched test windows.
+      def oos_range(spans) = spans.first[1]...spans.last[2]
+
+      # Compounded total of per-bar returns.
+      def compound(returns) = returns.reduce(1.0) { |level, r| level * (1.0 + r) } - 1.0
 
       # Signals are computed once per combination on the full history.
       def position_cache(bars, signal)
         Hash.new { |cache, (row, col)| cache[[row, col]] = Pnl.fill_forward(signal.call(bars, row, col)) }
       end
 
-      # The plateau pick for one training window: { params:, train_sharpe: }.
-      def pick(bars, span, cells, positions, row_vals, col_vals, fee, warmup)
-        train = (span[0] + warmup)...span[1]
-        slice = bars.slice(train)
-        grid  = Array.new(row_vals.size) { Array.new(col_vals.size) }
-        cells.each do |row, col|
-          grid[row_vals.index(row)][col_vals.index(col)] = ParamScan.cell_sharpe(slice, positions[[row, col]][train], fee)
-        end
-        (i, j), = ParamScan.find_plateau(grid)
-        { params: [row_vals[i], col_vals[j]], train_sharpe: grid[i][j] }
+      def assemble(search, spans, picks, schedule, tail)
+        is_sharpe, excluded = in_sample_sharpe(picks)
+        search.price_out_of_sample(spans, picks)
+              .result(spans, picks, is_sharpe: is_sharpe, excluded_runs: excluded, tail_days: tail, **schedule.to_h)
       end
 
-      # Each run's test window, taken from that run's own winner.
-      def stitch(spans, picks, positions)
-        spans.each_with_index.flat_map { |(_train_from, test_from, test_to), k| positions[picks[k][:params]][test_from...test_to] }
-      end
-
-      def assemble(bars, spans, picks, positions, fee, lookback_days:, step_days:, tail_days:)
-        oos_range = spans.first[1]...spans.last[2]
-        oos_bars  = bars.slice(oos_range)
-        pnl       = Pnl.price(oos_bars, stitch(spans, picks, positions), fee: fee)
-        runs      = spans.each_with_index.map { |span, k| build_run(bars, span, picks[k], pnl, oos_range.begin, k) }
-        valid, excluded = split_runs(picks.map { |p| p[:train_sharpe] })
-        is_sharpe = valid.empty? ? nil : Stats.mean(valid.map { |k| picks[k][:train_sharpe] })
-        stats     = Stats.summarize(pnl.returns, oos_bars.dates)
-
-        Result.new(runs: runs, oos_stats: stats, oos_trades: Pnl.count_trades(pnl.delta_w),
-                   oos_returns: pnl.returns, oos_dates: oos_bars.dates, is_sharpe: is_sharpe,
-                   wfe: efficiency(stats.sharpe, is_sharpe), excluded_runs: excluded,
-                   lookback_days: lookback_days, step_days: step_days, tail_days: tail_days)
-      end
-
-      # Per-run test numbers are cut out of the ONE stitched series, never re-priced.
-      def build_run(bars, span, pick, pnl, offset, index)
-        train_from, test_from, test_to = span
-        segment = (test_from - offset)...(test_to - offset)
-        returns = pnl.returns[segment]
-        dates   = bars.dates
-
-        Run.new(number: index + 1, train_start: dates[train_from], train_end: dates[test_from - 1], test_start: dates[test_from],
-                test_end: dates[test_to - 1], params: pick[:params], train_sharpe: pick[:train_sharpe],
-                test_sharpe: Stats.summarize(returns, dates[test_from...test_to]).sharpe,
-                test_return: returns.reduce(1.0) { |level, r| level * (1.0 + r) } - 1.0,
-                trades: Pnl.count_trades(pnl.delta_w[segment]))
+      # @return [Array(Float, Array<Integer>)] mean training Sharpe of the valid runs
+      #   (nil when none is valid) and the excluded run numbers
+      def in_sample_sharpe(picks)
+        sharpes = picks.map { |pick| pick[:train_sharpe] }
+        valid, excluded = split_runs(sharpes)
+        [valid.empty? ? nil : Stats.mean(valid.map { |k| sharpes[k] }), excluded]
       end
 
       # @return [Array(Array<Integer>, Array<Integer>)] valid run indices and excluded run numbers

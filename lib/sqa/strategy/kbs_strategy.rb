@@ -131,123 +131,104 @@ module SQA
         assert_bollinger_facts(vector)
       end
 
+      # The vector's +name+ attribute, or nil when the vector lacks it.
+      def vector_value(vector, name)
+        vector.public_send(name) if vector.respond_to?(name)
+      end
+
       # RSI facts
       def assert_rsi_facts(vector)
-        return unless vector.respond_to?(:rsi) && vector.rsi
+        rsi = vector_value(vector, :rsi)
+        return unless rsi
 
-        rsi_value = Array(vector.rsi).last
-
-        assert_fact(:rsi, {
-          value: rsi_value,
-          level: rsi_level(rsi_value)
-        })
+        rsi_value = Array(rsi).last
+        assert_fact(:rsi, { value: rsi_value, level: FactClassifier.rsi_level(rsi_value) })
       end
 
       # MACD facts
       def assert_macd_facts(vector)
-        return unless vector.respond_to?(:macd) && vector.macd
+        macd = vector_value(vector, :macd)
+        return unless macd
 
-        macd_line, signal_line, histogram = vector.macd
+        macd_line, signal_line, histogram = macd
         return unless macd_line && signal_line
 
-        current_macd = Array(macd_line).last
-        current_signal = Array(signal_line).last
-
         assert_fact(:macd, {
-          line: current_macd,
-          signal: current_signal,
+          line: Array(macd_line).last,
+          signal: Array(signal_line).last,
           histogram: Array(histogram).last,
-          crossover: macd_crossover(macd_line, signal_line)
+          crossover: FactClassifier.crossover(macd_line, signal_line)
         })
       end
 
       # Price trend facts
       def assert_trend_facts(vector)
-        return unless vector.respond_to?(:prices) && vector.prices
+        prices = vector_value(vector, :prices)
+        return unless prices && prices.size >= 20
 
-        prices = vector.prices
-        return unless prices.size >= 20
-
-        recent_trend = price_trend(prices.last(20))
-        medium_trend = price_trend(prices.last(50)) if prices.size >= 50
-
-        assert_fact(:trend, {
-          short_term: recent_trend,
-          medium_term: medium_trend || recent_trend,
-          strength: trend_strength(prices)
-        })
+        assert_fact(:trend, FactClassifier.trend_facts(prices))
       end
 
       # SMA facts
       def assert_sma_crossover_facts(vector)
-        return unless vector.respond_to?(:sma_short) && vector.respond_to?(:sma_long)
-        return unless vector.sma_short && vector.sma_long
+        short_series = vector_value(vector, :sma_short)
+        long_series  = vector_value(vector, :sma_long)
+        return unless short_series && long_series
 
-        short_sma = Array(vector.sma_short).last
-        long_sma = Array(vector.sma_long).last
+        short_sma = Array(short_series).last
+        long_sma  = Array(long_series).last
 
         assert_fact(:sma_crossover, {
           short: short_sma,
           long: long_sma,
-          signal: sma_crossover_signal(short_sma, long_sma)
+          signal: FactClassifier.sma_crossover_signal(short_sma, long_sma)
         })
       end
 
       # Volume facts
       def assert_volume_facts(vector)
         # SQA::Stream vectors carry :volumes; other callers pass :volume
-        series = vector.volumes if vector.respond_to?(:volumes)
-        series ||= vector.volume if vector.respond_to?(:volume)
+        series = vector_value(vector, :volumes) || vector_value(vector, :volume)
         return unless series
 
         volumes = Array(series)
+        return unless volumes.size >= 20
+
         current_volume = volumes.last
-        avg_volume = volumes.last(20).sum / 20.0 if volumes.size >= 20
-        return unless avg_volume
+        avg_volume = volumes.last(20).sum / 20.0
 
         assert_fact(:volume, {
           current: current_volume,
           average: avg_volume,
-          level: volume_level(current_volume, avg_volume)
+          level: FactClassifier.volume_level(current_volume, avg_volume)
         })
       end
 
       # Stochastic facts
       def assert_stochastic_facts(vector)
-        return unless vector.respond_to?(:stoch_k) && vector.respond_to?(:stoch_d)
-
-        stoch_k = vector.stoch_k
-        stoch_d = vector.stoch_d
+        stoch_k = vector_value(vector, :stoch_k)
+        stoch_d = vector_value(vector, :stoch_d)
         return unless stoch_k && stoch_d
 
         k_value = Array(stoch_k).last
-        d_value = Array(stoch_d).last
 
         assert_fact(:stochastic, {
           k: k_value,
-          d: d_value,
-          zone: stoch_zone(k_value),
-          crossover: stoch_crossover(stoch_k, stoch_d)
+          d: Array(stoch_d).last,
+          zone: FactClassifier.stoch_zone(k_value),
+          crossover: FactClassifier.crossover(stoch_k, stoch_d)
         })
       end
 
       # Bollinger Bands facts
       def assert_bollinger_facts(vector)
-        return unless vector.respond_to?(:bb_upper) && vector.respond_to?(:bb_lower) && vector.respond_to?(:prices)
-        return unless vector.bb_upper && vector.bb_lower && vector.prices
+        upper  = vector_value(vector, :bb_upper)
+        lower  = vector_value(vector, :bb_lower)
+        prices = vector_value(vector, :prices)
+        return unless upper && lower && prices
 
-        current_price = Array(vector.prices).last
-        upper = Array(vector.bb_upper).last
-        lower = Array(vector.bb_lower).last
-        middle = Array(vector.bb_middle).last if vector.respond_to?(:bb_middle)
-
-        assert_fact(:bollinger, {
-          price: current_price,
-          upper: upper,
-          lower: lower,
-          middle: middle,
-          position: bb_position(current_price, lower, upper)
-        })
+        bands = [prices, upper, lower, vector_value(vector, :bb_middle)].map { |series| Array(series).last }
+        assert_fact(:bollinger, FactClassifier.bollinger_facts(*bands))
       end
 
       # Determine final trading signal from asserted signal facts
@@ -286,103 +267,6 @@ module SQA
         end
 
         total_confidence / signals.size.to_f
-      end
-
-      # Helper methods for fact classification
-
-      def rsi_level(value)
-        return :oversold if value < 30
-        return :overbought if value > 70
-        :neutral
-      end
-
-      def macd_crossover(macd_line, signal_line)
-        return :none if macd_line.size < 2 || signal_line.size < 2
-
-        curr_macd = macd_line.last
-        prev_macd = macd_line[-2]
-        curr_signal = signal_line.last
-        prev_signal = signal_line[-2]
-
-        if prev_macd <= prev_signal && curr_macd > curr_signal
-          :bullish
-        elsif prev_macd >= prev_signal && curr_macd < curr_signal
-          :bearish
-        else
-          :none
-        end
-      end
-
-      def price_trend(prices)
-        return :neutral if prices.size < 2
-
-        half = prices.size / 2
-        first_half = prices[0...half]
-        second_half = prices[half..]
-
-        avg_first = first_half.sum / first_half.size.to_f
-        avg_second = second_half.sum / second_half.size.to_f
-
-        if avg_second > avg_first * 1.02
-          :up
-        elsif avg_second < avg_first * 0.98
-          :down
-        else
-          :neutral
-        end
-      end
-
-      def trend_strength(prices)
-        return :weak if prices.size < 10
-
-        changes = prices.each_cons(2).map { |a, b| (b - a) / a.to_f }
-        avg_change = changes.sum / changes.size.to_f
-
-        return :strong if avg_change.abs > 0.02
-        return :moderate if avg_change.abs > 0.01
-        :weak
-      end
-
-      def sma_crossover_signal(short_sma, long_sma)
-        return :bullish if short_sma > long_sma
-        return :bearish if short_sma < long_sma
-        :neutral
-      end
-
-      def volume_level(current, average)
-        ratio = current / average.to_f
-        return :high if ratio > 1.5
-        return :low if ratio < 0.5
-        :normal
-      end
-
-      def stoch_zone(value)
-        return :oversold if value < 20
-        return :overbought if value > 80
-        :neutral
-      end
-
-      def stoch_crossover(k_values, d_values)
-        return :none if k_values.size < 2 || d_values.size < 2
-
-        curr_k = k_values.last
-        prev_k = k_values[-2]
-        curr_d = d_values.last
-        prev_d = d_values[-2]
-
-        if prev_k <= prev_d && curr_k > curr_d
-          :bullish
-        elsif prev_k >= prev_d && curr_k < curr_d
-          :bearish
-        else
-          :none
-        end
-      end
-
-      def bb_position(price, lower, upper)
-        return :below if price < lower
-        return :above if price > upper
-        :inside
       end
 
       # Declarative table of default rules: each entry lists the fact
@@ -442,6 +326,110 @@ module SQA
           conditions.each { |type, pattern| on(type, pattern) }
           perform { kb.assert(:signal, signal) }
         end
+      end
+    end
+
+    # Classifies raw indicator values into the symbolic levels the KBS rules
+    # match on. Every method is a pure function of its arguments.
+    module KBS::FactClassifier
+      module_function
+
+      def rsi_level(value)
+        return :oversold if value < 30
+        return :overbought if value > 70
+
+        :neutral
+      end
+
+      # :bullish when +fast+ crosses above +slow+ over the last two bars,
+      # :bearish when it crosses below, :none otherwise (or too little data).
+      def crossover(fast, slow)
+        return :none if fast.size < 2 || slow.size < 2
+
+        prev_fast, curr_fast = fast.last(2)
+        prev_slow, curr_slow = slow.last(2)
+
+        if prev_fast <= prev_slow && curr_fast > curr_slow
+          :bullish
+        elsif prev_fast >= prev_slow && curr_fast < curr_slow
+          :bearish
+        else
+          :none
+        end
+      end
+
+      # Short/medium-term direction and strength of a price series
+      # (at least 20 prices; medium term falls back to short term below 50).
+      def trend_facts(prices)
+        recent_trend = price_trend(prices.last(20))
+        medium_trend = prices.size >= 50 ? price_trend(prices.last(50)) : recent_trend
+
+        { short_term: recent_trend, medium_term: medium_trend, strength: trend_strength(prices) }
+      end
+
+      # Compare the mean of the second half of +prices+ with the first half.
+      def price_trend(prices)
+        return :neutral if prices.size < 2
+
+        half = prices.size / 2
+        direction_of(mean(prices[0...half]), mean(prices[half..]))
+      end
+
+      def direction_of(before, after)
+        if after > before * 1.02
+          :up
+        elsif after < before * 0.98
+          :down
+        else
+          :neutral
+        end
+      end
+
+      def trend_strength(prices)
+        return :weak if prices.size < 10
+
+        avg_change = mean(prices.each_cons(2).map { |a, b| (b - a) / a.to_f }).abs
+        return :strong if avg_change > 0.02
+        return :moderate if avg_change > 0.01
+
+        :weak
+      end
+
+      def mean(values)
+        values.sum / values.size.to_f
+      end
+
+      def sma_crossover_signal(short_sma, long_sma)
+        return :bullish if short_sma > long_sma
+        return :bearish if short_sma < long_sma
+
+        :neutral
+      end
+
+      def volume_level(current, average)
+        ratio = current / average.to_f
+        return :high if ratio > 1.5
+        return :low if ratio < 0.5
+
+        :normal
+      end
+
+      def stoch_zone(value)
+        return :oversold if value < 20
+        return :overbought if value > 80
+
+        :neutral
+      end
+
+      def bollinger_facts(price, upper, lower, middle)
+        { price: price, upper: upper, lower: lower, middle: middle, position: bb_position(price, lower, upper) }
+      end
+
+      def bb_position(price, lower, upper)
+        return :below if price < lower
+        return :above if price > upper
+
+        :inside
       end
     end
   end

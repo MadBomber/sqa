@@ -5,38 +5,34 @@
 # Buy when price touches lower band (oversold)
 # Sell when price touches upper band (overbought)
 #
+require_relative 'common'
+
 class SQA::Strategy::BollingerBands
+  extend SQA::Strategy::Common
+
+  PERIOD  = 20
+  STD_DEV = 2.0
+
   def self.trade(vector)
-    return :hold unless vector.respond_to?(:prices) && (vector.prices&.size&.>= 20)
+    prices = prices_with_at_least(vector, PERIOD)
+    return :hold unless prices
 
-    prices = vector.prices
-    period = 20
-    std_dev = 2.0
-
-    # Calculate Bollinger Bands using SQAI
-    upper, middle, lower = SQAI.bbands(prices, period: period, nbdev_up: std_dev, nbdev_down: std_dev)
-
+    upper, _middle, lower = SQAI.bbands(prices, period: PERIOD, nbdev_up: STD_DEV, nbdev_down: STD_DEV)
     return :hold if upper.nil? || lower.nil?
 
-    current_price = prices.last
-    upper_band = upper.last
-    lower_band = lower.last
-    middle.last
-
-    # Buy signal: price at or below lower band (oversold)
-    if current_price <= lower_band
-      :buy
-
-    # Sell signal: price at or above upper band (overbought)
-    elsif current_price >= upper_band
-      :sell
-
-    # Hold: price between bands
-    else
-      :hold
-    end
+    band_signal(prices.last, upper.last, lower.last)
   rescue => e
     warn "BollingerBands strategy error: #{e.message}"
     :hold
   end
+
+  # :buy at or below the lower band (oversold), :sell at or above the upper
+  # band (overbought), :hold between the bands.
+  def self.band_signal(price, upper_band, lower_band)
+    if    price <= lower_band then :buy
+    elsif price >= upper_band then :sell
+    else  :hold
+    end
+  end
+  private_class_method :band_signal
 end
