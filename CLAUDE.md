@@ -203,13 +203,24 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
   `lib/sqa/fmp.rb`.
 - **Yahoo Finance** — fallback, no key. Calls Yahoo's undocumented `chart`
   JSON API (cookie/crumb handshake; honors `YF_COOKIE`/`YF_CRUMB`). The old
-  HTML-table scraper is gone.
+  HTML-table scraper is gone. After a 429 (chart or crumb) it refuses all
+  Yahoo calls for `RATE_LIMIT_COOLDOWN` (15 min, process-wide), raising
+  `RateLimitError < ApiError`; the test helper clears `rate_limited_until`
+  before each test.
 - **Alpha Vantage** — still supported (`AV_API_KEY`/`ALPHAVANTAGE_API_KEY`)
   but only 25 req/day; `full: true` is premium-only, so free keys fall back
   to compact (~100 trading days).
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
+
+**When `SQA::Stock` asks for new bars** (`should_update?`): not under
+`lazy_update`, not without the source's API key, not when the newest stored bar
+is at least `SQA::MarketCalendar.last_completed_session` (weekdays, 4:30 pm New
+York, DST aware, no holiday list), and not within `price_recheck_minutes`
+(default 30) of the ticker's last answered request, recorded in the
+`price_checks` table (market store schema v2) so every program sharing
+`sqa.db` respects it.
 
 ### Configuration
 Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).

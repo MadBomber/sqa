@@ -38,7 +38,7 @@ class StoreMarketTest < Minitest::Test
   end
 
   def test_migrations_establish_schema_version
-    assert_equal 1, @store.schema_version
+    assert_equal 2, @store.schema_version
   end
 
   def test_reopening_does_not_remigrate
@@ -46,7 +46,7 @@ class StoreMarketTest < Minitest::Test
     @store.close
 
     reopened = SQA::Store::Market.new(path)
-    assert_equal 1, reopened.schema_version
+    assert_equal 2, reopened.schema_version
     reopened.close
   end
 
@@ -159,5 +159,53 @@ class StoreMarketTest < Minitest::Test
     assert @store.valid_ticker?('AAPL')
     refute @store.valid_ticker?('ENRN')
     assert_equal 'Apple Inc', @store.ticker('aapl')['name']
+  end
+end
+
+class StoreMarketPriceChecksTest < Minitest::Test
+  def setup
+    @dir  = Dir.mktmpdir('sqa-market-checks')
+    @path = File.join(@dir, 'sqa.db')
+  end
+
+  def teardown = FileUtils.remove_entry(@dir)
+
+  def test_records_and_reads_a_check
+    store = SQA::Store::Market.new(@path)
+    store.save_stock(ticker: 'ibm', source: :fmp)
+    at = Time.utc(2026, 12, 12, 15, 30)
+
+    assert_nil store.price_checked_at('ibm')
+    store.record_price_check('IBM', at:)
+    assert_equal at, store.price_checked_at('ibm')
+  ensure
+    store&.close
+  end
+
+  def test_deleting_a_stock_deletes_its_check
+    store = SQA::Store::Market.new(@path)
+    store.save_stock(ticker: 'ibm', source: :fmp)
+    store.record_price_check('ibm')
+    store.delete_stock('ibm')
+
+    assert_nil store.price_checked_at('ibm')
+  ensure
+    store&.close
+  end
+
+  # A sqa.db created before price checks existed gains the table on open.
+  def test_a_version_one_file_is_migrated
+    db = SQLite3::Database.new(@path)
+    db.execute_batch(SQA::Store::Market.allocate.migrations.first)
+    db.execute('PRAGMA user_version = 1')
+    db.close
+
+    store = SQA::Store::Market.new(@path)
+    assert_equal 2, store.schema_version
+    store.save_stock(ticker: 'ibm', source: :fmp)
+    store.record_price_check('ibm')
+    refute_nil store.price_checked_at('ibm')
+  ensure
+    store&.close
   end
 end

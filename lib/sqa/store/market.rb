@@ -30,7 +30,7 @@ module SQA
       #
       # @return [Array<String>]
       def migrations
-        [<<~SQL]
+        [<<~SQL, PRICE_CHECKS]
           CREATE TABLE stocks (
             ticker      TEXT PRIMARY KEY,
             name        TEXT,
@@ -63,6 +63,15 @@ module SQA
           );
         SQL
       end
+
+      # Migration 2: when each ticker's price source was last asked for new
+      # bars, so separate programs sharing this file do not re-ask too soon.
+      PRICE_CHECKS = <<~SQL
+        CREATE TABLE price_checks (
+          ticker     TEXT PRIMARY KEY REFERENCES stocks(ticker) ON DELETE CASCADE,
+          checked_at TEXT NOT NULL
+        ) WITHOUT ROWID;
+      SQL
 
       #############################################
       ## Stocks
@@ -210,6 +219,27 @@ module SQA
       # @param ticker [String]
       # @return [String, nil] Most recent date held, ISO-8601
       def last_price_date(ticker) = db.get_first_value('SELECT MAX(timestamp) FROM prices WHERE ticker = ?', [normalize(ticker)])
+
+      #############################################
+      ## Price checks
+
+      # Records that the ticker's price source was just asked for new bars.
+      #
+      # @param ticker [String]
+      # @param at [Time]
+      # @return [String] The ticker written
+      def record_price_check(ticker, at: Time.now)
+        key = normalize(ticker)
+        db.execute('INSERT OR REPLACE INTO price_checks (ticker, checked_at) VALUES (?, ?)', [key, at.utc.iso8601])
+        key
+      end
+
+      # @param ticker [String]
+      # @return [Time, nil] When the ticker's price source was last asked, or nil if never
+      def price_checked_at(ticker)
+        stamp = db.get_first_value('SELECT checked_at FROM price_checks WHERE ticker = ?', [normalize(ticker)])
+        stamp && Time.iso8601(stamp)
+      end
 
       #############################################
       ## Ticker universe

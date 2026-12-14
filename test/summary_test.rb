@@ -74,7 +74,7 @@ class SummaryTest < Minitest::Test
     assert_equal 3, market[:stocks].size
     assert_equal 3, market[:rows]
     assert_equal 1, market[:tickers]
-    assert_equal 1, market[:schema]
+    assert_equal 2, market[:schema]
   end
 
   def test_market_summary_reports_overall_coverage
@@ -173,7 +173,7 @@ class SummaryTest < Minitest::Test
     seed_market
     report = SQA::SummaryReport.new(summary.to_h).to_s
 
-    assert_match(/schema v1/, report)
+    assert_match(/schema v2/, report)
     assert_match(/3 price rows/, report)
   end
 

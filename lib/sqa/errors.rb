@@ -75,6 +75,15 @@ class ApiError < RuntimeError
   end
 end
 
+# Raised when a data source refuses requests for being sent too many
+# (HTTP 429), and while SQA is waiting out that source's cool-down.
+# An ApiError, so SQA::Stock's fallback and cached-data paths catch it.
+#
+# @example
+#   RateLimitError.raise("Yahoo Finance HTTP 429")
+#
+class RateLimitError < ApiError; end
+
 # Raised when a feature is not yet implemented.
 # Automatically logs using debug_me before raising.
 #

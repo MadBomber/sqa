@@ -66,6 +66,8 @@ module SQA
   #   @return [Symbol] Plotting library to use (:gruff)
   # @!attribute [rw] lazy_update
   #   @return [Boolean] Skip API updates if cached data exists
+  # @!attribute [rw] price_recheck_minutes
+  #   @return [Integer] Minutes before re-asking a price source about a ticker (default: 30; 0 disables)
   #
   class Config < MywayConfig::Base
     config_name :sqa
@@ -86,7 +88,8 @@ module SQA
                 :debug,
                 :verbose,
                 :plotting_library,
-                :lazy_update
+                :lazy_update,
+                :price_recheck_minutes
 
     # Legacy/short config keys accepted for backward compatibility, mapped to
     # their canonical attribute names. Applies to both Hash construction and
@@ -118,6 +121,7 @@ module SQA
       debug:            BOOLEAN_COERCION,
       verbose:          BOOLEAN_COERCION,
       lazy_update:      BOOLEAN_COERCION,
+      price_recheck_minutes: ->(value) { value.nil? ? value : Integer(value) },
       log_level:        SYMBOL_COERCION,
       plotting_library: SYMBOL_COERCION,
       data_dir:         HOME_COERCION

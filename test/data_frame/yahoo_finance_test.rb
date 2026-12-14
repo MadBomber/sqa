@@ -263,6 +263,45 @@ class YahooFinanceTest < Minitest::Test
   # Force the cookie/crumb handshake to a fixed pair (skipping curl/network)
   # and stub CONNECTION.get to return a chart-shaped `result` wrapped in the
   # {"chart": {"result": [...]}} envelope real responses use.
+  # -- rate-limit cool-down --------------------------------------------------
+
+  def test_a_429_starts_a_cooldown
+    error = assert_raises(RateLimitError) do
+      with_stubbed_response("Too Many Requests", status: 429) { SQA::DataFrame::YahooFinance.recent("AAPL") }
+    end
+
+    assert_kind_of ApiError, error, "SQA::Stock rescues ApiError, so it falls back to stored bars"
+    assert SQA::DataFrame::YahooFinance.cooling_down?
+  end
+
+  def test_no_request_or_handshake_while_cooling_down
+    SQA::DataFrame::YahooFinance.rate_limited!
+    explode = ->(*) { flunk "Yahoo must not be called during a cool-down" }
+
+    SQA::DataFrame::YahooFinance::CONNECTION.stub(:get, explode) do
+      SQA::DataFrame::YahooFinance.stub(:acquire_cookie_and_crumb, explode) do
+        error = assert_raises(RateLimitError) { SQA::DataFrame::YahooFinance.recent("AAPL") }
+        assert_match(/not calling Yahoo again until/, error.message)
+      end
+    end
+  end
+
+  def test_the_cooldown_ends
+    now = Time.now
+    SQA::DataFrame::YahooFinance.rate_limited!(now)
+
+    assert SQA::DataFrame::YahooFinance.cooling_down?(now + SQA::DataFrame::YahooFinance::RATE_LIMIT_COOLDOWN - 1)
+    refute SQA::DataFrame::YahooFinance.cooling_down?(now + SQA::DataFrame::YahooFinance::RATE_LIMIT_COOLDOWN)
+  end
+
+  def test_a_refused_crumb_starts_a_cooldown
+    SQA::DataFrame::YahooFinance.stub(:`, "Too Many Requests") do
+      assert_raises(RateLimitError) { SQA::DataFrame::YahooFinance.send(:acquire_cookie_and_crumb) }
+    end
+
+    assert SQA::DataFrame::YahooFinance.cooling_down?
+  end
+
   def with_stubbed_chart(result, &)
     with_stubbed_response({ 'chart' => { 'result' => [result] } }.to_json, &)
   end

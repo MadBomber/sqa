@@ -42,6 +42,10 @@ class SQA::DataFrame
     }.freeze
     COOKIE_TTL = 1_800 # 30 minutes
 
+    # Seconds to stop calling Yahoo after it answers 429 Too Many Requests.
+    # Retrying sooner, handshake included, only extends Yahoo's block.
+    RATE_LIMIT_COOLDOWN = 900 # 15 minutes
+
     CONNECTION = Faraday.new(url: 'https://query2.finance.yahoo.com')
     HEADERS    = [
       :timestamp,       # 0
@@ -78,6 +82,33 @@ class SQA::DataFrame
 
     class << self
       attr_accessor :cookie, :crumb, :auth_at
+
+      # @return [Time, nil] when the current rate-limit cool-down ends
+      attr_accessor :rate_limited_until
+
+      # Starts a cool-down: every request fails at once until it ends.
+      #
+      # @param now [Time]
+      # @return [Time] when the cool-down ends
+      def rate_limited!(now = Time.now)
+        self.rate_limited_until = now + RATE_LIMIT_COOLDOWN
+      end
+
+      # @param now [Time]
+      # @return [Boolean] true while a cool-down is running
+      def cooling_down?(now = Time.now)
+        until_time = rate_limited_until
+        !until_time.nil? && now < until_time
+      end
+
+      # @param now [Time]
+      # @return [void]
+      # @raise [RateLimitError] while a cool-down is running
+      def check_rate_limit!(now = Time.now)
+        return unless cooling_down?(now)
+
+        RateLimitError.raise("Yahoo Finance rate limit: not calling Yahoo again until #{rate_limited_until.strftime('%H:%M')}")
+      end
     end
 
     ################################################################
@@ -206,19 +237,49 @@ class SQA::DataFrame
     # Perform a GET against the chart API with the cookie/crumb Yahoo
     # requires, and parse the JSON body.
     def self.get_json(path, params)
+      check_rate_limit!
       cookie, crumb = cookie_and_crumb
       query_params = params.transform_keys(&:to_s).merge('crumb' => crumb)
       headers = BASE_HEADERS.merge('Cookie' => cookie)
 
       response = CONNECTION.get(path, query_params, headers)
-
-      unless response.status == 200
-        ApiError.raise("Yahoo Finance HTTP #{response.status}: #{response.body.to_s[0, 120]}")
-      end
+      check_status!(response)
 
       JSON.parse(response.body)
     end
     private_class_method :get_json
+
+    # Raises unless the response is a 200; a 429 also starts a cool-down.
+    #
+    # @param response [#status, #body]
+    # @return [void]
+    # @raise [RateLimitError] on 429
+    # @raise [ApiError] on any other non-200 status
+    def self.check_status!(response)
+      status = response.status
+      return if status == 200
+
+      if status == 429
+        rate_limited!
+        RateLimitError.raise('Yahoo Finance HTTP 429 Too Many Requests')
+      end
+      ApiError.raise("Yahoo Finance HTTP #{status}: #{response.body.to_s[0, 120]}")
+    end
+    private_class_method :check_status!
+
+    # Raises unless the crumb endpoint answered with a crumb; "Too Many
+    # Requests" also starts a cool-down.
+    #
+    # @param crumb [String]
+    # @return [void]
+    def self.check_crumb!(crumb)
+      if crumb.include?('Too Many')
+        rate_limited!
+        RateLimitError.raise("Yahoo Finance crumb request: #{crumb}")
+      end
+      ApiError.raise("Failed to obtain Yahoo Finance crumb: #{crumb}") if crumb.empty? || crumb.length > 60
+    end
+    private_class_method :check_crumb!
 
     # Returns a cached [cookie, crumb] pair (or the YF_COOKIE/YF_CRUMB env
     # override), re-acquiring via #acquire_cookie_and_crumb once it's older
@@ -247,9 +308,7 @@ class SQA::DataFrame
         -H "Referer: https://finance.yahoo.com" \
         "https://query2.finance.yahoo.com/v1/test/getcrumb" 2>&1`.strip
 
-      if crumb.empty? || crumb.include?('Too Many') || crumb.length > 60
-        ApiError.raise("Failed to obtain Yahoo Finance crumb: #{crumb}")
-      end
+      check_crumb!(crumb)
 
       lines = File.readlines(cookie_path).reject { |l| l.start_with?('#') || l.strip.empty? }
       cookie_str = lines.filter_map do |line|

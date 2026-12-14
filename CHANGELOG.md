@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+### Added
+- Fewer requests to price sources, so Yahoo Finance rate-limits less:
+  - `SQA::Stock` asks for new bars only when the store lacks the last
+    completed trading session (`SQA::MarketCalendar.last_completed_session`:
+    weekdays, 30 minutes after the 4 pm New York close, daylight saving
+    aware). Weekends, evenings and the hours before the close no longer
+    trigger a request.
+  - Each answered request is recorded in `sqa.db` (new `price_checks` table,
+    schema version 2, added to existing files on open), and a ticker is not
+    asked again within `price_recheck_minutes` (default 30; 0 disables), by
+    any program sharing the database. This also covers exchange holidays.
+  - After Yahoo answers 429 Too Many Requests, to a chart or crumb request,
+    `SQA::DataFrame::YahooFinance` makes no Yahoo request (handshake
+    included) for 15 minutes (`RATE_LIMIT_COOLDOWN`) and raises the new
+    `RateLimitError` (an `ApiError`) at once, so `SQA::Stock` uses its
+    stored bars or moves to the next source.
+
 ### Fixed
 - `SQA::Stock`: when a new ticker's requested source failed and the Yahoo
   fallback succeeded, the ticker was still recorded under the failed

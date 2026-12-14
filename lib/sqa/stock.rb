@@ -406,6 +406,8 @@ class SQA::Stock
         store.save_prices(@ticker, df_2.to_aofh)
         @df = SQA::DataFrame.from_aofh(store.prices(@ticker))
       end
+      # An answer, even an empty one, counts as a check; a failure does not.
+      store.record_price_check(@ticker)
     rescue StandardError => e
       # Log warning but don't fail - we have cached data
       # Common causes: rate limits, network issues, API errors
@@ -443,37 +445,57 @@ class SQA::Stock
   end
 
   # Determines whether the DataFrame should be updated from the API.
-  # Returns false if lazy_update is enabled, API key is missing,
-  # or data is already current.
+  # Returns false if lazy_update is enabled, the source's API key is
+  # missing, the store already holds the last completed session's bar, or
+  # the source was asked about this ticker within `price_recheck_minutes`.
   #
+  # @param now [Time] injectable for tests
   # @return [Boolean] true if update should proceed, false otherwise
-  def should_update?
-    # Don't update if we're in lazy update mode
+  def should_update?(now = Time.now)
     return false if SQA.config.lazy_update
+    return false if missing_api_key?
 
-    # Don't update if we don't have an API key (only relevant for sources
-    # that require one -- Yahoo Finance doesn't)
-    if %i[alpha_vantage fmp].include?(@source)
-      begin
-        @source == :alpha_vantage ? SQA.av_api_key : SQA.fmp_api_key
-      rescue SQA::ConfigurationError
-        return false
-      end
-    end
+    !current?(now) && !checked_recently?(now)
+  end
 
-    # Don't update if CSV data is already current (last timestamp is today or later)
-    # This prevents unnecessary API calls when we already have today's data
-    if @df && @df.size.positive?
-      begin
-        last_timestamp = Date.parse(@df["timestamp"].to_a.last)
-        return false if last_timestamp >= Date.today
-      rescue ArgumentError => e
-        # If we can't parse the date, assume we need to update
-        verbose_warn "Warning: Could not parse last timestamp for #{@ticker} (#{e.message}). Will attempt update."
-      end
-    end
+  # Whether the source needs an API key that is not configured. Yahoo
+  # Finance needs none.
+  #
+  # @return [Boolean]
+  def missing_api_key?
+    return false unless %i[alpha_vantage fmp].include?(@source)
 
+    @source == :alpha_vantage ? SQA.av_api_key : SQA.fmp_api_key
+    false
+  rescue SQA::ConfigurationError
     true
+  end
+
+  # Whether the newest stored bar is the last completed trading session's
+  # (or later), so no newer bar can exist yet.
+  #
+  # @param now [Time]
+  # @return [Boolean]
+  def current?(now = Time.now)
+    return false unless @df && @df.size.positive?
+
+    Date.parse(@df["timestamp"].to_a.last) >= SQA::MarketCalendar.last_completed_session(now)
+  rescue ArgumentError => e
+    verbose_warn "Warning: Could not parse last timestamp for #{@ticker} (#{e.message}). Will attempt update."
+    false
+  end
+
+  # Whether this ticker's source was asked for new bars within
+  # `price_recheck_minutes` (by this or another program sharing sqa.db).
+  #
+  # @param now [Time]
+  # @return [Boolean]
+  def checked_recently?(now = Time.now)
+    minutes = SQA.config.price_recheck_minutes.to_i
+    return false unless minutes.positive?
+
+    checked = store.price_checked_at(@ticker)
+    !checked.nil? && now - checked < minutes * 60
   end
 
   # Returns a human-readable string representation of the stock.
