@@ -35,6 +35,9 @@ class SQA::DataFrame
     #   @return [Hash] Company overview data from API
     attr_accessor :ticker, :name, :exchange, :source, :indicators, :overview
 
+    # The attribute names, in to_h order.
+    ATTRIBUTES = %i[ticker name exchange source indicators overview].freeze
+
     # Initializes stock metadata.
     #
     # Can be called in two ways:
@@ -50,26 +53,34 @@ class SQA::DataFrame
     # @param overview [Hash] Company overview data
     #
     def initialize(data_hash = nil, ticker: nil, name: nil, exchange: nil, source: :alpha_vantage, indicators: {}, overview: {})
-      if data_hash.is_a?(Hash) && ticker.nil?
-        # Initialize from hash (JSON deserialization) - called as: new(hash)
-        @ticker = data_hash['ticker'] || data_hash[:ticker]
-        @name = data_hash['name'] || data_hash[:name]
-        @exchange = data_hash['exchange'] || data_hash[:exchange]
-        @source = data_hash['source'] || data_hash[:source] || source
-        @indicators = data_hash['indicators'] || data_hash[:indicators] || {}
-        @overview = data_hash['overview'] || data_hash[:overview] || {}
+      attributes =
+        if data_hash.is_a?(Hash) && ticker.nil?
+          # Initialize from hash (JSON deserialization) - called as: new(hash)
+          self.class.attributes_from(data_hash, default_source: source)
+        else
+          # Initialize from named parameters - called as: new(ticker: 'AAPL', ...)
+          { ticker:, name:, exchange:, source:, indicators:, overview: }
+        end
 
-        # Convert source to symbol if it's a string
-        @source = @source.to_sym if @source.is_a?(String)
-      else
-        # Initialize from named parameters - called as: new(ticker: 'AAPL', ...)
-        @ticker = ticker
-        @name = name
-        @exchange = exchange
-        @source = source
-        @indicators = indicators
-        @overview = overview
-      end
+      @ticker, @name, @exchange, @source, @indicators, @overview = attributes.values_at(*ATTRIBUTES)
+    end
+
+    # Reads the attributes from a (JSON) hash with String or Symbol keys.
+    # A missing source falls back to default_source and a String source
+    # becomes a Symbol; missing indicators/overview become {}.
+    #
+    # @param hash [Hash]
+    # @param default_source [Symbol]
+    # @return [Hash{Symbol => Object}] keyed by ATTRIBUTES
+    def self.attributes_from(hash, default_source:)
+      attributes = ATTRIBUTES.to_h { |key| [key, hash[key.to_s] || hash[key]] }
+      source     = attributes[:source] || default_source
+
+      attributes.merge(
+        source:     source.is_a?(String) ? source.to_sym : source,
+        indicators: attributes[:indicators] || {},
+        overview:   attributes[:overview] || {}
+      )
     end
 
     # Serialize to JSON string

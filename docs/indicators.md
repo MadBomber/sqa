@@ -16,14 +16,16 @@ It's a game. Game theory tells us that there are winners and losers. Bookies at 
 
 ## SQA Indicator System
 
-SQA provides access to **150+ technical indicators** via the separate **sqa-tai gem**, which wraps the industry-standard TA-Lib library.
+SQA provides access to **130+ technical indicators** via the separate **sqa-tai gem**, which wraps the industry-standard TA-Lib library. SQA does not implement any indicators itself; `SQAI` is simply an alias for `SQA::TAI`.
 
 ### Quick Start
 
-All indicators are available through the `SQAI` module:
+All indicators are available through the `SQAI` module. They take plain Ruby Arrays ordered **oldest first**, which is how `SQA::DataFrame` columns come out of `.to_a`:
 
 ```ruby
 require 'sqa'
+
+SQA.init
 
 # Get price data
 stock = SQA::Stock.new(ticker: 'AAPL')
@@ -43,17 +45,31 @@ puts "MACD: #{macd_line.last}"
 
 - **Overlap Studies** - SMA, EMA, WMA, DEMA, TEMA, Bollinger Bands
 - **Momentum Indicators** - RSI, MACD, Stochastic, CCI, Williams %R, Momentum
-- **Volatility Indicators** - ATR, NATR, True Range, Bollinger Bands
+- **Volatility Indicators** - ATR, NATR, True Range, Parabolic SAR
 - **Volume Indicators** - OBV, AD, Chaikin Oscillator
-- **Pattern Recognition** - Candlestick patterns, chart patterns
-- **And 100+ more...**
+- **Pattern Recognition** - Candlestick patterns
+- **Also** - Price transforms, cycle indicators and statistical functions
 
 ### Full Indicator List
 
 To see all available indicators:
 
 ```ruby
-SQAI.methods.grep(/^[a-z]/).sort
+SQAI.singleton_methods.sort
+# => [:accbands, :ad, :adosc, :adx, :adxr, :apo, :aroon, :aroonosc, ...]
+# (also includes the helpers :available?, :check_available! and :help)
+```
+
+For help on a specific indicator, or a list by category:
+
+```ruby
+puts SQAI.help(:rsi)
+# Indicator: RSI (RSI)
+# Category:  Momentum Indicators
+# Website:   https://madbomber.github.io/sqa-tai/indicators/momentum/rsi/
+
+SQAI.help(category: :momentum_indicators)   # => { adx: "https://...", ... }
+SQAI.help(search: "moving average")
 ```
 
 ---
@@ -91,14 +107,15 @@ sma_50 = SQAI.sma(prices, period: 50)
 require 'ostruct'
 vector = OpenStruct.new(
   rsi: rsi.last,
-  sma_20: sma_20.last,
-  sma_50: sma_50.last,
-  price: prices.last
+  prices: prices
 )
 
-# Execute strategy
-signal = SQA::Strategy::RSI.trade(vector)
-puts "Signal: #{signal}"  # => :buy, :sell, or :hold
+# Execute strategies
+puts "RSI signal: #{SQA::Strategy::RSI.trade(vector)}"  # :buy, :sell, or :hold
+puts "SMA signal: #{SQA::Strategy::SMA.trade(vector)}"  # price vs. its 20-day SMA
+
+# Or use the indicator values directly
+puts "Golden cross territory" if sma_20.last > sma_50.last
 ```
 
 ---

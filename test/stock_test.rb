@@ -185,7 +185,7 @@ class StockTest < Minitest::Test
     # Mock the DataFrame to have yesterday's data
     yesterday = (Date.today - 1).to_s
     stock.df.data = stock.df.data.with_columns(
-      Polars::Series.new("timestamp", [yesterday] * stock.df.size)
+      SQA::DataFrame::Series.new("timestamp", [yesterday] * stock.df.size)
     )
 
     # Should update because data is from yesterday
@@ -200,7 +200,7 @@ class StockTest < Minitest::Test
     # Mock the DataFrame to have today's data
     today = Date.today.to_s
     stock.df.data = stock.df.data.with_columns(
-      Polars::Series.new("timestamp", [today] * stock.df.size)
+      SQA::DataFrame::Series.new("timestamp", [today] * stock.df.size)
     )
 
     # Should NOT update because data is already from today
@@ -215,7 +215,7 @@ class StockTest < Minitest::Test
     # Mock the DataFrame to have tomorrow's data (edge case)
     tomorrow = (Date.today + 1).to_s
     stock.df.data = stock.df.data.with_columns(
-      Polars::Series.new("timestamp", [tomorrow] * stock.df.size)
+      SQA::DataFrame::Series.new("timestamp", [tomorrow] * stock.df.size)
     )
 
     # Should NOT update because data is from the future

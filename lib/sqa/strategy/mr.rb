@@ -1,4 +1,4 @@
-# lib/sqa/strategry/mr.rb
+# lib/sqa/strategy/mr.rb
 
 require_relative 'common'
 

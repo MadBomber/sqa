@@ -5,56 +5,47 @@
 # Buy when %K crosses above %D in oversold territory (< 20)
 # Sell when %K crosses below %D in overbought territory (> 80)
 #
+require_relative 'common'
+
 class SQA::Strategy::Stochastic
+  extend SQA::Strategy::Common
+
+  OVERSOLD   = 20.0
+  OVERBOUGHT = 80.0
+
   def self.trade(vector)
-    return :hold unless vector.respond_to?(:prices) && (vector.prices&.size&.>= 14)
+    prices = prices_with_at_least(vector, 14)
+    return :hold unless prices
 
-    prices = vector.prices
-
-    # We need high, low, close arrays for stochastic
-    # For simplicity, use prices as close, and approximate high/low from recent range
-    # In a real scenario, you'd get actual high/low from the stock data
-    high = prices.dup
-    low = prices.dup
-    close = prices
-
-    # Calculate Stochastic using SQAI
-    # Returns fastk and fastd (or slowk and slowd depending on the function)
-    stoch_k, stoch_d = SQAI.stoch(
-      high,
-      low,
-      close,
-      fastk_period: 14,
-      slowk_period: 3,
-      slowd_period: 3
-    )
-
+    stoch_k, stoch_d = stochastic(prices)
     return :hold if stoch_k.nil? || stoch_d.nil? || stoch_k.size < 2
 
-    # Get current and previous values
-    current_k = stoch_k[-1]
-    current_d = stoch_d[-1]
-    prev_k = stoch_k[-2]
-    prev_d = stoch_d[-2]
-
-    # Oversold threshold
-    oversold = 20.0
-    # Overbought threshold
-    overbought = 80.0
-
-    # Buy signal: %K crosses above %D in oversold territory
-    if current_k < oversold && prev_k <= prev_d && current_k > current_d
-      :buy
-
-    # Sell signal: %K crosses below %D in overbought territory
-    elsif current_k > overbought && prev_k >= prev_d && current_k < current_d
-      :sell
-
-    else
-      :hold
-    end
+    crossover_signal(stoch_k, stoch_d)
   rescue => e
     warn "Stochastic strategy error: #{e.message}"
     :hold
   end
+
+  # %K and %D series from closing prices. Real high/low are not on the vector,
+  # so the price series stands in for high, low and close alike.
+  def self.stochastic(prices)
+    SQAI.stoch(prices.dup, prices.dup, prices, fastk_period: 14, slowk_period: 3, slowd_period: 3)
+  end
+  private_class_method :stochastic
+
+  # :buy when %K crosses above %D while oversold, :sell when %K crosses below
+  # %D while overbought, :hold otherwise.
+  def self.crossover_signal(stoch_k, stoch_d)
+    prev_k, current_k = stoch_k.last(2)
+    prev_d, current_d = stoch_d.last(2)
+
+    if current_k < OVERSOLD && prev_k <= prev_d && current_k > current_d
+      :buy
+    elsif current_k > OVERBOUGHT && prev_k >= prev_d && current_k < current_d
+      :sell
+    else
+      :hold
+    end
+  end
+  private_class_method :crossover_signal
 end

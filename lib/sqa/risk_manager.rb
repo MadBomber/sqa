@@ -15,7 +15,7 @@ module SQA
   # @example Basic VaR calculation
   #   returns = stock.df["adj_close_price"].to_a.each_cons(2).map { |a, b| (b - a) / a }
   #   var_95 = SQA::RiskManager.var(returns, confidence: 0.95)
-  #   puts "95% VaR: #{var_95}%"
+  #   puts "95% VaR: #{(var_95 * 100).round(2)}%"
   #
   # @example Position sizing with Kelly Criterion
   #   position = SQA::RiskManager.kelly_criterion(
@@ -27,6 +27,128 @@ module SQA
   #   puts "Optimal position size: $#{position}"
   #
   class RiskManager
+    # Sign applied to the ATR offset by .atr_stop_loss: a long stop sits
+    # below the price, any other direction (short) above it.
+    STOP_SIDES = Hash.new(1).merge(long: -1).freeze
+
+    # Percentiles reported by .monte_carlo_simulation: name => fraction.
+    MONTE_CARLO_PERCENTILES = {
+      percentile_5: 0.05,
+      percentile_25: 0.25,
+      percentile_75: 0.75,
+      percentile_95: 0.95
+    }.freeze
+
+    # Pure statistics behind the risk metrics.
+    module Stats
+      module_function
+
+      ##
+      # Arithmetic mean of a non-empty +values+ array.
+      def mean(values)
+        values.sum / values.size.to_f
+      end
+
+      ##
+      # Population variance of a non-empty +values+ array.
+      def variance(values)
+        mean = mean(values)
+        values.map { |v| (v - mean)**2 }.sum / values.size.to_f
+      end
+
+      ##
+      # Calculate standard deviation
+      def standard_deviation(values)
+        return 0.0 if values.empty?
+
+        Math.sqrt(variance(values))
+      end
+
+      ##
+      # Sum of the squares of +values+.
+      def sum_of_squares(values)
+        values.map { |r| r**2 }.sum
+      end
+
+      ##
+      # Mean excess return per unit of deviation, annualized; 0.0 when the
+      # deviation is zero.
+      def annualized_ratio(mean_excess, deviation, periods_per_year)
+        return 0.0 if deviation.zero?
+
+        (mean_excess / deviation) * Math.sqrt(periods_per_year)
+      end
+
+      ##
+      # Downside deviation: squared shortfalls averaged over all periods, or
+      # nil when no period fell short.
+      def downside_deviation(excess_returns)
+        downside_returns = excess_returns.select(&:negative?)
+        return nil if downside_returns.empty?
+
+        Math.sqrt(sum_of_squares(downside_returns) / excess_returns.size.to_f)
+      end
+
+      ##
+      # Kelly formula: f = (p * b - q) / b for win rate p and win/loss ratio b.
+      def kelly_fraction(win_rate, win_loss_ratio)
+        ((win_rate * win_loss_ratio) - (1.0 - win_rate)) / win_loss_ratio
+      end
+
+      ##
+      # Compound annual growth rate of a series of period returns.
+      def annualized_return(returns, periods_per_year)
+        total_return = returns.inject(1.0) { |product, r| product * (1 + r) }
+        (total_return**(periods_per_year.to_f / returns.size)) - 1.0
+      end
+
+      ##
+      # Value path starting at 100.0 that compounds each of +returns+.
+      def prices_from_returns(returns)
+        returns.inject([100.0]) { |acc, r| acc << (acc.last * (1 + r)) }
+      end
+
+      ##
+      # For each price, [drawdown from the running peak, running peak index].
+      def drawdown_series(prices)
+        peak_idx = 0
+        prices.each_with_index.map do |price, idx|
+          peak_idx = idx if price > prices[peak_idx]
+          peak = prices[peak_idx]
+          [(price - peak).fdiv(peak), peak_idx]
+        end
+      end
+
+      ##
+      # Index of the first deepest negative drawdown, or nil if none is negative.
+      def deepest_drawdown_index(drawdowns)
+        drawdowns.each_index.select { |idx| drawdowns[idx].first.negative? }.min_by { |idx| drawdowns[idx].first }
+      end
+
+      ##
+      # The MONTE_CARLO_PERCENTILES of a sorted array, keyed by name.
+      def percentiles(sorted_values)
+        size = sorted_values.size
+        MONTE_CARLO_PERCENTILES.transform_values { |fraction| sorted_values[(size * fraction).floor] }
+      end
+
+      ##
+      # A standard normal random draw (Box-Muller transform of two rand calls).
+      def standard_normal
+        u_1 = rand
+        u_2 = rand
+        Math.sqrt(-2 * Math.log(u_1)) * Math.cos(2 * Math::PI * u_2)
+      end
+
+      ##
+      # Historical VaR calculation
+      def historical_var(returns, confidence)
+        sorted = returns.sort
+        index = ((1 - confidence) * sorted.size).floor
+        sorted[index]
+      end
+    end
+
     class << self
       ##
       # Calculate Value at Risk (VaR) using historical method
@@ -38,7 +160,8 @@ module SQA
       # @param confidence [Float] Confidence level (default: 0.95 for 95%)
       # @param method [Symbol] Method to use (:historical, :parametric, :monte_carlo)
       # @param simulations [Integer] Number of Monte Carlo simulations (if method is :monte_carlo)
-      # @return [Float] Value at Risk as a percentage
+      # @return [Float, nil] Value at Risk as a period return (-0.02 = a 2% loss),
+      #   or nil when returns is empty
       #
       # @example
       #   returns = [0.01, -0.02, 0.015, -0.01, 0.005]
@@ -46,17 +169,17 @@ module SQA
       #   # => -0.02 (2% maximum expected loss at 95% confidence)
       #
       def var(returns, confidence: 0.95, method: :historical, simulations: 10_000)
-        return nil if returns.empty?
-
-        case method
-        when :historical
-          historical_var(returns, confidence)
-        when :parametric
-          parametric_var(returns, confidence)
-        when :monte_carlo
-          monte_carlo_var(returns, confidence, simulations)
-        else
-          raise ArgumentError, "Unknown VaR method: #{method}"
+        unless_empty(returns, nil) do
+          case method
+          when :historical
+            Stats.historical_var(returns, confidence)
+          when :parametric
+            parametric_var(returns, confidence)
+          when :monte_carlo
+            monte_carlo_var(returns, confidence, simulations)
+          else
+            raise ArgumentError, "Unknown VaR method: #{method}"
+          end
         end
       end
 
@@ -68,20 +191,21 @@ module SQA
       #
       # @param returns [Array<Float>] Array of period returns
       # @param confidence [Float] Confidence level (default: 0.95)
-      # @return [Float] CVaR as a percentage
+      # @return [Float, nil] CVaR as a period return (mean of the returns at or
+      #   below the VaR), or nil when returns is empty
       #
       # @example
-      #   cvar = SQA::RiskManager.cvar(returns, confidence: 0.95)
-      #   # => -0.025 (2.5% expected loss in worst 5% of cases)
+      #   returns = [0.01, -0.02, 0.015, -0.03, 0.005]
+      #   cvar = SQA::RiskManager.cvar(returns, confidence: 0.75)
+      #   # => -0.025 (average of the worst 25% of returns: -0.02 and -0.03)
       #
       def cvar(returns, confidence: 0.95)
-        return nil if returns.empty?
+        unless_empty(returns, nil) do
+          var_threshold = var(returns, confidence: confidence, method: :historical)
+          tail_losses = returns.select { |r| r <= var_threshold }
 
-        var_threshold = var(returns, confidence: confidence, method: :historical)
-        tail_losses = returns.select { |r| r <= var_threshold }
-
-        return nil if tail_losses.empty?
-        tail_losses.sum / tail_losses.size.to_f
+          tail_losses.empty? ? nil : Stats.mean(tail_losses)
+        end
       end
 
       ##
@@ -98,11 +222,11 @@ module SQA
       #   b = win/loss ratio (avg_win / avg_loss)
       #
       # @param win_rate [Float] Win rate (0.0 to 1.0)
-      # @param avg_win [Float] Average win size (as percentage)
-      # @param avg_loss [Float] Average loss size (as percentage)
+      # @param avg_win [Float] Average win size (fraction, e.g. 0.10 for 10%)
+      # @param avg_loss [Float] Average loss size (fraction, same units as avg_win)
       # @param capital [Float] Total capital available
       # @param max_fraction [Float] Maximum fraction to risk (default: 0.25 for 25%)
-      # @return [Float] Dollar amount to risk
+      # @return [Float] Dollar amount to allocate (0.0 when the edge is negative)
       #
       # @example
       #   position = SQA::RiskManager.kelly_criterion(
@@ -112,21 +236,14 @@ module SQA
       #     capital: 10_000,
       #     max_fraction: 0.25
       #   )
+      #   # => 2500.0 (Kelly says 0.4, capped at max_fraction)
       #
       def kelly_criterion(win_rate:, avg_win:, avg_loss:, capital:, max_fraction: 0.25)
         return 0.0 if avg_loss.zero? || win_rate >= 1.0 || win_rate <= 0.0
 
-        lose_rate = 1.0 - win_rate
-        win_loss_ratio = avg_win.fdiv(avg_loss)
-
-        # Kelly formula
-        kelly_fraction = ((win_rate * win_loss_ratio) - lose_rate) / win_loss_ratio
-
         # Cap at max_fraction (Kelly can be aggressive)
-        kelly_fraction = [kelly_fraction, max_fraction].min
-        kelly_fraction = [kelly_fraction, 0.0].max  # No negative positions
-
-        capital * kelly_fraction
+        fraction = [Stats.kelly_fraction(win_rate, avg_win.fdiv(avg_loss)), max_fraction].min
+        capital * [fraction, 0.0].max # No negative positions
       end
 
       ##
@@ -170,10 +287,7 @@ module SQA
       def percent_volatility(capital:, returns:, current_price:, target_volatility: 0.15)
         return 0 if returns.empty? || current_price.zero?
 
-        # Calculate recent volatility (annualized)
-        std_dev = standard_deviation(returns)
-        annualized_volatility = std_dev * Math.sqrt(252)  # Assume 252 trading days
-
+        annualized_volatility = annualized_volatility(returns)
         return 0 if annualized_volatility.zero?
 
         # Calculate position size
@@ -202,11 +316,7 @@ module SQA
       #   # => 143.0 (stop at current - 2*ATR)
       #
       def atr_stop_loss(current_price:, atr:, multiplier: 2.0, direction: :long)
-        if direction == :long
-          current_price - (atr * multiplier)
-        else
-          current_price + (atr * multiplier)
-        end
+        current_price + (STOP_SIDES[direction] * (atr * multiplier))
       end
 
       ##
@@ -215,33 +325,21 @@ module SQA
       # Drawdown is the peak-to-trough decline in portfolio value.
       #
       # @param prices [Array<Float>] Array of prices or portfolio values
-      # @return [Hash] { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer }
+      # @return [Hash] { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer,
+      #   peak_value: Float, trough_value: Float } (fewer than 2 prices: only the
+      #   first three keys, all zero)
       #
       # @example
       #   dd = SQA::RiskManager.max_drawdown([100, 110, 105, 95, 100])
-      #   # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3 }
+      #   # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3, peak_value: 110, trough_value: 95 }
       #
       def max_drawdown(prices)
         return { max_drawdown: 0.0, peak_idx: 0, trough_idx: 0 } if prices.size < 2
 
-        max_dd = 0.0
-        peak_idx = 0
-        trough_idx = 0
-        running_peak = prices.first
-        running_peak_idx = 0
-
-        prices.each_with_index do |price, idx|
-          if price > running_peak
-            running_peak = price
-            running_peak_idx = idx
-          end
-
-          drawdown = (price - running_peak).fdiv(running_peak)
-          next unless drawdown < max_dd
-          max_dd = drawdown
-          peak_idx = running_peak_idx
-          trough_idx = idx
-        end
+        drawdowns = Stats.drawdown_series(prices)
+        trough_idx = Stats.deepest_drawdown_index(drawdowns)
+        max_dd, peak_idx = trough_idx ? drawdowns[trough_idx] : [0.0, 0]
+        trough_idx ||= 0
 
         {
           max_drawdown: max_dd,
@@ -266,15 +364,10 @@ module SQA
       #   sharpe = SQA::RiskManager.sharpe_ratio(returns, risk_free_rate: 0.02)
       #
       def sharpe_ratio(returns, risk_free_rate: 0.02, periods_per_year: 252)
-        return 0.0 if returns.empty?
-
-        excess_returns = returns.map { |r| r - (risk_free_rate / periods_per_year) }
-        mean_excess = excess_returns.sum / excess_returns.size.to_f
-        std_excess = standard_deviation(excess_returns)
-
-        return 0.0 if std_excess.zero?
-
-        (mean_excess / std_excess) * Math.sqrt(periods_per_year)
+        unless_empty(returns, 0.0) do
+          excess_returns = returns.map { |r| r - (risk_free_rate / periods_per_year) }
+          Stats.annualized_ratio(Stats.mean(excess_returns), Stats.standard_deviation(excess_returns), periods_per_year)
+        end
       end
 
       ##
@@ -291,22 +384,12 @@ module SQA
       #   sortino = SQA::RiskManager.sortino_ratio(returns)
       #
       def sortino_ratio(returns, target_return: 0.0, periods_per_year: 252)
-        return 0.0 if returns.empty?
+        unless_empty(returns, 0.0) do
+          excess_returns = returns.map { |r| r - target_return }
+          deviation = Stats.downside_deviation(excess_returns)
 
-        excess_returns = returns.map { |r| r - target_return }
-        mean_excess = excess_returns.sum / excess_returns.size.to_f
-
-        # Downside deviation: squared shortfalls averaged over all periods
-        downside_returns = excess_returns.select(&:negative?)
-        return Float::INFINITY if downside_returns.empty?
-
-        downside_deviation = Math.sqrt(
-          downside_returns.map { |r| r**2 }.sum / excess_returns.size.to_f
-        )
-
-        return 0.0 if downside_deviation.zero?
-
-        (mean_excess / downside_deviation) * Math.sqrt(periods_per_year)
+          deviation ? Stats.annualized_ratio(Stats.mean(excess_returns), deviation, periods_per_year) : Float::INFINITY
+        end
       end
 
       ##
@@ -322,20 +405,11 @@ module SQA
       #   calmar = SQA::RiskManager.calmar_ratio(returns)
       #
       def calmar_ratio(returns, periods_per_year: 252)
-        return 0.0 if returns.empty?
+        unless_empty(returns, 0.0) do
+          max_dd = max_drawdown(Stats.prices_from_returns(returns))[:max_drawdown].abs
 
-        # Annualized return
-        total_return = returns.inject(1.0) { |product, r| product * (1 + r) }
-        periods = returns.size
-        annualized_return = (total_return**(periods_per_year.to_f / periods)) - 1.0
-
-        # Convert returns to prices for drawdown calculation
-        prices = returns.inject([100.0]) { |acc, r| acc << (acc.last * (1 + r)) }
-        max_dd = max_drawdown(prices)[:max_drawdown].abs
-
-        return 0.0 if max_dd.zero?
-
-        annualized_return / max_dd
+          max_dd.zero? ? 0.0 : Stats.annualized_return(returns, periods_per_year) / max_dd
+        end
       end
 
       ##
@@ -357,15 +431,25 @@ module SQA
       #   puts "95th percentile: $#{results[:percentile_95]}"
       #
       def monte_carlo_simulation(initial_capital:, returns:, periods:, simulations: 1000)
-        return nil if returns.empty?
-
-        final_values = simulations.times.map { simulate_one_path(initial_capital, returns, periods) }
-        final_values.sort!
-
-        summarize_monte_carlo_results(final_values)
+        unless_empty(returns, nil) do
+          final_values = simulations.times.map { simulate_one_path(initial_capital, returns, periods) }
+          summarize_monte_carlo_results(final_values.sort)
+        end
       end
 
       private
+
+      ##
+      # +empty_value+ when +returns+ is empty, otherwise the block's result.
+      def unless_empty(returns, empty_value)
+        returns.empty? ? empty_value : yield
+      end
+
+      ##
+      # Standard deviation of +returns+ annualized over 252 trading days.
+      def annualized_volatility(returns)
+        Stats.standard_deviation(returns) * Math.sqrt(252)
+      end
 
       ##
       # Simulate a single random walk of `periods` steps, compounding a
@@ -384,33 +468,18 @@ module SQA
       # Build the summary stats hash (mean/median/percentiles/min/max) from
       # a sorted array of simulated final values.
       def summarize_monte_carlo_results(sorted_final_values)
-        size = sorted_final_values.size
-        {
-          mean: sorted_final_values.sum / size.to_f,
-          median: sorted_final_values[size / 2],
-          percentile_5: sorted_final_values[(size * 0.05).floor],
-          percentile_25: sorted_final_values[(size * 0.25).floor],
-          percentile_75: sorted_final_values[(size * 0.75).floor],
-          percentile_95: sorted_final_values[(size * 0.95).floor],
-          min: sorted_final_values.first,
-          max: sorted_final_values.last,
-          all_values: sorted_final_values
-        }
-      end
-
-      ##
-      # Historical VaR calculation
-      def historical_var(returns, confidence)
-        sorted = returns.sort
-        index = ((1 - confidence) * sorted.size).floor
-        sorted[index]
+        { mean: Stats.mean(sorted_final_values), median: sorted_final_values[sorted_final_values.size / 2] }
+          .merge(Stats.percentiles(sorted_final_values),
+                 min: sorted_final_values.first,
+                 max: sorted_final_values.last,
+                 all_values: sorted_final_values)
       end
 
       ##
       # Parametric VaR (assumes normal distribution)
       def parametric_var(returns, confidence)
         mean = returns.sum / returns.size.to_f
-        std_dev = standard_deviation(returns)
+        std_dev = Stats.standard_deviation(returns)
 
         # Z-score for confidence level
         z_score = {
@@ -425,29 +494,13 @@ module SQA
       ##
       # Monte Carlo VaR
       def monte_carlo_var(returns, confidence, simulations)
-        mean = returns.sum / returns.size.to_f
-        std_dev = standard_deviation(returns)
+        mean = Stats.mean(returns)
+        std_dev = Stats.standard_deviation(returns)
 
         # Generate random returns
-        simulated = simulations.times.map do
-          # Box-Muller transform for normal distribution
-          u_1 = rand
-          u_2 = rand
-          z_score = Math.sqrt(-2 * Math.log(u_1)) * Math.cos(2 * Math::PI * u_2)
-          mean + (std_dev * z_score)
-        end
+        simulated = Array.new(simulations) { mean + (std_dev * Stats.standard_normal) }
 
-        historical_var(simulated, confidence)
-      end
-
-      ##
-      # Calculate standard deviation
-      def standard_deviation(values)
-        return 0.0 if values.empty?
-
-        mean = values.sum / values.size.to_f
-        variance = values.map { |v| (v - mean)**2 }.sum / values.size.to_f
-        Math.sqrt(variance)
+        Stats.historical_var(simulated, confidence)
       end
     end
   end

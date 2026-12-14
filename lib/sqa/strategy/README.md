@@ -1,6 +1,6 @@
 # Trading Strategies
 
-A **strategy** is implemented as a class within the namespace of SQA::Strategy -- see the file lib/sqa/strategy/random.rb as an example.  All strategy classes should have a class method **trade** which is the primary entry point into the strategy.  The class can be extended using the SQA::Strategy::Common module which adds common class methods such as **trade_against** and **desc**
+A **strategy** is implemented as a class within the namespace of SQA::Strategy -- see the file lib/sqa/strategy/random.rb as an example.  All strategy classes should have a class method **trade** which is the primary entry point into the strategy.  The class can be extended using the SQA::Strategy::Common module which adds common class methods such as **trade_against** and **desc** (plus small helpers such as **latest** and **prices_with_at_least** for reading values off the vector).  Every built-in strategy extends it except SQA::Strategy::VolumeBreakout and SQA::Strategy::KBS.
 
 ## The **trade** Class Method
 
@@ -12,20 +12,26 @@ If **trade** is consistently wrong many more times than it is right, don't throw
 
 ## The **desc** Class Method
 
-You can document your strategy in a markdown formatted file.  The **desc** class method will look for the filename in the same directory as the strategy file.  This is typically in the lib/sqa/strategy directory.
+You can document your strategy in a markdown formatted file named after the last part of the class name, downcased (SQA::Strategy::Random => random.md).  The **desc** class method looks for that file in the lib/sqa/strategy directory, where common.rb lives.
 
-The **desc** class method will find the markdown file and return its contents as a String so that you can do with it as you please.
+The **desc** class method prints the markdown file's contents to STDOUT (and returns nil).  When there is no such file it prints "A description of <class name> is not available".  Currently only random.md exists.
 
 ## Example Strategies
 
-The follow examples are provided:
+The following strategies are provided (all are loaded by `require 'sqa'`):
 
-* ema.rb
-* mp.rb
-* mr.rb
-* random.rb
-* rsi.rb
-* sma.rb
+* bollinger_bands.rb - SQA::Strategy::BollingerBands
+* consensus.rb - SQA::Strategy::Consensus
+* ema.rb - SQA::Strategy::EMA
+* kbs_strategy.rb - SQA::Strategy::KBS (RETE rule engine; also usable as an instance via **execute**)
+* macd.rb - SQA::Strategy::MACD
+* mp.rb - SQA::Strategy::MP
+* mr.rb - SQA::Strategy::MR
+* random.rb - SQA::Strategy::Random
+* rsi.rb - SQA::Strategy::RSI
+* sma.rb - SQA::Strategy::SMA
+* stochastic.rb - SQA::Strategy::Stochastic
+* volume_breakout.rb - SQA::Strategy::VolumeBreakout
 
 ## Usage
 
@@ -46,9 +52,13 @@ If you want to evaluate the **trade_against** class method in a strategy then yo
 Then for any specific stock create your vector object that contains all the information that the trading strategies need in order to make their recommendations.  Once you have you vector you can then **execute** the Array of strategies.
 
 ```ruby
-vector = ...
+require 'ostruct'
+
+prices = stock.df["adj_close_price"].to_a          # oldest first
+vector = OpenStruct.new(prices: prices, rsi: SQAI.rsi(prices, period: 14).last)
 result = ss.execute(vector)
+#=> [:buy, :sell, :hold]
 ```
 
-**result** will be an Array of recommendations from the different strategies on whether to :bur, :sell or :hold.
+**result** will be an Array of recommendations, one per strategy in the order they were added, on whether to :buy, :sell or :hold.
 

@@ -1,12 +1,15 @@
 # 📦 SQA::DataFrame
 
 !!! note "Description"
-    High-performance DataFrame wrapper around Polars for time series data manipulation.
-    Provides convenience methods for stock market data while leveraging Polars' Rust-backed
-    performance for vectorized operations.
+    Shared .recent(ticker, full:, from_date:) template for daily-price sources
+    (Stooq, FMP) that don't provide a distinct split/dividend-adjusted close
+    and support a compact/full/from_date fetch window. `extend` this and
+    provide:
+      - a COMPACT_DAYS constant (calendar days requested for a compact fetch)
+      - a private .fetch_dataframe(ticker, start_date:) class method
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/data_frame.rb:28`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L28)
+    **Defined in:** [`lib/sqa/data_frame.rb:30`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L30)
     
     **Inherits from:** `Object`
 
@@ -30,11 +33,11 @@ Checks if a value appears to be a date string.
     true if value matches YYYY-MM-DD format
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:246`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L246)
+    [`lib/sqa/data_frame.rb:272`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L272)
 
 ---
 
-### `.load(source:, transformers: = {}, mapping: = {})`
+### `.load(source:)`
 
 Load a DataFrame from a file source
 This is the primary method for loading persisted DataFrames
@@ -48,8 +51,8 @@ We only apply them if the CSV has old-format column names that need migration.
     | Name | Type | Description |
     |------|------|-------------|
     | `source` | `String, Pathname` | Path to CSV file |
-    | `transformers` | `Hash` | Column transformations to apply (usually not needed for cached data) |
-    | `mapping` | `Hash` | Column name mappings (usually not needed for cached data) |
+    | `options` | `Hash` | :mapping and :transformers, as for {#initialize}
+(usually not needed for cached data) |
 !!! success "Returns"
 
     **Type:** `SQA::DataFrame`
@@ -59,7 +62,7 @@ We only apply them if the CSV has old-format column names that need migration.
     Loaded DataFrame
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:283`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L283)
+    [`lib/sqa/data_frame.rb:308`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L308)
 
 ---
 
@@ -88,11 +91,11 @@ Creates a DataFrame from an array of hashes.
     df = SQA::DataFrame.from_aofh(data)
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:302`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L302)
+    [`lib/sqa/data_frame.rb:325`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L325)
 
 ---
 
-### `.from_csv_file(source, mapping: = {}, transformers: = {})`
+### `.from_csv_file(source)`
 
 Creates a DataFrame from a CSV file.
 
@@ -101,8 +104,7 @@ Creates a DataFrame from a CSV file.
     | Name | Type | Description |
     |------|------|-------------|
     | `source` | `String, Pathname` | Path to CSV file |
-    | `mapping` | `Hash` | Column name mappings to apply |
-    | `transformers` | `Hash` | Column transformers to apply |
+    | `options` | `Hash` | :mapping and :transformers, as for {#initialize} |
 !!! success "Returns"
 
     **Type:** `SQA::DataFrame`
@@ -112,11 +114,11 @@ Creates a DataFrame from a CSV file.
     New DataFrame instance
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:324`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L324)
+    [`lib/sqa/data_frame.rb:336`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L336)
 
 ---
 
-### `.from_json_file(source, mapping: = {}, transformers: = {})`
+### `.from_json_file(source)`
 
 Creates a DataFrame from a JSON file.
 
@@ -125,8 +127,7 @@ Creates a DataFrame from a JSON file.
     | Name | Type | Description |
     |------|------|-------------|
     | `source` | `String, Pathname` | Path to JSON file containing array of objects |
-    | `mapping` | `Hash` | Column name mappings to apply |
-    | `transformers` | `Hash` | Column transformers to apply |
+    | `options` | `Hash` | :mapping and :transformers, as for {#initialize} |
 !!! success "Returns"
 
     **Type:** `SQA::DataFrame`
@@ -136,7 +137,7 @@ Creates a DataFrame from a JSON file.
     New DataFrame instance
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:335`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L335)
+    [`lib/sqa/data_frame.rb:345`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L345)
 
 ---
 
@@ -158,7 +159,7 @@ Generates a mapping of original keys to underscored keys.
     Mapping from original to underscored keys
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:344`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L344)
+    [`lib/sqa/data_frame.rb:354`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L354)
 
 ---
 
@@ -185,7 +186,7 @@ Converts a key string to underscored snake_case format.
     underscore_key("Close Price") # => :close_price
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:359`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L359)
+    [`lib/sqa/data_frame.rb:369`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L369)
 
 ---
 
@@ -212,7 +213,7 @@ Converts a key string to underscored snake_case format.
     underscore_key("Close Price") # => :close_price
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:371`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L371)
+    [`lib/sqa/data_frame.rb:377`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L377)
 
 ---
 
@@ -235,7 +236,7 @@ Normalizes all keys in a hash to snake_case format.
     Hash with normalized keys
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:378`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L378)
+    [`lib/sqa/data_frame.rb:384`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L384)
 
 ---
 
@@ -258,11 +259,11 @@ Renames keys in a hash according to a mapping.
     Modified hash
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:389`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L389)
+    [`lib/sqa/data_frame.rb:395`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L395)
 
 ---
 
-### `.aofh_to_hofa(aofh, mapping: = {}, transformers: = {})`
+### `.aofh_to_hofa(aofh, **_options)`
 
 Converts array of hashes to hash of arrays format.
 
@@ -271,8 +272,7 @@ Converts array of hashes to hash of arrays format.
     | Name | Type | Description |
     |------|------|-------------|
     | `aofh` | `Array<Hash>` | Array of hash records |
-    | `mapping` | `Hash` | Column name mappings (unused, for API compatibility) |
-    | `transformers` | `Hash` | Column transformers (unused, for API compatibility) |
+    | `_options` | `Hash` | Ignored (accepts mapping:/transformers: for API compatibility) |
 !!! success "Returns"
 
     **Type:** `Hash{String => Array}`
@@ -282,7 +282,7 @@ Converts array of hashes to hash of arrays format.
     Hash with column names as keys and arrays as values
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:400`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L400)
+    [`lib/sqa/data_frame.rb:405`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L405)
 
 ---
 
@@ -293,14 +293,14 @@ Converts array of hashes to hash of arrays format.
 
 !!! success "Returns"
 
-    **Type:** `Polars::DataFrame`
+    **Type:** `SQA::DataFrame::Table`
 
     
 
-    The underlying Polars DataFrame
+    The underlying columnar table
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:33`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L33)
+    [`lib/sqa/data_frame.rb:44`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L44)
 
 ---
 
@@ -316,7 +316,7 @@ Sets the attribute data
 
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:33`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L33)
+    [`lib/sqa/data_frame.rb:44`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L44)
 
 ---
 
@@ -328,7 +328,7 @@ Creates a new DataFrame instance.
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `raw_data` | `Hash, Array, Polars::DataFrame, nil` | Initial data for the DataFrame |
+    | `raw_data` | `Hash, Array<Hash>, SQA::DataFrame::Table, nil` | Columns (hash of arrays) or rows (array of hashes) |
     | `mapping` | `Hash` | Column name mappings to apply (old_name => new_name) |
     | `transformers` | `Hash` | Column transformers to apply (column => lambda) |
 !!! success "Returns"
@@ -348,7 +348,7 @@ Creates a new DataFrame instance.
     df = SQA::DataFrame.new(data, transformers: { "price" => ->(v) { v.to_f } })
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:47`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L47)
+    [`lib/sqa/data_frame.rb:58`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L58)
 
 ---
 
@@ -372,7 +372,7 @@ Applies transformer functions to specified columns in place.
     df.apply_transformers!({ "price" => ->(v) { v.to_f }, "volume" => ->(v) { v.to_i } })
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:65`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L65)
+    [`lib/sqa/data_frame.rb:75`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L75)
 
 ---
 
@@ -396,7 +396,7 @@ Renames columns according to the provided mapping in place.
     df.rename_columns!({ "open" => "open_price", "close" => "close_price" })
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:82`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L82)
+    [`lib/sqa/data_frame.rb:92`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L92)
 
 ---
 
@@ -420,7 +420,7 @@ Appends another DataFrame to this one in place.
     df1.append!(df2)
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:107`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L107)
+    [`lib/sqa/data_frame.rb:115`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L115)
 
 ---
 
@@ -444,7 +444,7 @@ Appends another DataFrame to this one in place.
     df1.append!(df2)
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:124`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L124)
+    [`lib/sqa/data_frame.rb:125`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L125)
 
 ---
 
@@ -484,7 +484,7 @@ will produce a warning and force ascending order to prevent silent calculation e
     rsi = SQAI.rsi(prices, period: 14)  # Works correctly with ascending data
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:135`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L135)
+    [`lib/sqa/data_frame.rb:153`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L153)
 
 ---
 
@@ -502,14 +502,13 @@ Returns the column names of the DataFrame.
     List of column names
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:159`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L159)
+    [`lib/sqa/data_frame.rb:173`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L173)
 
 ---
 
 ### `#keys()`
 
 Returns the column names of the DataFrame.
-Alias for {#columns}.
 
 
 !!! success "Returns"
@@ -521,14 +520,13 @@ Alias for {#columns}.
     List of column names
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:167`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L167)
+    [`lib/sqa/data_frame.rb:180`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L180)
 
 ---
 
 ### `#vectors()`
 
 Returns the column names of the DataFrame.
-Alias for {#columns}.
 
 
 !!! success "Returns"
@@ -540,7 +538,7 @@ Alias for {#columns}.
     List of column names
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:170`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L170)
+    [`lib/sqa/data_frame.rb:181`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L181)
 
 ---
 
@@ -562,7 +560,28 @@ Converts the DataFrame to a Ruby Hash.
     df.to_h  # => { timestamp: ["2024-01-01", ...], close_price: [100.0, ...] }
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:179`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L179)
+    [`lib/sqa/data_frame.rb:190`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L190)
+
+---
+
+### `#to_aofh()`
+
+Returns the rows as an array of hashes with String keys — the inverse of
+{.from_aofh}, and the shape {SQA::Store::Market#save_prices} expects.
+
+
+!!! success "Returns"
+
+    **Type:** `Array<Hash{String => Object}>`
+
+    
+!!! example "Usage Examples"
+
+    ```ruby
+    df.to_aofh.first  # => { "timestamp" => "1999-11-01", "close_price" => 77.62, ... }
+    ```
+??? info "Source Location"
+    [`lib/sqa/data_frame.rb:202`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L202)
 
 ---
 
@@ -591,7 +610,7 @@ Writes the DataFrame to a CSV file.
     df.to_csv(Pathname.new('data/exports/prices.csv'))
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:187`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L187)
+    [`lib/sqa/data_frame.rb:216`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L216)
 
 ---
 
@@ -609,7 +628,7 @@ Returns the number of rows in the DataFrame.
     Row count
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:194`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L194)
+    [`lib/sqa/data_frame.rb:223`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L223)
 
 ---
 
@@ -627,7 +646,7 @@ Returns the number of rows in the DataFrame.
     Row count
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:197`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L197)
+    [`lib/sqa/data_frame.rb:226`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L226)
 
 ---
 
@@ -645,7 +664,7 @@ Returns the number of rows in the DataFrame.
     Row count
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:198`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L198)
+    [`lib/sqa/data_frame.rb:227`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L227)
 
 ---
 
@@ -663,7 +682,7 @@ Returns the number of columns in the DataFrame.
     Column count
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:203`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L203)
+    [`lib/sqa/data_frame.rb:232`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L232)
 
 ---
 
@@ -691,7 +710,7 @@ FPL Analysis - Calculate Future Period Loss/Profit
     fpl_data = stock.df.fpl(fpop: 10)
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:218`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L218)
+    [`lib/sqa/data_frame.rb:246`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L246)
 
 ---
 
@@ -721,14 +740,14 @@ FPL Analysis with risk metrics and classification
     analysis.first[:risk]       # => Volatility range
     ```
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:236`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L236)
+    [`lib/sqa/data_frame.rb:263`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L263)
 
 ---
 
-### `#method_missing(method_name, *args, &block)`
+### `#method_missing(method_name)`
 
-Delegates unknown methods to the underlying Polars DataFrame.
-This allows direct access to Polars methods like filter, select, etc.
+Delegates unknown methods to the underlying {Table}.
+This allows direct access to Table methods like height, filter, sort, etc.
 
 !!! info "Parameters"
 
@@ -743,14 +762,14 @@ This allows direct access to Polars methods like filter, select, etc.
 
     
 
-    Result from Polars DataFrame method
+    Result from the Table method
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:257`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L257)
+    [`lib/sqa/data_frame.rb:283`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L283)
 
 ---
 
-### `#respond_to_missing?(method_name, include_private = false)`
+### `#respond_to_missing?(method_name)`
 
 Checks if the DataFrame responds to a method.
 
@@ -759,7 +778,6 @@ Checks if the DataFrame responds to a method.
     | Name | Type | Description |
     |------|------|-------------|
     | `method_name` | `Symbol` | Method name to check |
-    | `include_private` | `Boolean` | Include private methods |
 !!! success "Returns"
 
     **Type:** `Boolean`
@@ -769,7 +787,7 @@ Checks if the DataFrame responds to a method.
     true if method is available
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame.rb:267`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L267)
+    [`lib/sqa/data_frame.rb:292`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame.rb#L292)
 
 ---
 

@@ -12,27 +12,24 @@ SQA (Stock Qualitative Analysis) is a Ruby library for stock market technical an
 
 ### Running Tests
 ```bash
-rake test           # Run unit tests with Minitest
-just test          # Alternative: Run tests via justfile
-just coverage      # Run tests and open coverage report
+asgard test        # Run unit tests (minitest 6, no rake), with SimpleCov coverage in coverage/
 ```
 
 ### Building and Installing
 ```bash
-rake install       # Install gem locally
-just install       # Install with TOC update and man page generation
-rake build         # Build gem package
+asgard install     # Install gem locally
+asgard build       # Build gem package (runs the quality gate first)
 ```
 
 ### Code Quality
 ```bash
-just flay          # Static code analysis for duplication
+asgard quality     # All quality gates; must show no FAIL
 ```
 
 ### Documentation
 ```bash
-rake toc           # Update README table of contents
-rake man           # Generate man pages
+asgard toc         # Update README table of contents (tocer)
+asgard docs build  # YARD API markdown + MkDocs site (also: serve, clean, deploy)
 ```
 
 ### Interactive Console
@@ -44,7 +41,7 @@ sqa-console        # Launch IRB with SQA library loaded
 
 ### Core Module Structure
 - **SQA::Stock**: Primary domain object representing a stock with price history and metadata
-- **SQA::DataFrame**: High-performance wrapper around Polars for time series data manipulation
+- **SQA::DataFrame**: Column-oriented container for time series data, backed by the pure-Ruby `SQA::DataFrame::Table`
 - **SQA::DataFrame::Data**: Stock metadata storage (ticker, name, exchange, source, indicators, overview)
 - **SQAI / SQA::TAI**: Access to 150+ technical indicators from `sqa-tai` gem (TA-Lib wrapper)
 - **SQA::Strategy**: Trading strategy framework with 12+ built-in strategies
@@ -67,13 +64,14 @@ sqa-console        # Launch IRB with SQA library loaded
 - **SQA::Ensemble**: Strategy combination with voting and meta-learning (358 lines)
 - **SQA::MultiTimeframe**: Multi-timeframe analysis and trend alignment (398 lines)
 - **SQA::PatternMatcher**: Pattern similarity search with forecasting (567 lines)
+- **SQA::Lab**: Strategy research workflow that validates a backtest (`lib/sqa/lab/`, tests in `test/lab/`). Entry point `SQA::Lab.evaluate(bars, signal:, current:, rows:, cols:)` returns an `Evaluation` with `verdict` / `checks` / `to_markdown`. Signals are causal, UNSHIFTED target weights per bar (the engine applies the next-open lag — never lag a signal yourself); the per-side fee never defaults to 0. Separate from the share-based `SQA::Backtest`, which fills on the signal bar's close. See `docs/advanced/strategy-lab.md`.
 
 ### Data Flow
 
 **Basic Flow:**
 1. Create `SQA::Stock` with ticker symbol
-2. Stock fetches data from FMP (default), falling back to Yahoo Finance
-3. Data stored in Polars-based `SQA::DataFrame`
+2. Stock fetches data from FMP (default), falling back to Yahoo Finance, then Alpha Vantage
+3. Data stored in `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI` (from sqa-tai gem)
 5. Execute trading strategies to generate buy/sell/hold signals
 6. Analyze results with statistical functions
@@ -181,15 +179,17 @@ sqa-console        # Launch IRB with SQA library loaded
 ### Key Design Patterns
 - **Plugin Architecture**: Strategies are pluggable modules
 - **Data Source Abstraction**: Multiple data providers (FMP, Yahoo Finance, Alpha Vantage) sharing a common `recent(ticker, full:, from_date:)` interface
-- **Delegation Pattern**: DataFrame delegates to Polars for high-performance operations
+- **Delegation Pattern**: DataFrame delegates unknown methods to its underlying `Table`
 - **Configuration Hierarchy** (via `myway_config`): bundled defaults < XDG user config < project config < environment variables < programmatic overrides
 
 ## Important Implementation Notes
 
 ### Data Sources
-`SQA::Stock`'s default source is `:fmp`; it auto-falls back to
-`:yahoo_finance` (`SQA::Stock::FALLBACK_SOURCE`) when the primary fresh fetch
-fails. All adapters live in `lib/sqa/data_frame/` and expose
+`SQA::Stock`'s default source is `:fmp`; when the primary fresh fetch fails
+it tries `SQA::Stock::FALLBACK_SOURCES` in order (`:yahoo_finance`, then
+`:alpha_vantage`) and records whichever answered as the ticker's source. The
+`stocks` row is written only once prices are stored, and a row without prices
+is treated as a new ticker. All adapters live in `lib/sqa/data_frame/` and expose
 `self.recent(ticker, full:, from_date:)`; plain daily-OHLCV sources with no
 adjusted close (`Fmp`, `Stooq`) `extend SQA::DataFrame::DailyPriceSource` for
 a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
@@ -200,13 +200,24 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
   `lib/sqa/fmp.rb`.
 - **Yahoo Finance** — fallback, no key. Calls Yahoo's undocumented `chart`
   JSON API (cookie/crumb handshake; honors `YF_COOKIE`/`YF_CRUMB`). The old
-  HTML-table scraper is gone.
+  HTML-table scraper is gone. After a 429 (chart or crumb) it refuses all
+  Yahoo calls for `RATE_LIMIT_COOLDOWN` (15 min, process-wide), raising
+  `RateLimitError < ApiError`; the test helper clears `rate_limited_until`
+  before each test.
 - **Alpha Vantage** — still supported (`AV_API_KEY`/`ALPHAVANTAGE_API_KEY`)
   but only 25 req/day; `full: true` is premium-only, so free keys fall back
   to compact (~100 trading days).
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
+
+**When `SQA::Stock` asks for new bars** (`should_update?`): not under
+`lazy_update`, not without the source's API key, not when the newest stored bar
+is at least `SQA::MarketCalendar.last_completed_session` (weekdays, 4:30 pm New
+York, DST aware, no holiday list), and not within `price_recheck_minutes`
+(default 30) of the ticker's last answered request, recorded in the
+`price_checks` table (market store schema v2) so every program sharing
+`sqa.db` respects it.
 
 ### Configuration
 Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
@@ -221,11 +232,11 @@ Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
   - Custom config via `SQA::Config.new(data_dir: '...')`
 
 ### DataFrame Implementation
-- Uses `polars-df` gem (Rust-backed, blazingly fast)
-- Wraps Polars::DataFrame with convenience methods
+- Pure Ruby: columns live in `SQA::DataFrame::Table` (`lib/sqa/data_frame/table.rb`), each column a `SQA::DataFrame::Series`. No native extension (`polars-df` was removed).
+- Tables are immutable; `sort`, `filter { |row| ... }`, `unique`, `vstack`, `rename`, `with_columns` each return a new Table
 - Custom statistics via `lite-statistics` gem monkey patches on Arrays
 - **Always** prefer column-based operations over row iterations for performance
-- Access underlying Polars DataFrame via `.data` attribute
+- Access the underlying Table via the `.data` attribute
 
 ### Technical Indicators
 - **All indicators** provided by separate `sqa-tai` gem
@@ -287,10 +298,10 @@ end
 ```
 
 ### Working with DataFrames
-- Use Polars native operations when possible (accessed via `df.data`)
+- Pull a column out once with `df["col"].to_a` and work on the Array
 - Avoid Ruby loops over rows for performance
 - Leverage vectorized operations
-- Example: `df.data["close_price"]` returns Polars::Series
+- Example: `df.data["close_price"]` returns an `SQA::DataFrame::Series` (Enumerable; `.to_a` for an Array)
 
 ### Working with Stock Metadata (DataFrame::Data)
 - **Purpose**: Stores stock metadata separate from price/volume DataFrame
@@ -312,13 +323,13 @@ end
 - New data sources go in `lib/sqa/data_frame/`
 - Follow existing adapter pattern (see `fmp.rb`, `yahoo_finance.rb`, `alpha_vantage.rb`); for plain daily OHLCV, `extend DailyPriceSource`
 - Handle rate limiting and errors gracefully (raise `ApiError` for source errors so `SQA::Stock`'s fallback can catch them)
-- Return Polars-compatible data structures
+- Return an `SQA::DataFrame` (build it from an array of row hashes or a hash of column arrays)
 
 ### Adding New Data Sources
 1. Create `lib/sqa/data_frame/my_source.rb`
 2. Define class `SQA::DataFrame::MySource`
 3. Implement `self.recent(ticker, **options)` method
-4. Return data in format compatible with Polars::DataFrame
+4. Return an `SQA::DataFrame` with SQA's canonical column names
 5. Add mapping for column names if needed
 6. Add `:my_source` to `SQA::Stock::SOURCES` (`SQA::Stock.new` rejects any other source) and define `TRANSFORMERS`
 
@@ -351,7 +362,7 @@ lib/
     ├── config.rb                   # Configuration management (myway_config-based)
     ├── config/
     │   └── defaults.yml            # Bundled config schema + defaults
-    ├── data_frame.rb               # Polars DataFrame wrapper
+    ├── data_frame.rb               # DataFrame (wraps data_frame/table.rb, a pure-Ruby columnar table)
     ├── data_frame/
     │   ├── alpha_vantage.rb        # Alpha Vantage data adapter
     │   ├── daily_price_source.rb   # Shared .recent template mixin (Fmp/Stooq)
@@ -406,8 +417,8 @@ examples/
 ├── 07_pattern_context.rb      # Context-aware patterns (280 lines)
 ├── 08_advanced_features.rb    # All advanced features demo (396 lines)
 ├── 09_dividend_quality_screener.rb  # Dividend quality/risk ranking demo
-├── fetch_yahoo_cache.rb        # Chrome-driven (ferrum) fetch helper for #9's Yahoo cache
-└── download_prices.rb          # Chrome-driven bulk/incremental daily-price CSV downloader (Yahoo)
+├── 10_strategy_lab.rb         # SQA::Lab: validated backtest (offline synthetic data or a ticker)
+└── sqa-example.db             # Market store the examples read (AAPL AMZN F GOOGL MSFT NVDA TSLA)
 
 test/
 ├── backtest_test.rb                # ✨ NEW: Backtest tests
@@ -451,14 +462,14 @@ test/
 
 ## Common Gotchas
 
-1. **DataFrame vs Polars**: `df` is SQA::DataFrame, `df.data` is Polars::DataFrame
+1. **DataFrame vs Table**: `df` is SQA::DataFrame, `df.data` is SQA::DataFrame::Table (pure Ruby)
 2. **Indicators need Arrays**: Extract data with `.to_a` before passing to indicators
 3. **No CLI commands**: Previous CLI functionality has been removed
 4. **Indicators in separate gem**: Technical indicators are in `sqa-tai`, not SQA
 5. **API key format changed**: Use `AV_API_KEY` not `AV_API_KEYS` (singular)
 6. **Strategies need OpenStruct**: Pass data to strategies as OpenStruct with named fields
 7. **Two FMP classes**: `SQA::DataFrame::Fmp` (price history, camelized from `:fmp`) vs `SQA::FMP` (company fundamentals) — different files, different purposes
-8. **Default source is `:fmp`**: needs `FMP_API_KEY`; falls back to Yahoo Finance (no key) automatically on failure
+8. **Default source is `:fmp`**: needs `FMP_API_KEY`; falls back to Yahoo Finance (no key), then Alpha Vantage, automatically on failure
 
 ## Advanced Features Quick Reference
 

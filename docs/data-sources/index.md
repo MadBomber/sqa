@@ -4,10 +4,24 @@ SQA supports multiple data sources for historical stock price data.
 
 ## Available Data Sources
 
-`SQA::Stock` defaults to **FMP** and automatically falls back to **Yahoo
-Finance** if the FMP fetch fails (rate limit, missing key, network). Every
-adapter exposes the same `self.recent(ticker, full:, from_date:)` interface
-and returns data sorted oldest-first for TA-Lib.
+`SQA::Stock` defaults to **FMP**. When a fresh fetch from the requested
+source fails (rate limit, missing key, network) it tries
+`SQA::Stock::FALLBACK_SOURCES` in order -- **Yahoo Finance**, then **Alpha
+Vantage** -- and records whichever source answered as the ticker's source.
+Every adapter exposes the same `self.recent(ticker, full:, from_date:)`
+interface and returns data sorted oldest-first for TA-Lib.
+
+```ruby
+stock = SQA::Stock.new(ticker: 'AAPL')                          # FMP, with fallbacks
+stock = SQA::Stock.new(ticker: 'AAPL', source: :yahoo_finance)  # ask Yahoo first
+stock.source  # => the source the stored prices came from
+```
+
+Fetched bars are stored in the SQLite market store (`sqa.db` in the data
+directory). Later loads read from the store and ask the source only for bars
+newer than the last one stored -- and not at all when `lazy_update` is on,
+when the source's API key is not set, when the stored data already covers the last completed session, or within
+`price_recheck_minutes` (default 30) of the previous check.
 
 ### FMP — Financial Modeling Prep (Primary)
 Free API key, ~250 requests/day, up to ~5 years of daily history.
@@ -26,17 +40,20 @@ export FMP_API_KEY="your_key_here"
 [Get API Key →](https://site.financialmodelingprep.com/)
 
 ### Yahoo Finance (Fallback)
-Used automatically when the primary source fails. Calls Yahoo's undocumented
+The first fallback when the primary source fails; select it directly with
+`source: :yahoo_finance`. Calls Yahoo's undocumented
 `chart` JSON API (the same endpoints finance.yahoo.com uses).
 
 **Features:**
 - No API key required
+- Provides a split/dividend-adjusted close
+- After an HTTP 429 it stops calling Yahoo for 15 minutes (process-wide)
 - Unofficial API — can break if Yahoo changes their site
 - If Yahoo IP-rate-limits the crumb endpoint, set `YF_COOKIE` / `YF_CRUMB`
   (from a browser session) to bypass the handshake
 
 ### Alpha Vantage
-Still supported via `source: :alpha_vantage`, but no longer the default.
+The last-resort fallback; select it directly with `source: :alpha_vantage`.
 
 **Setup:**
 ```bash
@@ -55,16 +72,26 @@ stooq.com now serves a JavaScript proof-of-work bot challenge on its CSV
 endpoint, so `source: :stooq` cannot be reached by a plain HTTP client. The
 adapter remains in the codebase in case that challenge is lifted.
 
-### CSV Files (Custom)
-Import your own data from CSV files.
+### CSV Files (Import)
+Import your own data from CSV files. Column headers are lowercase and use
+either SQA's names or the short forms (`date`, `open`, `high`, `low`,
+`close`, `adjusted_close`, `volume`); a missing adjusted close falls back to
+the close.
 
 **Format:**
 ```csv
-Date,Open,High,Low,Close,Adj Close,Volume
-2024-01-01,150.0,152.0,149.0,151.0,151.0,1000000
+timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
+2024-01-02,150.0,152.0,149.0,151.0,151.0,1000000
 ```
 
-Place CSV files in `~/sqa_data/` named as `{ticker}.csv`.
+Place the file in the data directory (`~/sqa_data/`) named `{ticker}.csv`
+(e.g. `aapl.csv`). The first time that ticker is loaded and the store holds no
+prices for it, the CSV is imported into `sqa.db`; the file itself is left
+untouched. To import a whole legacy data directory at once:
+
+```ruby
+puts SQA::Store::Importer.new(data_dir: '~/sqa_data').run
+```
 
 ## Data Format
 
@@ -80,7 +107,7 @@ SQA uses a standardized column format:
 
 ## Configuration
 
-Set data directory in config:
+Set the data directory (where `sqa.db` and `portfolio.db` live) in config:
 
 ```ruby
 SQA.config.data_dir = "/path/to/data"

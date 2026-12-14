@@ -11,7 +11,7 @@
 #
 # @example Looking up ticker info
 #   info = SQA::Ticker.lookup('AAPL')
-#   info[:name]      # => "Apple Inc"
+#   info[:name]      # => "Apple Inc."
 #   info[:exchange]  # => "NASDAQ"
 #
 class SQA::Ticker
@@ -24,10 +24,6 @@ class SQA::Ticker
   # How many times a single process will attempt the download before giving up
   # and answering lookups as "unknown".
   DOWNLOAD_ATTEMPTS = 3
-
-  # Class-level state: whether this process has already tried (and possibly
-  # failed) to download the ticker universe. Re-armed by `reset!`.
-  @download_attempted = false
 
   class << self
     # @return [SQA::Store::Market] The store holding the ticker universe
@@ -47,15 +43,12 @@ class SQA::Ticker
     #   SQA::Ticker.download("US")  # => 200
     #
     def download(country = "US")
-      response = CONNECTION.get("/stock?format=csv&countries=#{country.upcase}").to_hash
+      code     = country.upcase
+      response = CONNECTION.get("/stock?format=csv&countries=#{code}").to_hash
       status   = response[:status]
       return status unless status == 200
 
-      rows = CSV.parse(response[:body], headers: true).map do |row|
-        row.to_h.merge("country" => country.upcase)
-      end
-      store.replace_tickers(rows)
-
+      store.replace_tickers(universe_rows(response[:body], code))
       status
     end
 
@@ -68,7 +61,7 @@ class SQA::Ticker
     # @return [Integer] Number of symbols available
     def load
       count = store.ticker_count
-      return count if count.positive? || @download_attempted
+      return count if count.positive? || download_attempted?
 
       @download_attempted = true
       attempt_download
@@ -108,7 +101,7 @@ class SQA::Ticker
     # @return [Hash, nil] Hash with :name and :exchange keys, or nil if not found
     #
     # @example
-    #   SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc", exchange: "NASDAQ" }
+    #   SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc.", exchange: "NASDAQ" }
     #   SQA::Ticker.lookup('FAKE')  # => nil
     #
     def lookup(ticker)
@@ -150,6 +143,15 @@ class SQA::Ticker
     private
 
     def blank?(ticker) = ticker.nil? || ticker.to_s.empty?
+
+    # @param body [String] dumbstockapi CSV
+    # @param country [String] upcased country code stamped on every row
+    # @return [Array<Hash>]
+    def universe_rows(body, country) = CSV.parse(body, headers: true).map { |row| row.to_h.merge("country" => country) }
+
+    # Class-level state: whether this process has already tried (and possibly
+    # failed) to download the ticker universe. Re-armed by `reset!`.
+    def download_attempted? = (@download_attempted ||= false)
 
     def attempt_download
       DOWNLOAD_ATTEMPTS.times do

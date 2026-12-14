@@ -9,6 +9,9 @@ class SQA::Strategy::RSI
   OVERSOLD   = 30
   OVERBOUGHT = 70
 
+  # Legacy pre-classified RSI trend => signal
+  TREND_SIGNALS = { over_sold: :buy, over_bought: :sell }.freeze
+
   # Buy when oversold, sell when overbought.
   #
   # Accepts two vector shapes:
@@ -18,14 +21,13 @@ class SQA::Strategy::RSI
   def self.trade(vector)
     raw = vector.respond_to?(:rsi) ? vector.rsi : nil
 
-    if raw.is_a?(Hash)
-      return :buy  if raw[:trend] == :over_sold
-      return :sell if raw[:trend] == :over_bought
+    return TREND_SIGNALS.fetch(raw[:trend], :hold) if raw.is_a?(Hash)
 
-      return :hold
-    end
+    level_signal(latest(raw) || rsi_from_prices(vector))
+  end
 
-    rsi = latest(raw) || rsi_from_prices(vector)
+  # Signal from a numeric RSI value; nil (not enough data) holds.
+  def self.level_signal(rsi)
     return :hold if rsi.nil?
 
     if    rsi <= OVERSOLD   then :buy

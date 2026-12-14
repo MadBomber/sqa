@@ -51,6 +51,8 @@ module SQA
   module TestIsolation
     def before_setup
       super
+      # A test that simulates a 429 must not leave the next one cooling down.
+      SQA::DataFrame::YahooFinance.rate_limited_until = nil
       return if SQA::TestIsolation.sandboxed?(SQA.config.data_dir)
 
       SQA.config.data_dir = SQA_TEST_DATA_DIR

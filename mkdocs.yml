@@ -163,6 +163,11 @@ extra:
           note: >-
             Thanks for your feedback! Help us improve by creating an issue.
 
+# The YARD-generated class pages (bin/generate_api_docs.rb) are reached
+# through links on api-reference/index.md, not listed in the nav one by one.
+not_in_nav: |
+  /api-reference/*.md
+
 # Navigation
 nav:
   - Home: index.md
@@ -206,6 +211,7 @@ nav:
       - Overview: advanced/index.md
       - Portfolio Management: advanced/portfolio.md
       - Backtesting: advanced/backtesting.md
+      - Strategy Lab: advanced/strategy-lab.md
       - Strategy Generator: advanced/strategy-generator.md
       - Genetic Programming: genetic_programming.md
       - Real-Time Streaming: advanced/streaming.md
@@ -235,6 +241,5 @@ nav:
       - Factor Analysis: factors_that_impact_price.md
       - External Tools:
           - FinViz: finviz.md
-          - FX Pro Bit: fx_pro_bit.md
       - Options Trading: options.md
       - Contributing: contributing/index.md

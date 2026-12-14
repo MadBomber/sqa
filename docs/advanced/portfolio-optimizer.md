@@ -22,18 +22,27 @@ puts "  MSFT: #{(result[:weights][2] * 100).round(2)}%"
 puts "\nExpected Sharpe: #{result[:sharpe].round(2)}"
 ```
 
+Each row of `returns_matrix` is one asset's periodic returns; all rows must
+cover the same periods. `maximum_sharpe`, `minimum_variance` and
+`multi_objective` search 10,000 random weight sets, so results vary a little
+between runs. `maximum_sharpe` returns `{ weights:, sharpe:, return:,
+volatility: }` (return and volatility annualized over 252 periods) and
+accepts `risk_free_rate:` (default `0.02`) and
+`constraints: { min_weight:, max_weight: }`.
+
 ## Minimum Variance Portfolio
 
 ```ruby
 result = SQA::PortfolioOptimizer.minimum_variance(returns_matrix)
-# Lowest risk allocation
+# Lowest risk allocation => { weights:, variance:, volatility: }
 ```
 
 ## Risk Parity
 
 ```ruby
 result = SQA::PortfolioOptimizer.risk_parity(returns_matrix)
-# Equal risk contribution from each asset
+# Inverse-volatility weights (an approximation of equal risk contribution)
+# => { weights:, volatility: }
 ```
 
 ## Efficient Frontier
@@ -49,6 +58,9 @@ frontier.each do |portfolio|
 end
 ```
 
+The frontier is `num_portfolios` random portfolios (each with `:weights`,
+`:return`, `:volatility`, `:sharpe`), sorted by volatility.
+
 ## Multi-Objective Optimization
 
 ```ruby
@@ -60,7 +72,11 @@ result = SQA::PortfolioOptimizer.multi_objective(
     minimize_drawdown: 0.3
   }
 )
+# => { weights:, return:, volatility:, max_drawdown:, sharpe:, composite_score: }
 ```
+
+Objective weights are normalized to sum to 1.0; with no `objectives:` the
+three are weighted about equally.
 
 ## Rebalancing
 
@@ -79,4 +95,6 @@ trades = SQA::PortfolioOptimizer.rebalance(
 # trades => { 'AAPL' => { action: :sell, shares: 7, value: -1050.0, current_weight: 0.5, target_weight: 0.4 },
 #             'MSFT' => { action: :buy, shares: 3, value: 900.0, current_weight: 0.3, target_weight: 0.4 } }
 ```
+
+Holdings already within $1 of their target (GOOGL here) are left out.
 

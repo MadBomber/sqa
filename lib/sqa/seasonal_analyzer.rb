@@ -16,6 +16,14 @@
 
 module SQA
   module SeasonalAnalyzer
+    # Context flags reported by .context_for_date, each true in these months.
+    SEASON_MONTHS = {
+      is_year_end: [11, 12],
+      is_year_start: [1, 2],
+      is_holiday_season: [11, 12],
+      is_earnings_season: [1, 4, 7, 10]
+    }.freeze
+
     class << self
       # Analyze seasonal performance patterns
       #
@@ -23,27 +31,44 @@ module SQA
       # @return [Hash] Seasonal performance metadata
       #
       def analyze(stock)
-        df = stock.df
-
-        # Extract dates and prices (handle both 'date' and 'timestamp' column names)
-        date_column = df.data.columns.include?("date") ? "date" : "timestamp"
-        dates = df[date_column].to_a.map { |d| Date.parse(d.to_s) }
-
-        prices = df["adj_close_price"].to_a
-
-        # Calculate monthly returns
+        dates, prices = dates_and_prices(stock.df)
         monthly_returns = calculate_monthly_returns(dates, prices)
         quarterly_returns = calculate_quarterly_returns(dates, prices)
 
+        { monthly_returns: monthly_returns, quarterly_returns: quarterly_returns }
+          .merge(rankings(monthly_returns, quarterly_returns),
+                 has_seasonal_pattern: detect_seasonality?(monthly_returns))
+      end
+
+      # Best and worst three months and two quarters by average return.
+      #
+      # @param monthly_returns [Hash] Monthly return statistics
+      # @param quarterly_returns [Hash] Quarterly return statistics
+      # @return [Hash] { best_months:, worst_months:, best_quarters:, worst_quarters: }
+      #
+      def rankings(monthly_returns, quarterly_returns)
+        ranked_months = rank_months(monthly_returns)
+        ranked_quarters = rank_quarters(quarterly_returns)
+
         {
-          monthly_returns: monthly_returns,
-          quarterly_returns: quarterly_returns,
-          best_months: rank_months(monthly_returns).first(3),
-          worst_months: rank_months(monthly_returns).last(3),
-          best_quarters: rank_quarters(quarterly_returns).first(2),
-          worst_quarters: rank_quarters(quarterly_returns).last(2),
-          has_seasonal_pattern: detect_seasonality?(monthly_returns)
+          best_months: ranked_months.first(3),
+          worst_months: ranked_months.last(3),
+          best_quarters: ranked_quarters.first(2),
+          worst_quarters: ranked_quarters.last(2)
         }
+      end
+
+      # Parsed dates and adjusted close prices of +df+ (the date column may be
+      # named 'date' or 'timestamp').
+      #
+      # @param df [SQA::DataFrame]
+      # @return [Array(Array<Date>, Array<Float>)]
+      #
+      def dates_and_prices(df)
+        date_column = df.data.columns.include?("date") ? "date" : "timestamp"
+        dates = df[date_column].to_a.map { |d| Date.parse(d.to_s) }
+
+        [dates, df["adj_close_price"].to_a]
       end
 
       # Filter data by calendar months
@@ -53,22 +78,13 @@ module SQA
       # @return [Hash] Filtered data
       #
       def filter_by_months(stock, months)
-        df = stock.df
-
-        date_column = df.data.columns.include?("date") ? "date" : "timestamp"
-        dates = df[date_column].to_a.map { |d| Date.parse(d.to_s) }
-
-        prices = df["adj_close_price"].to_a
-
-        indices = []
-        dates.each_with_index do |date, i|
-          indices << i if months.include?(date.month)
-        end
+        dates, prices = dates_and_prices(stock.df)
+        indices = dates.each_index.select { |i| months.include?(dates[i].month) }
 
         {
           indices: indices,
-          dates: indices.map { |i| dates[i] },
-          prices: indices.map { |i| prices[i] }
+          dates: dates.values_at(*indices),
+          prices: prices.values_at(*indices)
         }
       end
 
@@ -96,15 +112,27 @@ module SQA
       # @return [Boolean] True if significant seasonal pattern exists
       #
       def detect_seasonality?(monthly_returns)
-        returns = monthly_returns.values.map { |stats| stats[:avg_return] }
-
-        # Check variance in monthly returns
-        mean = returns.sum / returns.size
-        variance = returns.map { |r| (r - mean)**2 }.sum / returns.size
-        std_dev = Math.sqrt(variance)
-
         # If standard deviation of monthly returns is high, likely seasonal
-        std_dev > 2.0
+        std_dev(monthly_returns.values.map { |stats| stats[:avg_return] }) > 2.0
+      end
+
+      # Population standard deviation of +values+.
+      #
+      # @param values [Array<Float>]
+      # @return [Float]
+      #
+      def std_dev(values)
+        Math.sqrt(variance(values))
+      end
+
+      # Population variance of +values+.
+      #
+      # @param values [Array<Float>]
+      # @return [Float]
+      #
+      def variance(values)
+        mean = values.sum / values.size
+        values.map { |value| (value - mean)**2 }.sum / values.size
       end
 
       # Get seasonal context for a specific date
@@ -114,17 +142,18 @@ module SQA
       #
       def context_for_date(date)
         month   = date.month
-        quarter = ((month - 1) / 3) + 1
+        quarter = quarter_of(month)
         {
           month: month,
           quarter: quarter,
           month_name: Date::MONTHNAMES[month],
-          quarter_name: "Q#{quarter}",
-          is_year_end: [11, 12].include?(month),
-          is_year_start: [1, 2].include?(month),
-          is_holiday_season: [11, 12].include?(month),
-          is_earnings_season: [1, 4, 7, 10].include?(month)
-        }
+          quarter_name: "Q#{quarter}"
+        }.merge(SEASON_MONTHS.transform_values { |months| months.include?(month) })
+      end
+
+      # Calendar quarter (1-4) of a month (1-12).
+      def quarter_of(month)
+        ((month - 1) / 3) + 1
       end
 
       private
@@ -137,7 +166,7 @@ module SQA
 
       # Calculate average returns by quarter
       def calculate_quarterly_returns(dates, prices)
-        quarterly_data = group_returns_by_period(dates, prices) { |date| ((date.month - 1) / 3) + 1 }
+        quarterly_data = group_returns_by_period(dates, prices) { |date| quarter_of(date.month) }
         build_period_stats(1..4, quarterly_data)
       end
 
@@ -147,11 +176,15 @@ module SQA
         period_data = Hash.new { |h, k| h[k] = [] }
 
         dates.each_cons(2).with_index do |(_d_1, d_2), i|
-          return_pct = ((prices[i + 1] - prices[i]) / prices[i] * 100.0)
-          period_data[yield(d_2)] << return_pct
+          period_data[yield(d_2)] << daily_return_pct(prices, i)
         end
 
         period_data
+      end
+
+      # Percent change from prices[i] to prices[i + 1].
+      def daily_return_pct(prices, i)
+        ((prices[i + 1] - prices[i]) / prices[i] * 100.0)
       end
 
       # Build the avg_return/count/positive_days/negative_days stats hash

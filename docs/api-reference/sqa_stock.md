@@ -26,7 +26,7 @@ Allows injection of custom connections for testing or different configurations.
     The current connection instance
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:30`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L30)
+    [`lib/sqa/stock.rb:113`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L113)
 
 ---
 
@@ -49,7 +49,7 @@ Useful for testing with mocks/stubs or configuring different API endpoints.
     The connection that was set
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L39)
+    [`lib/sqa/stock.rb:122`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L122)
 
 ---
 
@@ -67,7 +67,7 @@ Creates the default Faraday connection to Alpha Vantage.
     A new connection to Alpha Vantage API
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:46`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L46)
+    [`lib/sqa/stock.rb:129`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L129)
 
 ---
 
@@ -84,7 +84,29 @@ Useful for testing cleanup to ensure fresh state between tests.
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L54)
+    [`lib/sqa/stock.rb:137`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L137)
+
+---
+
+### `.validate_source!(source)`
+
+Normalizes a data source and rejects one with no SQA::DataFrame adapter.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `source` | `Symbol, String` | The requested data source |
+!!! success "Returns"
+
+    **Type:** `Symbol`
+
+    
+
+    The source as a Symbol
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:146`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L146)
 
 ---
 
@@ -109,7 +131,28 @@ Results are cached after the first call.
     top.top_losers.first.ticker  # => "XYZ"
     ```
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:341`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L341)
+    [`lib/sqa/stock.rb:160`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L160)
+
+---
+
+### `.query_json(params)`
+
+GETs Alpha Vantage's /query with +params+ plus the API key and parses
+the JSON body.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `params` | `Hash{String => String}` | Query parameters |
+!!! success "Returns"
+
+    **Type:** `Hash`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:169`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L169)
 
 ---
 
@@ -126,7 +169,7 @@ Useful for testing or forcing a refresh.
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:372`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L372)
+    [`lib/sqa/stock.rb:177`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L177)
 
 ---
 
@@ -144,7 +187,7 @@ Useful for testing or forcing a refresh.
     Stock metadata (ticker, name, exchange, etc.)
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -160,7 +203,7 @@ Useful for testing or forcing a refresh.
     Stock metadata (ticker, name, exchange, etc.)
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -176,7 +219,7 @@ Useful for testing or forcing a refresh.
     Price and volume data as a DataFrame
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -192,7 +235,7 @@ Useful for testing or forcing a refresh.
     Price and volume data as a DataFrame
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -208,7 +251,7 @@ Useful for testing or forcing a refresh.
     The data source class (e.g., SQA::DataFrame::AlphaVantage)
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -224,7 +267,7 @@ Useful for testing or forcing a refresh.
     The data source class (e.g., SQA::DataFrame::AlphaVantage)
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -240,7 +283,7 @@ Useful for testing or forcing a refresh.
     Column transformers for data normalization
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -256,7 +299,7 @@ Useful for testing or forcing a refresh.
     Column transformers for data normalization
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -272,7 +315,7 @@ Useful for testing or forcing a refresh.
     Optional trading strategy attached to this stock
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
@@ -288,11 +331,11 @@ Sets the attribute strategy
 
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L69)
+    [`lib/sqa/stock.rb:290`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L290)
 
 ---
 
-### `#initialize(ticker:, source: = :alpha_vantage)`
+### `#initialize(ticker:, source: = :fmp, store: = nil)`
 
 Creates a new Stock instance and loads or fetches its data.
 
@@ -301,7 +344,15 @@ Creates a new Stock instance and loads or fetches its data.
     | Name | Type | Description |
     |------|------|-------------|
     | `ticker` | `String` | The stock ticker symbol (e.g., 'AAPL', 'MSFT') |
-    | `source` | `Symbol` | The data source to use (:alpha_vantage or :yahoo_finance) |
+    | `source` | `Symbol, String` | The data source to use, one of SOURCES (:fmp, :yahoo_finance, or
+:alpha_vantage; :stooq also exists but stooq.com now requires solving
+a JavaScript proof-of-work challenge, so it no longer works from a
+plain HTTP client) |
+    | `ticker` | `String` | The stock ticker symbol |
+    | `source` | `Symbol` | The data source to use |
+    | `store` | `SQA::Store::Market, nil` | Persistence layer; defaults to the
+configured `sqa.db`. Injectable so a Stock can be tested against a
+throwaway database. |
 !!! success "Returns"
 
     **Type:** `Stock`
@@ -316,17 +367,22 @@ Creates a new Stock instance and loads or fetches its data.
     stock = SQA::Stock.new(ticker: 'GOOG', source: :yahoo_finance)
     ```
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:81`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L81)
+    [`lib/sqa/stock.rb:312`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L312)
 
 ---
 
-### `#load_or_create_data()`
+### `#warn_unvalidated_ticker(ticker)`
 
-Loads existing data from cache or creates new data structure.
-If cached data exists, loads from JSON file. Otherwise creates
-minimal structure and attempts to fetch overview from API.
+Warns that +ticker+ could not be validated -- only when nothing is cached
+and the result would actually be reported. $VERBOSE is tested first
+because SQA::Ticker.valid? can trigger a download of the ticker universe,
+and there is no reason to pay for that to build a warning nobody will see.
 
+!!! info "Parameters"
 
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `ticker` | `String` |  |
 !!! success "Returns"
 
     **Type:** `void`
@@ -334,7 +390,63 @@ minimal structure and attempts to fetch overview from API.
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:107`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L107)
+    [`lib/sqa/stock.rb:332`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L332)
+
+---
+
+### `#store()`
+
+The market store backing this stock.
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::Store::Market`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:341`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L341)
+
+---
+
+### `#cached?()`
+
+Whether both metadata and prices are already held for this ticker.
+
+
+!!! success "Returns"
+
+    **Type:** `Boolean`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:346`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L346)
+
+---
+
+### `#load_or_create_data()`
+
+Loads existing metadata from the store, or creates a minimal structure and
+attempts to fetch an overview from the API.
+
+A stored record with no prices (left by a fetch that failed before
+stocks rows were deferred until prices exist) is treated as new, so its
+recorded source does not pin the ticker to a source that never worked.
+The record is written by #persist_prices once prices are stored.
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::DataFrame::Data`
+
+    
+
+    The loaded or created metadata
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:357`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L357)
 
 ---
 
@@ -352,7 +464,7 @@ Creates a new minimal data structure for the stock.
     The newly created data object
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:126`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L126)
+    [`lib/sqa/stock.rb:375`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L375)
 
 ---
 
@@ -381,25 +493,63 @@ Silently handles errors since overview data is optional.
     # Warning logged but stock remains usable with cached data
     ```
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:134`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L134)
+    [`lib/sqa/stock.rb:394`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L394)
+
+---
+
+### `#merge_fmp_overview(include_executives: = true, include_dividends: = true)`
+
+Enriches the stock's overview with company fundamentals from Financial
+Modeling Prep (FMP): executives and dividend history that Alpha Vantage's
+OVERVIEW doesn't provide, plus name / sector / industry / P/E / market cap.
+
+FMP values are merged into (and take precedence in) the existing overview
+Hash, so this composes with whatever Alpha Vantage already populated.
+Requires FMP_API_KEY in the environment.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `include_executives` | `Boolean` | fetch the executives list (1 API call) |
+    | `include_dividends` | `Boolean` | fetch dividend history (1 API call) |
+!!! success "Returns"
+
+    **Type:** `Hash`
+
+    
+
+    The merged overview
+!!! example "Usage Examples"
+
+    ```ruby
+    stock = SQA::Stock.new(ticker: 'AAPL')
+    stock.merge_fmp_overview
+    stock.overview['ceo']          # => "Mr. Timothy D. Cook"
+    stock.overview['sector']       # => "Technology"
+    stock.overview['executives']   # => [{ "name" => ..., "title" => ... }, ...]
+    stock.overview['dividends']    # => [{ "date" => ..., "dividend" => ... }, ...]
+    ```
+??? info "Source Location"
+    [`lib/sqa/stock.rb:422`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L422)
 
 ---
 
 ### `#save_data()`
 
-Persists the stock's metadata to a JSON file.
+Persists the stock's metadata to the market store.
 
 
 !!! success "Returns"
 
-    **Type:** `Integer`
+    **Type:** `String`
 
     
 
-    Number of bytes written
+    The ticker written
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:147`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L147)
+    [`lib/sqa/stock.rb:432`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L432)
 
 ---
 
@@ -415,7 +565,7 @@ Persists the stock's metadata to a JSON file.
     The stock's ticker symbol
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -431,7 +581,7 @@ Persists the stock's metadata to a JSON file.
     The company name
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -447,7 +597,7 @@ Persists the stock's metadata to a JSON file.
     The exchange where the stock trades
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -460,10 +610,10 @@ Persists the stock's metadata to a JSON file.
 
     
 
-    The data source (:alpha_vantage or :yahoo_finance)
+    The data source (one of SOURCES)
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -479,7 +629,7 @@ Persists the stock's metadata to a JSON file.
     Cached indicator values
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -493,7 +643,7 @@ Persists the stock's metadata to a JSON file.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -509,7 +659,7 @@ Persists the stock's metadata to a JSON file.
     Company overview data from API
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:165`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L165)
+    [`lib/sqa/stock.rb:457`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L457)
 
 ---
 
@@ -519,6 +669,13 @@ Updates the DataFrame with price data.
 Loads from cache if available, otherwise fetches from API.
 Applies migrations for old data formats and updates with recent data.
 
+Loads price data into {#df} from the store, adopting a legacy CSV or
+fetching from the API if the store holds nothing yet.
+
+The column-renaming and adj_close_price migrations that this method used to
+perform on every load are gone: the `prices` table names its columns, so
+there is no longer a format to sniff.
+
 
 !!! success "Returns"
 
@@ -527,24 +684,187 @@ Applies migrations for old data formats and updates with recent data.
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:173`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L173)
+    [`lib/sqa/stock.rb:474`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L474)
 
 ---
 
-### `#update_dataframe_with_recent_data()`
+### `#stored_or_legacy_rows()`
 
-Fetches recent data from API and appends to existing DataFrame.
-Only called if should_update? returns true.
+Rows already in the store, falling back to a legacy CSV adoption.
 
 
 !!! success "Returns"
 
-    **Type:** `void`
+    **Type:** `Array<Hash>`
+
+    
+
+    Possibly empty
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:486`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L486)
+
+---
+
+### `#adopt_legacy_csv()`
+
+Adopts a pre-SQLite `<ticker>.csv` from data_dir into the store.
+
+This is what makes upgrading free: the first run after the store landed
+finds the old cache and imports it instead of re-fetching history the user
+already had. The source file is read, never modified or removed.
+
+
+!!! success "Returns"
+
+    **Type:** `Array<Hash>`
+
+    
+
+    The rows now held, or [] if there was no legacy file
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:498`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L498)
+
+---
+
+### `#fetch_and_store_prices()`
+
+Fetches full history and writes it to the store.
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::DataFrame`
 
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:228`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L228)
+    [`lib/sqa/stock.rb:515`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L515)
+
+---
+
+### `#fetch_fresh_dataframe()`
+
+Fetches the full price history from @klass (the requested :source),
+falling back to FALLBACK_SOURCE if that fails and it isn't already the
+source in use. One source's failure (rate limit, missing key, network)
+doesn't necessarily mean the other's will too.
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::DataFrame`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:533`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L533)
+
+---
+
+### `#fetch_from(source, failures)`
+
+Fetches full history from one source, adopting it when it isn't the
+current one. On failure records "source: message" in `failures`.
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::DataFrame, nil`
+
+    
+
+    nil when the source failed
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:546`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L546)
+
+---
+
+### `#fetch_sources()`
+
+
+!!! success "Returns"
+
+    **Type:** `Array<Symbol>`
+
+    
+
+    the requested source, then each fallback not already tried
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:557`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L557)
+
+---
+
+### `#source_class(source)`
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `source` | `Symbol` |  |
+!!! success "Returns"
+
+    **Type:** `Class`
+
+    
+
+    the SQA::DataFrame adapter for `source`
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:563`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L563)
+
+---
+
+### `#adopt_source(source)`
+
+Makes `source` this stock's source of record -- in memory and in the
+store -- after its history was fetched from there. Without this a ticker
+whose first fetch fell back would be recorded under the source that
+failed, and every later update would ask that source again and append
+its price basis onto the fallback's.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `source` | `Symbol` |  |
+!!! success "Returns"
+
+    **Type:** `Symbol`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:575`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L575)
+
+---
+
+### `#persist_prices(rows)`
+
+Writes rows for this ticker, creating the parent stocks row if the price
+data arrived before any metadata did.
+
+Writes the stock's record (with the source its prices really came from)
+the first time prices are stored, then the prices.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `rows` | `Array<Hash>` |  |
+!!! success "Returns"
+
+    **Type:** `Integer`
+
+    
+
+    Rows written
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:590`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L590)
 
 ---
 
@@ -558,27 +878,27 @@ Only called if should_update? returns true.
     
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:250`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L250)
+    [`lib/sqa/stock.rb:599`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L599)
 
 ---
 
-### `#should_update?()`
+### `#verbose_warn(message)`
 
-Determines whether the DataFrame should be updated from the API.
-Returns false if lazy_update is enabled, API key is missing,
-or data is already current.
+Emits a warning only when Ruby is running verbose ($VERBOSE / -w).
 
+!!! info "Parameters"
 
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `message` | `String` |  |
 !!! success "Returns"
 
-    **Type:** `Boolean`
+    **Type:** `void`
 
     
 
-    true if update should proceed, false otherwise
-
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:260`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L260)
+    [`lib/sqa/stock.rb:608`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L608)
 
 ---
 
@@ -600,14 +920,14 @@ Returns a human-readable string representation of the stock.
     stock.to_s  # => "aapl with 252 data points from 2023-01-03 to 2023-12-29"
     ```
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:294`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L294)
+    [`lib/sqa/stock.rb:618`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L618)
 
 ---
 
 ### `#inspect()`
 
 Returns a human-readable string representation of the stock.
-Note: CSV data is stored in ascending chronological order (oldest to newest)
+NOTE: CSV data is stored in ascending chronological order (oldest to newest)
 This ensures compatibility with TA-Lib indicators which expect arrays in this order
 
 
@@ -624,7 +944,7 @@ This ensures compatibility with TA-Lib indicators which expect arrays in this or
     stock.to_s  # => "aapl with 252 data points from 2023-01-03 to 2023-12-29"
     ```
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:299`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L299)
+    [`lib/sqa/stock.rb:623`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L623)
 
 ---
 
@@ -643,7 +963,158 @@ Converts API response keys to snake_case and appropriate data types.
     The merged overview data
 
 ??? info "Source Location"
-    [`lib/sqa/stock.rb:306`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L306)
+    [`lib/sqa/stock.rb:630`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L630)
+
+---
+
+### `#fetch_overview()`
+
+The raw Alpha Vantage OVERVIEW response for this ticker.
+
+
+!!! success "Returns"
+
+    **Type:** `Hash`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:638`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L638)
+
+---
+
+### `#update_dataframe_with_recent_data()`
+
+Fetches recent data from API and appends to existing DataFrame.
+Only called if should_update? returns true.
+
+
+!!! success "Returns"
+
+    **Type:** `void`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:190`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L190)
+
+---
+
+### `#refresh_prices()`
+
+Asks the source for bars since the newest stored one and records the
+price check. A failure is only warned about: the cached data stands.
+
+
+!!! success "Returns"
+
+    **Type:** `void`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:198`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L198)
+
+---
+
+### `#append_recent_prices()`
+
+Fetches bars since the newest stored one; when any come back, stores
+them and reloads @df.
+
+
+!!! success "Returns"
+
+    **Type:** `void`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:211`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L211)
+
+---
+
+### `#should_update?(now = Time.now)`
+
+Determines whether the DataFrame should be updated from the API.
+Returns false if lazy_update is enabled, the source's API key is
+missing, the store already holds the last completed session's bar, or
+the source was asked about this ticker within `price_recheck_minutes`.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `now` | `Time` | injectable for tests |
+!!! success "Returns"
+
+    **Type:** `Boolean`
+
+    
+
+    true if update should proceed, false otherwise
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:229`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L229)
+
+---
+
+### `#missing_api_key?()`
+
+Whether the source needs an API key that is not configured. Yahoo
+Finance needs none.
+
+
+!!! success "Returns"
+
+    **Type:** `Boolean`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:240`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L240)
+
+---
+
+### `#current?(now = Time.now)`
+
+Whether the newest stored bar is the last completed trading session's
+(or later), so no newer bar can exist yet.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `now` | `Time` |  |
+!!! success "Returns"
+
+    **Type:** `Boolean`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:254`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L254)
+
+---
+
+### `#checked_recently?(now = Time.now)`
+
+Whether this ticker's source was asked for new bars within
+`price_recheck_minutes` (by this or another program sharing sqa.db).
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `now` | `Time` |  |
+!!! success "Returns"
+
+    **Type:** `Boolean`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/stock.rb:268`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stock.rb#L268)
 
 ---
 

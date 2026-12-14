@@ -23,11 +23,15 @@
 #     mutation_rate: 0.1
 #   )
 #
-#   best_strategy = gp.evolve do |params|
-#     # Define how to evaluate fitness with given parameters
-#     # params might be { indicator: :rsi, period: 14, buy_threshold: 30, sell_threshold: 70 }
+#   gp.define_genes(period: (5..30).to_a, buy_threshold: (20..40).to_a)
+#   gp.fitness do |genes|
+#     # Return a number, higher is better (e.g. a backtest's total_return)
+#     # genes is e.g. { period: 14, buy_threshold: 30 }
 #   end
+#   best = gp.evolve   # => SQA::GeneticProgram::Individual (best.genes, best.fitness)
 #
+
+require 'forwardable'
 
 module SQA
   class GeneticProgram
@@ -47,18 +51,36 @@ module SQA
       def to_s
         "Individual(fitness=#{fitness&.round(2)}, genes=#{genes})"
       end
+
+      # Score this individual with +evaluator+ (a callable taking the genes
+      # hash) unless it already has a fitness. A failing evaluation scores
+      # -Infinity so the individual is bred out.
+      def evaluate(evaluator)
+        return if @fitness
+
+        @fitness = evaluator.call(@genes)
+      rescue => e
+        @fitness = -Float::INFINITY
+        puts "  Warning: Fitness evaluation failed for #{@genes}: #{e.message}"
+      end
     end
 
     attr_reader :stock, :population, :best_individual, :generation, :history
-    attr_accessor :population_size, :generations, :mutation_rate, :crossover_rate, :elitism_count
+
+    # Evolution hyperparameters, exposed through the accessors delegated below.
+    Settings = Struct.new(:population_size, :generations, :mutation_rate, :crossover_rate, :elitism_count,
+                          keyword_init: true)
+
+    extend Forwardable
+
+    def_delegators :@settings,
+                   :population_size, :population_size=, :generations, :generations=,
+                   :mutation_rate, :mutation_rate=, :crossover_rate, :crossover_rate=,
+                   :elitism_count, :elitism_count=
 
     def initialize(stock:, population_size: 50, generations: 100, mutation_rate: 0.15, crossover_rate: 0.7, elitism_count: 2)
       @stock = stock
-      @population_size = population_size
-      @generations = generations
-      @mutation_rate = mutation_rate
-      @crossover_rate = crossover_rate
-      @elitism_count = elitism_count
+      @settings = Settings.new(population_size:, generations:, mutation_rate:, crossover_rate:, elitism_count:)
 
       @population = []
       @best_individual = nil
@@ -107,14 +129,24 @@ module SQA
       validate_evolve_prerequisites!
 
       initialize_population
+      run_generations
+      finish_evolution
+    end
 
-      @generations.times do |gen|
+    private
+
+    # Evolve the population for the configured number of generations.
+    def run_generations
+      generations.times do |gen|
         @generation = gen + 1
         run_generation
         @population = create_next_generation
       end
+    end
 
-      # Final evaluation
+    # Final evaluation of the last generation.
+    # @return the best individual found
+    def finish_evolution
       evaluate_population
       update_best_individual
 
@@ -123,8 +155,6 @@ module SQA
 
       @best_individual
     end
-
-    private
 
     # Guard clause for evolve: ensure genes and fitness block are configured
     def validate_evolve_prerequisites!
@@ -138,17 +168,22 @@ module SQA
       evaluate_population
       current_best = update_best_individual
 
-      avg_fitness = @population.sum(&:fitness) / @population.size.to_f
-      @history << {
-        generation: @generation,
-        best_fitness: current_best.fitness,
-        avg_fitness: avg_fitness,
-        best_genes: current_best.genes.dup
-      }
+      entry = history_entry(current_best)
+      @history << entry
 
       # Fitness is whatever the caller's block returns (a return fraction, a
       # Sharpe ratio, etc.) -- units are the caller's to know, so no "%" here.
-      puts "Generation #{@generation}: Best=#{current_best.fitness.round(4)}, Avg=#{avg_fitness.round(4)}"
+      puts "Generation #{@generation}: Best=#{entry[:best_fitness].round(4)}, Avg=#{entry[:avg_fitness].round(4)}"
+    end
+
+    # This generation's history entry, given its best individual.
+    def history_entry(current_best)
+      {
+        generation: @generation,
+        best_fitness: current_best.fitness,
+        avg_fitness: @population.sum(&:fitness) / @population.size.to_f,
+        best_genes: current_best.genes.dup
+      }
     end
 
     # Update @best_individual if the current population's best beats it.
@@ -165,7 +200,7 @@ module SQA
 
     # Initialize population with random individuals
     def initialize_population
-      @population = Array.new(@population_size) do
+      @population = Array.new(population_size) do
         Individual.new(genes: random_genes)
       end
     end
@@ -181,56 +216,38 @@ module SQA
 
     # Evaluate fitness for all individuals in population
     def evaluate_population
-      @population.each do |individual|
-        next if individual.fitness # Already evaluated
-
-        begin
-          individual.fitness = @fitness_evaluator.call(individual.genes)
-        rescue => e
-          # If evaluation fails, assign very poor fitness
-          individual.fitness = -Float::INFINITY
-          puts "  Warning: Fitness evaluation failed for #{individual.genes}: #{e.message}"
-        end
-      end
+      @population.each { |individual| individual.evaluate(@fitness_evaluator) }
     end
 
     # Create next generation through selection, crossover, and mutation
     def create_next_generation
-      new_population = []
-
-      # Elitism: keep best individuals
-      sorted = @population.sort_by(&:fitness).reverse
-      @elitism_count.times do |i|
-        new_population << sorted[i].clone if sorted[i]
-      end
+      new_population = elites
 
       # Fill rest of population through crossover and mutation
-      while new_population.size < @population_size
-        # Selection
-        parent_1 = tournament_selection
-        parent_2 = tournament_selection
+      new_population.concat(breed_pair) while new_population.size < population_size
 
-        # Crossover
-        if rand < @crossover_rate
-          child_1, child_2 = crossover(parent_1, parent_2)
-        else
-          child_1 = parent_1.clone
-          child_2 = parent_2.clone
-        end
+      new_population[0...population_size]
+    end
 
-        # Mutation
-        mutate(child_1) if rand < @mutation_rate
-        mutate(child_2) if rand < @mutation_rate
+    # Clones of the elitism_count fittest individuals (elitism).
+    def elites
+      @population.sort_by(&:fitness).reverse.first(elitism_count).map(&:clone)
+    end
 
-        # Reset fitness for new individuals
-        child_1.fitness = nil
-        child_2.fitness = nil
+    # Two unevaluated children of two tournament-selected parents, crossed
+    # over (at crossover_rate) and mutated (at mutation_rate).
+    def breed_pair
+      parent_1 = tournament_selection
+      parent_2 = tournament_selection
+      children = rand < crossover_rate ? crossover(parent_1, parent_2) : [parent_1.clone, parent_2.clone]
 
-        new_population << child_1
-        new_population << child_2 if new_population.size < @population_size
-      end
+      children.each { |child| prepare_child(child) }
+    end
 
-      new_population[0...@population_size]
+    # Maybe mutate +child+, then clear its fitness so it is re-evaluated.
+    def prepare_child(child)
+      mutate(child) if rand < mutation_rate
+      child.fitness = nil
     end
 
     # Tournament selection: pick best from random sample
@@ -239,22 +256,22 @@ module SQA
       tournament.max_by(&:fitness)
     end
 
-    # Single-point crossover: combine genes from two parents
+    # Uniform crossover: combine genes from two parents
+    # Each gene goes to child 1 from parent 1 (and child 2 from parent 2)
+    # with probability 0.5, otherwise the other way round.
     def crossover(parent_1, parent_2)
-      child_1_genes = {}
-      child_2_genes = {}
+      gene_names = @gene_constraints.keys
+      from_first = gene_names.map { rand < 0.5 }
 
-      @gene_constraints.each_key do |gene_name|
-        if rand < 0.5
-          child_1_genes[gene_name] = parent_1.genes[gene_name]
-          child_2_genes[gene_name] = parent_2.genes[gene_name]
-        else
-          child_1_genes[gene_name] = parent_2.genes[gene_name]
-          child_2_genes[gene_name] = parent_1.genes[gene_name]
-        end
+      [Individual.new(genes: inherit(gene_names, from_first, parent_1, parent_2)),
+       Individual.new(genes: inherit(gene_names, from_first, parent_2, parent_1))]
+    end
+
+    # Genes taken from +preferred+ where +from_preferred+ is true, else from +other+.
+    def inherit(gene_names, from_preferred, preferred, other)
+      gene_names.each_with_index.to_h do |gene_name, idx|
+        [gene_name, (from_preferred[idx] ? preferred : other).genes[gene_name]]
       end
-
-      [Individual.new(genes: child_1_genes), Individual.new(genes: child_2_genes)]
     end
 
     # Mutation: randomly change some genes

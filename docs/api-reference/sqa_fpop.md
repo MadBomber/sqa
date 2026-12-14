@@ -33,7 +33,52 @@ For each price point, looks ahead fpop periods and calculates:
     # => [[-5.0, 5.0], [-9.52, 4.76], [15.79, 15.79]]
     ```
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:44`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L44)
+    [`lib/sqa/fpop.rb:52`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L52)
+
+---
+
+### `.delta_range(prices, index, fpop)`
+
+[min, max] percentage change from prices[index] over the next +fpop+ prices.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `prices` | `Array<Float>` | Price series |
+    | `index` | `Integer` | Position of the reference price (not the last) |
+    | `fpop` | `Integer` | Future Period of Performance |
+!!! success "Returns"
+
+    **Type:** `Array<Float, Float>`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/fpop.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L68)
+
+---
+
+### `.percent_deltas(current_price, future_prices)`
+
+Percentage change from +current_price+ to each of +future_prices+.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `current_price` | `Float` | Reference price |
+    | `future_prices` | `Array<Float>` | Prices to compare against it |
+!!! success "Returns"
+
+    **Type:** `Array<Float>`
+
+    
+
+    Percentage deltas
+
+??? info "Source Location"
+    [`lib/sqa/fpop.rb:78`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L78)
 
 ---
 
@@ -75,13 +120,17 @@ Perform comprehensive FPL analysis with risk metrics and classification
     # }
     ```
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:85`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L85)
+    [`lib/sqa/fpop.rb:106`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L106)
 
 ---
 
 ### `.determine_direction(min_delta, max_delta)`
 
 Determine directional bias from min/max deltas
+
+A delta of exactly zero means the price touched (but did not cross)
+the current price, so a window that only rises is :UP and one that
+only falls is :DOWN. Only (0, 0) is :FLAT.
 
 !!! info "Parameters"
 
@@ -98,7 +147,7 @@ Determine directional bias from min/max deltas
     :UP, :DOWN, :UNCERTAIN, or :FLAT
 
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:108`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L108)
+    [`lib/sqa/fpop.rb:133`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L133)
 
 ---
 
@@ -121,7 +170,7 @@ Calculate average expected movement (magnitude)
     Average of min and max deltas
 
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:126`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L126)
+    [`lib/sqa/fpop.rb:143`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L143)
 
 ---
 
@@ -144,11 +193,11 @@ Build human-readable interpretation string
     Formatted interpretation
 
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:136`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L136)
+    [`lib/sqa/fpop.rb:153`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L153)
 
 ---
 
-### `.filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = [:UP, :DOWN, :UNCERTAIN, :FLAT])`
+### `.filter_by_quality(analysis, min_magnitude: = nil, max_risk: = nil, directions: = %i[UP DOWN UNCERTAIN FLAT]))`
 
 Filter FPL analysis results by criteria
 
@@ -181,7 +230,7 @@ Useful for finding high-quality trading opportunities
     )
     ```
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:163`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L163)
+    [`lib/sqa/fpop.rb:180`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L180)
 
 ---
 
@@ -203,7 +252,7 @@ Calculate risk-reward ratio for each analysis point
     Risk-reward ratios (magnitude / risk)
 
 ??? info "Source Location"
-    [`lib/sqa/fpop.rb:182`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L182)
+    [`lib/sqa/fpop.rb:199`](https://github.com/madbomber/sqa/blob/main/lib/sqa/fpop.rb#L199)
 
 ---
 

@@ -49,6 +49,12 @@ puts "Trend: #{sma_20.last > sma_50.last ? 'Bullish' : 'Bearish'}"
 ruby my_first_analysis.rb
 ```
 
+The first run downloads the full price history (from FMP when `FMP_API_KEY`
+is set, otherwise from the Yahoo Finance fallback) and stores it in
+`~/sqa_data/sqa.db`. Later runs read from that database and only ask for
+bars newer than the last one stored. Set `SQA.config.lazy_update = true`
+after `SQA.init` to work entirely from the stored data.
+
 Expected output:
 ```
 Loading AAPL data...

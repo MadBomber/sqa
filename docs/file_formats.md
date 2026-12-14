@@ -1,10 +1,23 @@
 # File Formats
 
-This document describes the CSV file formats used by SQA for data import and export.
+This document describes the file formats SQA uses for data import and export.
+
+SQA's own persistence is two SQLite databases in the data directory
+(`~/sqa_data` by default): `sqa.db` for market data (`SQA::Store.market`)
+and `portfolio.db` for portfolios and trades (`SQA::Store.portfolio`). The CSV
+formats below are for exchanging data with other tools and for importing
+pre-SQLite data.
 
 ## Portfolio CSV Formats
 
 The `SQA::Portfolio` class supports two CSV file formats for different purposes: positions (holdings) and trade history.
+
+To keep a portfolio between runs, save it to `portfolio.db` instead:
+
+```ruby
+SQA::Store.portfolio.save_portfolio(portfolio, as: 'My Paper Portfolio')
+portfolio = SQA::Store.portfolio.load_portfolio('My Paper Portfolio')
+```
 
 ### Portfolio Positions CSV
 
@@ -48,7 +61,7 @@ loaded_portfolio.position('AAPL').shares  # => 100
 
 **Notes:**
 - The CSV includes only current positions (open holdings)
-- Cash balance is NOT saved in the CSV (set via `initial_cash` parameter when loading)
+- Cash balance is NOT saved in the CSV; a loaded portfolio starts with zero cash (set it with `portfolio.cash = ...`)
 - Use this format for portfolio snapshots and position tracking
 
 ---
@@ -106,7 +119,9 @@ portfolio.save_trades_to_csv('trade_history.csv')
 
 ## Stock Data CSV Format
 
-Stock price and volume data is stored in CSV format with the following schema:
+Stock price and volume data is stored in the `prices` table of `sqa.db`. The
+same columns are used when a DataFrame is exported to CSV, and when a CSV is
+imported:
 
 **Schema:**
 
@@ -129,9 +144,11 @@ timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
 2023-01-05,127.13,127.77,124.76,125.02,124.33,80962700
 ```
 
-**Location:**
-- Stock CSV files are stored in `~/sqa_data/` by default (configurable via `SQA::Config`)
-- File naming convention: `{ticker}.csv` (e.g., `aapl.csv`, `msft.csv`)
+**Importing a CSV:**
+- Place it in the data directory (`~/sqa_data/` by default) named `{ticker}.csv` (e.g., `aapl.csv`)
+- The first time that ticker is loaded and `sqa.db` holds no prices for it, the file is imported into the store; the file is left untouched
+- Lowercase headers only: SQA's names above, or the short forms `date`, `open`, `high`, `low`, `close`, `adjusted_close`; a missing adjusted close falls back to the close
+- `SQA::Store::Importer.new(data_dir: '~/sqa_data').run` imports a whole legacy directory at once
 
 **Data Ordering:**
 - **CRITICAL:** Data MUST be in ascending chronological order (oldest first, newest last)
@@ -141,35 +158,38 @@ timestamp,open_price,high_price,low_price,close_price,adj_close_price,volume
 **Usage:**
 
 ```ruby
-# Stock data is automatically loaded/saved
+# Stock data is automatically loaded from / saved to sqa.db
 stock = SQA::Stock.new(ticker: 'AAPL')
-stock.df.to_csv('aapl_export.csv')  # Export to custom location
+stock.df.to_csv('aapl_export.csv')  # Export to a CSV file
 
-# Load from custom CSV
-df = SQA::DataFrame.load(source: 'path/to/custom.csv')
+# Load a DataFrame from a CSV file (does not touch the store)
+df = SQA::DataFrame.load(source: 'aapl_export.csv')
 ```
 
 **Notes:**
-- Data is automatically fetched from FMP (default), with Yahoo Finance fallback, on first load
-- Updates are appended and deduplicated using `concat_and_deduplicate!`
+- Data is automatically fetched from FMP (default), with Yahoo Finance and then Alpha Vantage as fallbacks, on first load
+- Later updates fetch only newer bars; the `(ticker, timestamp)` primary key absorbs any overlap
+- FMP has no adjusted close, so for FMP-sourced data `adj_close_price` equals `close_price`
 - Use `adj_close_price` for calculations that need to account for corporate actions
 
 ---
 
-## Stock Metadata JSON Format
+## Stock Metadata Format
 
-Stock metadata (company information) is stored in JSON format alongside CSV files.
+Stock metadata (company information) is stored in the `stocks` table of
+`sqa.db`: `ticker`, `name`, `exchange` and `source` as columns, with
+`overview` and `indicators` as JSON documents. `SQA::DataFrame::Data#to_json`
+produces the same shape, and a legacy `{ticker}.json` file in this shape is
+picked up by `SQA::Store::Importer`.
 
-**Location:** `~/sqa_data/{ticker}.json`
-
-**Example File (`aapl.json`):**
+**Example (`stock.data.to_json`):**
 
 ```json
 {
   "ticker": "aapl",
   "name": "Apple Inc.",
   "exchange": "NASDAQ",
-  "source": "alpha_vantage",
+  "source": "fmp",
   "indicators": {},
   "overview": {
     "symbol": "AAPL",
@@ -191,6 +211,9 @@ Stock metadata (company information) is stored in JSON format alongside CSV file
 
 **Usage:**
 
+The overview comes from Alpha Vantage's `OVERVIEW` call (when `AV_API_KEY`
+is set) and can be enriched from FMP with `stock.merge_fmp_overview`.
+
 ```ruby
 stock = SQA::Stock.new(ticker: 'AAPL')
 stock.data.overview['market_capitalization']  # => 2500000000000
@@ -211,7 +234,7 @@ overrides it. Bundled defaults live in `lib/sqa/config/defaults.yml`.
 data_dir: ~/sqa_data
 lazy_update: false
 log_level: info
-plotting_library: gnuplot
+plotting_library: gruff
 ```
 
 You can also load an **explicit** config file of any supported type
@@ -225,24 +248,35 @@ followed by `config.from_file`, and write the current config back out with
 data_dir = "~/sqa_data"
 lazy_update = false
 log_level = "info"
-plotting_library = "gnuplot"
+plotting_library = "gruff"
 ```
 
 **Available Configuration Options:**
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `data_dir` | String | `~/sqa_data` | Directory for storing stock data files |
-| `lazy_update` | Boolean | `false` | If true, skip automatic data updates |
-| `log_level` | Symbol | `:info` | Logging level (`:debug`, `:info`, `:warn`, `:error`) |
-| `plotting_library` | Symbol | `:gnuplot` | Plotting library to use |
+| `data_dir` | String | `~/sqa_data` | Directory holding the SQLite databases |
+| `database_filename` | String | `sqa.db` | Market database, relative to `data_dir` |
+| `portfolio_database_filename` | String | `portfolio.db` | Portfolio database, relative to `data_dir` |
+| `lazy_update` | Boolean | `false` | If true, never ask a source for new bars when data is stored |
+| `price_recheck_minutes` | Integer | `30` | Minutes before asking a source again about a ticker (0 disables) |
+| `portfolio_filename` | String | `portfolio.csv` | Positions CSV name for import/export |
+| `trades_filename` | String | `trades.csv` | Trades CSV name for import/export |
+| `log_level` | Symbol | `:info` | Logging level (`:debug`, `:info`, `:warn`, `:error`, `:fatal`) |
+| `debug` | Boolean | `false` | Enable debug mode |
+| `verbose` | Boolean | `false` | Enable verbose output |
+| `plotting_library` | Symbol | `:gruff` | Plotting library to use |
+
+Each option can also be set with an `SQA_`-prefixed environment variable
+(e.g. `SQA_DATA_DIR`, `SQA_LAZY_UPDATE`).
 
 **Usage:**
 
 ```ruby
-# Load custom configuration
-config = SQA::Config.new(data_dir: '/path/to/data', lazy_update: true)
-SQA.init(config)
+# Adjust configuration at runtime, after SQA.init
+SQA.init
+SQA.config.data_dir    = '/path/to/data'
+SQA.config.lazy_update = true
 ```
 
 ---

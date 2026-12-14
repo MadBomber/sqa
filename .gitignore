@@ -1,3 +1,4 @@
+notes/
 *_output.txt
 site/
 Gemfile.lock
@@ -16,8 +17,9 @@ temp.*
 # Local cross-repo dev lockfile (Gemfile.local)
 /Gemfile.local.lock
 
-# Optional local Yahoo Finance data cache for examples/09_dividend_quality_screener.rb
-/examples/.yahoo_cache/
-
-# Output of examples/download_prices.rb
-examples/*.csv
+# The examples point SQA's data_dir at examples/ -- ignore the store's side files
+# and anything the examples write there (sqa-example.db itself is tracked)
+/examples/sqa-example.db-wal
+/examples/sqa-example.db-shm
+/examples/portfolio-example.db*
+/examples/sectors/

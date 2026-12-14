@@ -37,9 +37,73 @@ module SQA
       communications: %w[META NFLX DIS CMCSA T VZ]
     }.freeze
 
+    # A blackboard query: facts of one type whose attributes include every
+    # key/value pair of +pattern+.
+    FactQuery = Data.define(:type, :pattern) do
+      # @param fact [KBS::Fact]
+      # @return [Boolean]
+      def matches?(fact)
+        fact.type == type && fact.attributes.values_at(*pattern.keys) == pattern.values
+      end
+    end
+
+    # Builders for the rules and fact attribute hashes of sector blackboards.
+    module Builders
+      module_function
+
+      # Attributes of a :pattern_discovered fact.
+      def pattern_discovered(sector, ticker, pattern, pattern_id)
+        {
+          ticker: ticker,
+          pattern_id: pattern_id,
+          conditions: pattern.conditions,
+          frequency: pattern.frequency,
+          avg_gain: pattern.avg_gain,
+          sector: sector
+        }
+      end
+
+      # Attributes of a :sector_pattern fact from a common-pattern summary.
+      def sector_pattern(sector, summary)
+        stocks = summary[:stocks]
+        {
+          sector: sector,
+          conditions: summary[:conditions],
+          stock_count: stocks.size,
+          stocks: stocks,
+          avg_frequency: summary[:avg_frequency],
+          avg_gain: summary[:avg_gain]
+        }
+      end
+
+      # Rule matching a sector's registered stocks with their discovered
+      # patterns (its action is NO_OP_ACTION for now).
+      def strength_rule(sector)
+        rule = KBS::Rule.new("#{sector}_strength_detection")
+        rule.conditions = [
+          KBS::Condition.new(:stock_registered, { sector: sector }),
+          KBS::Condition.new(:pattern_discovered, { sector: sector })
+        ]
+        # Could add logic here to assert derived facts
+        rule.action = NO_OP_ACTION
+        rule
+      end
+    end
+
+    # Action of the sector strength rule; it only records the match for now.
+    NO_OP_ACTION = ->(_facts, _bindings) {}
+
     attr_reader :blackboards, :stocks_by_sector
 
-    def initialize(db_dir: '/tmp/sqa_sectors')
+    # Where the per-sector KBS blackboard databases live unless a caller says
+    # otherwise: a `sectors/` directory beside sqa.db and portfolio.db, so they
+    # follow SQA_DATA_DIR like every other SQA database.
+    #
+    # @return [String]
+    def self.default_db_dir = (SQA.data_dir + 'sectors').to_s
+
+    # @param db_dir [String, Pathname] Directory for the `<sector>.db` files
+    def initialize(db_dir: self.class.default_db_dir)
       @blackboards = {}
       @stocks_by_sector = Hash.new { |h, k| h[k] = [] }
       @db_dir = db_dir
@@ -86,52 +150,12 @@ module SQA
     def discover_sector_patterns(sector, stocks, **)
       validate_sector!(sector)
 
-      kb = @blackboards[sector]
-      all_patterns = []
-
       debug_me "Discovering patterns for #{sector.to_s.upcase} sector - #{stocks.size} stocks"
 
-      # Discover patterns for each stock
-      stocks.each do |stock|
-        ticker = stock.ticker
-        debug_me "Analyzing #{ticker}..."
+      all_patterns = stocks.flat_map { |stock| discover_stock_patterns(sector, stock, **) }
 
-        generator = SQA::StrategyGenerator.new(stock: stock, **)
-        patterns = generator.discover_patterns
-
-        # Assert pattern facts in blackboard
-        patterns.each_with_index do |pattern, i|
-          kb.add_fact(:pattern_discovered, {
-            ticker: ticker,
-            pattern_id: "#{ticker}_#{i}",
-            conditions: pattern.conditions,
-            frequency: pattern.frequency,
-            avg_gain: pattern.avg_gain,
-            sector: sector
-          })
-
-          all_patterns << {
-            ticker: ticker,
-            pattern: pattern,
-            sector: sector
-          }
-        end
-      end
-
-      # Detect sector-wide patterns (patterns that appear in multiple stocks)
-      sector_patterns = find_common_patterns(all_patterns)
-
-      # Assert sector-wide patterns
-      sector_patterns.each do |sp|
-        kb.add_fact(:sector_pattern, {
-          sector: sector,
-          conditions: sp[:conditions],
-          stock_count: sp[:stocks].size,
-          stocks: sp[:stocks],
-          avg_frequency: sp[:avg_frequency],
-          avg_gain: sp[:avg_gain]
-        })
-      end
+      # Detect and assert sector-wide patterns (patterns that appear in multiple stocks)
+      sector_patterns = assert_sector_patterns(sector, find_common_patterns(all_patterns))
 
       debug_me "Sector Analysis Complete - #{all_patterns.size} individual, #{sector_patterns.size} sector-wide patterns"
 
@@ -147,38 +171,20 @@ module SQA
     def detect_sector_regime(sector, stocks)
       validate_sector!(sector)
 
-      kb = @blackboards[sector]
-
       # Detect regime for each stock
-      regimes = stocks.map do |stock|
-        SQA::MarketRegime.detect(stock)
-      end
+      regimes = stocks.map { |stock| SQA::MarketRegime.detect(stock) }
+      consensus_regime = consensus_regime(regimes)
+      sector_strength = sector_strength(regimes, stocks.size)
 
-      # Determine consensus regime
-      regime_counts = regimes.group_by { |r| r[:type] }.transform_values(&:size)
-      consensus_regime = regime_counts.max_by { |_k, v| v }&.first
+      assert_sector_regime(sector, consensus_regime, sector_strength)
 
-      # Calculate sector strength (% of stocks in bull regime)
-      bull_count = regimes.count { |r| r[:type] == :bull }
-      sector_strength = (bull_count.to_f / stocks.size * 100).round(2)
-
-      result = {
+      {
         sector: sector,
         consensus_regime: consensus_regime,
         sector_strength: sector_strength,
         stock_regimes: regimes,
         detected_at: Time.now
       }
-
-      # Assert sector regime fact
-      kb.add_fact(:sector_regime, {
-        sector: sector,
-        regime: consensus_regime,
-        strength: sector_strength,
-        timestamp: Time.now.to_i
-      })
-
-      result
     end
 
     # Query sector blackboard
@@ -189,11 +195,8 @@ module SQA
     # @return [Array<KBS::Fact>] Matching facts
     #
     def query_sector(sector, fact_type, pattern = {})
-      kb = @blackboards[sector]
-      kb.working_memory.facts.select do |fact|
-        next false unless fact.type == fact_type
-        pattern.all? { |key, value| fact.attributes[key] == value }
-      end
+      query = FactQuery.new(fact_type, pattern)
+      @blackboards[sector].working_memory.facts.select { |fact| query.matches?(fact) }
     end
 
     # Print sector summary
@@ -219,6 +222,50 @@ module SQA
     end
 
     private
+
+    # Run pattern discovery for one stock, asserting each pattern in the
+    # sector blackboard.
+    #
+    # @return [Array<Hash>] { ticker:, pattern:, sector: } per pattern
+    def discover_stock_patterns(sector, stock, **)
+      ticker = stock.ticker
+      debug_me "Analyzing #{ticker}..."
+
+      patterns = SQA::StrategyGenerator.new(stock: stock, **).discover_patterns
+      patterns.each_with_index.map do |pattern, i|
+        @blackboards[sector].add_fact(:pattern_discovered,
+                                      Builders.pattern_discovered(sector, ticker, pattern, "#{ticker}_#{i}"))
+        { ticker: ticker, pattern: pattern, sector: sector }
+      end
+    end
+
+    # Assert each common-pattern summary as a :sector_pattern fact.
+    # @return [Array<Hash>] summaries
+    def assert_sector_patterns(sector, summaries)
+      kb = @blackboards[sector]
+      summaries.each { |summary| kb.add_fact(:sector_pattern, Builders.sector_pattern(sector, summary)) }
+    end
+
+    # Assert the sector regime fact.
+    def assert_sector_regime(sector, regime, strength)
+      @blackboards[sector].add_fact(:sector_regime, {
+        sector: sector,
+        regime: regime,
+        strength: strength,
+        timestamp: Time.now.to_i
+      })
+    end
+
+    # The most common regime type, or nil when there are no regimes.
+    def consensus_regime(regimes)
+      regimes.map { |regime| regime[:type] }.tally.max_by { |_type, count| count }&.first
+    end
+
+    # Percent of +stock_count+ stocks in a bull regime, rounded to 2 places.
+    def sector_strength(regimes, stock_count)
+      bull_count = regimes.count { |regime| regime[:type] == :bull }
+      (bull_count.to_f / stock_count * 100).round(2)
+    end
 
     # Raises unless the sector is one of the known SECTORS.
     def validate_sector!(sector)
@@ -252,11 +299,16 @@ module SQA
       return unless pattern_facts.any?
 
       puts "\nSector-Wide Patterns: #{pattern_facts.size}"
-      pattern_facts.first(3).each_with_index do |fact, i|
-        puts "  #{i + 1}. Conditions: #{fact[:conditions]}"
-        puts "     Stocks: #{fact[:stocks].join(', ')}"
-        puts "     Avg Gain: #{fact[:avg_gain].round(2)}%"
-      end
+      pattern_facts.first(3).each_with_index { |fact, i| puts pattern_summary(fact, i + 1) }
+    end
+
+    # Three-line summary of a :sector_pattern fact, numbered +rank+.
+    def pattern_summary(fact, rank)
+      [
+        "  #{rank}. Conditions: #{fact[:conditions]}",
+        "     Stocks: #{fact[:stocks].join(', ')}",
+        "     Avg Gain: #{fact[:avg_gain].round(2)}%"
+      ].join("\n")
     end
 
     # Initialize KBS blackboard for a sector
@@ -272,21 +324,7 @@ module SQA
 
     # Define rules for sector analysis
     def define_sector_rules(sector)
-      kb = @blackboards[sector]
-
-      # Rule: Detect sector strength
-      rule = KBS::Rule.new("#{sector}_strength_detection") do |r|
-        r.conditions = [
-          KBS::Condition.new(:stock_registered, { sector: sector }),
-          KBS::Condition.new(:pattern_discovered, { sector: sector })
-        ]
-
-        r.action = lambda do |facts, bindings|
-          # Could add logic here to assert derived facts
-        end
-      end
-
-      kb.add_rule(rule)
+      @blackboards[sector].add_rule(Builders.strength_rule(sector))
     end
 
     # Find patterns common across multiple stocks
@@ -299,16 +337,19 @@ module SQA
       # Find groups with multiple stocks
       common = grouped.select { |_conditions, group| group.size >= 2 }
 
-      common.map do |conditions, group|
-        patterns = group.map { |entry| entry[:pattern] }
-        size     = group.size.to_f
-        {
-          conditions: conditions,
-          stocks: group.map { |entry| entry[:ticker] }.uniq,
-          avg_frequency: patterns.sum(&:frequency) / size,
-          avg_gain: patterns.sum(&:avg_gain) / size
-        }
-      end
+      common.map { |conditions, group| common_pattern_summary(conditions, group) }
+    end
+
+    # Summary of one group of entries sharing +conditions+.
+    def common_pattern_summary(conditions, group)
+      patterns = group.map { |entry| entry[:pattern] }
+      size     = group.size.to_f
+      {
+        conditions: conditions,
+        stocks: group.map { |entry| entry[:ticker] }.uniq,
+        avg_frequency: patterns.sum(&:frequency) / size,
+        avg_gain: patterns.sum(&:avg_gain) / size
+      }
     end
   end
 end

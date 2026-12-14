@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require 'date'
+require 'ostruct'
 require_relative 'portfolio'
 
 class SQA::Backtest
@@ -14,18 +15,15 @@ class SQA::Backtest
                   :average_win, :average_loss, :profit_factor,
                   :start_date, :end_date, :initial_capital, :final_value
 
+    # Every metric starts at zero until a run fills it in.
+    ZERO_METRICS = {
+      total_return: 0.0, annualized_return: 0.0, sharpe_ratio: 0.0, max_drawdown: 0.0,
+      total_trades: 0, winning_trades: 0, losing_trades: 0, win_rate: 0.0,
+      average_win: 0.0, average_loss: 0.0, profit_factor: 0.0
+    }.freeze
+
     def initialize
-      @total_return = 0.0
-      @annualized_return = 0.0
-      @sharpe_ratio = 0.0
-      @max_drawdown = 0.0
-      @total_trades = 0
-      @winning_trades = 0
-      @losing_trades = 0
-      @win_rate = 0.0
-      @average_win = 0.0
-      @average_loss = 0.0
-      @profit_factor = 0.0
+      ZERO_METRICS.each { |metric, zero| public_send("#{metric}=", zero) }
     end
 
     def to_h
@@ -74,9 +72,120 @@ class SQA::Backtest
     end
   end
 
+  # Value objects one run is built from.
+  module Parts
+    # One bar's price for the traded ticker.
+    Quote = Data.define(:ticker, :price, :date) do
+      # The prices argument SQA::Portfolio#value expects.
+      def mark = { ticker => price }
+
+      # Keyword arguments for SQA::Portfolio#buy / #sell of `shares` at this bar.
+      def order(shares) = { shares: shares, price: price, date: date }
+
+      # An equity-curve entry for this bar.
+      def point(value) = { date: date, value: value, price: price }
+    end
+
+    # The price series one run walks over, oldest first.
+    Tape = Data.define(:timestamps, :prices, :ticker) do
+      def self.from(stock)
+        data = stock.df.data
+        new(timestamps: data["timestamp"].to_a, prices: data["adj_close_price"].to_a, ticker: stock.ticker.upcase)
+      end
+
+      # Bar indices whose dates fall inside [start_date, end_date].
+      def index_range(start_date, end_date)
+        start_idx = timestamps.index { |t| Date.parse(t) >= start_date } || 0
+        end_idx   = timestamps.rindex { |t| Date.parse(t) <= end_date } || (timestamps.length - 1)
+        start_idx..end_idx
+      end
+
+      def quote(index) = Quote.new(ticker: ticker, price: prices[index], date: Date.parse(timestamps[index]))
+
+      # Prices up to and including bar `index`.
+      def history(index) = prices[0..index]
+    end
+
+    # How much cash each buy commits: all of it (:all_cash) or a fraction,
+    # net of the per-trade commission.
+    Sizing = Data.define(:commission, :position_size) do
+      # Whole shares a buy at `price` would take out of `cash`.
+      def shares(cash, price)
+        budget = position_size == :all_cash ? cash : cash * position_size
+        ((budget - commission) / price).floor
+      end
+
+      # True when at least one share, plus commission, fits in `cash`.
+      def affordable?(cash, price)
+        count = shares(cash, price)
+        count.positive? && ((count * price) + commission) <= cash
+      end
+    end
+  end
+
+  # Performance and trade statistics, as plain functions of their inputs.
+  module Metrics
+    module_function
+
+    # Annualized Sharpe of daily `returns` (risk-free rate 0); 0.0 when they do not vary.
+    def sharpe(returns)
+      return 0.0 unless varies?(returns)
+
+      avg_return = mean(returns)
+      std_dev = Math.sqrt(mean(returns.map { |r| (r - avg_return)**2 }))
+      std_dev.positive? ? (avg_return / std_dev) * Math.sqrt(252) : 0.0
+    end
+
+    def mean(values) = values.sum / values.size
+
+    # True when there are returns and not all of them are zero.
+    def varies?(returns) = returns.any? && returns.map { |r| r**2 }.sum.positive?
+
+    # Fractional change from each value to the next.
+    def period_returns(values) = values.each_cons(2).map { |before, after| (after - before) / before }
+
+    # P&L per completed trade, matching buys with sells by order.
+    def round_trip_pls(trades)
+      buys = with_action(trades, :buy)
+      with_action(trades, :sell).first(buys.size).zip(buys).map { |sell, buy| round_trip_pl(buy, sell) }
+    end
+
+    def with_action(trades, action) = trades.select { |trade| trade.action == action }
+
+    # Profit or loss of one buy/sell pair, after both commissions.
+    def round_trip_pl(buy, sell) = ((sell.price - buy.price) * sell.shares) - sell.commission - buy.commission
+
+    # Win/loss counts, win rate, average win and loss, and profit factor of
+    # completed-trade P&Ls (at least one).
+    # @return [Hash{Symbol => Numeric}] keyed by Results attribute
+    def trade_statistics(trade_pls)
+      winning = trade_pls.select(&:positive?)
+      losing  = trade_pls.select(&:negative?)
+      { winning_trades: winning.size, losing_trades: losing.size, win_rate: winning.size.to_f / trade_pls.size,
+        average_win: average(winning), average_loss: average(losing),
+        profit_factor: profit_factor(winning.sum, losing.sum.abs) }
+    end
+
+    def average(values) = values.any? ? values.sum / values.size : 0.0
+
+    # Gross wins over gross losses; infinite with wins and no losses.
+    def profit_factor(total_wins, total_losses)
+      return total_wins / total_losses if total_losses.positive?
+
+      total_wins.positive? ? Float::INFINITY : 0.0
+    end
+  end
+
+  # Which end of the stock's timestamps a missing start/end date defaults to.
+  DEFAULT_DATE_EDGES = { start_date: :first, end_date: :last }.freeze
+
+  # Signal => the private method that acts on it; anything else holds.
+  SIGNAL_HANDLERS = { buy: :enter_long, sell: :exit_long }.freeze
+
   # Initialize a backtest
   # @param stock [SQA::Stock] Stock to backtest
-  # @param strategy [SQA::Strategy, Proc] Strategy or callable that returns :buy, :sell, or :hold
+  # @param strategy [SQA::Strategy, Class, #call] An SQA::Strategy instance, a strategy class
+  #   responding to .trade, or a callable given the price history; each returns :buy, :sell, or :hold
   # @param start_date [Date, String] Start date for backtest
   # @param end_date [Date, String] End date for backtest
   # @param initial_capital [Float] Starting capital
@@ -86,14 +195,11 @@ class SQA::Backtest
                  initial_capital: 10_000.0, commission: 0.0, position_size: :all_cash)
     @stock = stock
     @strategy = strategy
-    @start_date = start_date ? Date.parse(start_date.to_s) : Date.parse(stock.df["timestamp"].first)
-    @end_date = end_date ? Date.parse(end_date.to_s) : Date.parse(stock.df["timestamp"].last)
+    @start_date, @end_date = backtest_dates(stock, { start_date: start_date, end_date: end_date }.compact)
     @initial_capital = initial_capital
-    @commission = commission
-    @position_size = position_size
-
+    @sizing = Parts::Sizing.new(commission: commission, position_size: position_size)
     @portfolio = SQA::Portfolio.new(initial_cash: initial_capital, commission: commission)
-    @equity_curve = []  # Track portfolio value over time
+    @equity_curve = [] # Track portfolio value over time
     @results = Results.new
   end
 
@@ -132,15 +238,10 @@ class SQA::Backtest
   #   end
   #
   def run
-    df = @stock.df.data
-    timestamps = df["timestamp"].to_a
-    start_idx, end_idx = backtest_index_range(timestamps)
-
-    prices = df["adj_close_price"].to_a
-    ticker = @stock.ticker.upcase
-
-    final_position = simulate_trading_days(start_idx, end_idx, timestamps, prices, ticker)
-    close_open_position(final_position, end_idx, timestamps, prices, ticker)
+    tape  = Parts::Tape.from(@stock)
+    range = tape.index_range(@start_date, @end_date)
+    final_position = range.reduce(nil) { |position, index| trade_day(position, index, tape) }
+    exit_long(final_position, tape.quote(range.end)) # close any open position at the end of the window
 
     calculate_results
 
@@ -149,139 +250,97 @@ class SQA::Backtest
 
   private
 
-  # Resolve the [start_idx, end_idx] range within `timestamps` that falls
-  # inside the configured backtest start/end dates.
-  def backtest_index_range(timestamps)
-    start_idx = timestamps.index { |t| Date.parse(t) >= @start_date } || 0
-    end_idx = timestamps.rindex { |t| Date.parse(t) <= @end_date } || (timestamps.length - 1)
-
-    [start_idx, end_idx]
+  # [start_date, end_date] as Dates; a date missing from `given` defaults to
+  # the stock's first / last timestamp.
+  def backtest_dates(stock, given)
+    DEFAULT_DATE_EDGES.map do |key, edge|
+      Date.parse(given.fetch(key) { stock.df["timestamp"].public_send(edge) }.to_s)
+    end
   end
 
-  # Walk each trading day in range, generating a signal and executing
-  # buy/sell trades, recording the equity curve as we go.
-  # @return [Symbol, nil] the position held (:long or nil) after the last day
-  def simulate_trading_days(start_idx, end_idx, timestamps, prices, ticker)
-    current_position = nil
-
-    (start_idx..end_idx).each do |i|
-      date = Date.parse(timestamps[i])
-      price = prices[i]
-      historical_prices = prices[0..i]
-
-      signal = generate_signal(historical_prices)
-      current_position = execute_signal(signal, current_position, ticker, price, date)
-
-      current_value = @portfolio.value(ticker => price)
-      @equity_curve << { date: date, value: current_value, price: price }
-    end
-
-    current_position
+  # Generate a signal on bar `index`, act on it and record the equity.
+  # @return [Symbol, nil] the position held (:long or nil) after the bar
+  def trade_day(position, index, tape)
+    quote    = tape.quote(index)
+    position = execute_signal(generate_signal(tape.history(index)), position, quote)
+    @equity_curve << quote.point(@portfolio.value(quote.mark))
+    position
   end
 
   # Execute a buy or sell for the given signal/current position; returns
   # the resulting position (:long or nil).
-  def execute_signal(signal, current_position, ticker, price, date)
-    case signal
-    when :buy
-      if current_position.nil? && can_buy?(price)
-        shares = calculate_shares_to_buy(price)
-        @portfolio.buy(ticker, shares: shares, price: price, date: date)
-        :long
-      else
-        current_position
-      end
-    when :sell
-      if current_position == :long
-        pos = @portfolio.position(ticker)
-        @portfolio.sell(ticker, shares: pos.shares, price: price, date: date) if pos
-        nil
-      else
-        current_position
-      end
-    else
-      current_position
-    end
+  def execute_signal(signal, current_position, quote)
+    handler = SIGNAL_HANDLERS[signal]
+    handler ? send(handler, current_position, quote) : current_position
   end
 
-  # Close any open long position at the end of the backtest window
-  def close_open_position(final_position, end_idx, timestamps, prices, ticker)
-    return unless final_position == :long
+  # Buy when flat and affordable. @return [Symbol, nil] the resulting position
+  def enter_long(position, quote)
+    cash  = @portfolio.cash
+    price = quote.price
+    return position unless position.nil? && @sizing.affordable?(cash, price)
 
-    final_price = prices[end_idx]
-    final_date = Date.parse(timestamps[end_idx])
-    pos = @portfolio.position(ticker)
-    @portfolio.sell(ticker, shares: pos.shares, price: final_price, date: final_date) if pos
+    @portfolio.buy(quote.ticker, **quote.order(@sizing.shares(cash, price)))
+    :long
+  end
+
+  # Sell the whole holding when long. @return [Symbol, nil] the resulting position
+  def exit_long(position, quote)
+    return position unless position == :long
+
+    ticker = quote.ticker
+    held   = @portfolio.position(ticker)
+    @portfolio.sell(ticker, **quote.order(held.shares)) if held
+    nil
+  end
+
+  # A strategy's #execute returns one signal per sub-strategy (SQA::Strategy)
+  # or a single signal (SQA::Strategy::KBS). Either way, take the first.
+  # @param signals [Array<Symbol>, Symbol, nil]
+  # @return [Symbol] :buy, :sell, or :hold
+  def primary_signal(signals)
+    Array(signals).first || :hold
   end
 
   # Generate trading signal from strategy
   # @param historical_prices [Array<Float>] Price history
   # @return [Symbol] :buy, :sell, or :hold
   def generate_signal(historical_prices)
-    length = historical_prices.length
-
     if @strategy.respond_to?(:execute)
       # SQA::Strategy object
-      require 'ostruct'
-
-      # Calculate indicators for strategy
-      vector = OpenStruct.new
-      vector.prices = historical_prices
-
-      # Add common indicators if we have enough data
-      if length >= 14
-        vector.rsi = SQAI.rsi(historical_prices, period: 14).last rescue nil
-      end
-
-      if length >= 20
-        vector.sma_20 = SQAI.sma(historical_prices, period: 20).last rescue nil
-      end
-
-      if length >= 50
-        vector.sma_50 = SQAI.sma(historical_prices, period: 50).last rescue nil
-      end
-
-      signals = @strategy.execute(vector)
-      signals.first || :hold
+      primary_signal(@strategy.execute(indicator_vector(historical_prices)))
     elsif @strategy.respond_to?(:call)
       # Proc or lambda
       @strategy.call(historical_prices)
     elsif @strategy.respond_to?(:trade)
       # Strategy class
-      require 'ostruct'
-      vector = OpenStruct.new(prices: historical_prices)
-
-      if length >= 14
-        vector.rsi = SQAI.rsi(historical_prices, period: 14).last rescue nil
-      end
-
-      @strategy.trade(vector)
+      @strategy.trade(rsi_vector(historical_prices))
     else
       :hold
     end
   end
 
-  # Check if we can afford to buy at given price
-  # @param price [Float] Stock price
-  # @return [Boolean] True if we can buy
-  def can_buy?(price)
-    shares = calculate_shares_to_buy(price)
-    shares.positive? && ((shares * price) + @commission) <= @portfolio.cash
+  # Vector for a SQA::Strategy: prices plus RSI(14), SMA(20) and SMA(50)
+  # when there is enough data for each.
+  def indicator_vector(prices)
+    rsi_vector(prices).tap do |vector|
+      add_indicator(vector, :sma_20, :sma, 20)
+      add_indicator(vector, :sma_50, :sma, 50)
+    end
   end
 
-  # Calculate how many shares to buy
-  # @param price [Float] Stock price
-  # @return [Integer] Number of shares
-  def calculate_shares_to_buy(price)
-    if @position_size == :all_cash
-      # Use all available cash
-      max_shares = (@portfolio.cash - @commission) / price
-    else
-      # Use fraction of portfolio
-      capital_to_use = @portfolio.cash * @position_size
-      max_shares = (capital_to_use - @commission) / price
-    end
-    max_shares.floor
+  # Vector for a strategy class: prices plus RSI(14) when there is enough data.
+  def rsi_vector(prices)
+    OpenStruct.new(prices: prices).tap { |vector| add_indicator(vector, :rsi, :rsi, 14) }
+  end
+
+  # Set `field` to the latest SQAI `indicator` value over `period` bars,
+  # unless the vector holds fewer prices than that. A failing indicator gives nil.
+  def add_indicator(vector, field, indicator, period)
+    prices = vector.prices
+    return if prices.length < period
+
+    vector[field] = SQAI.public_send(indicator, prices, period: period).last rescue nil
   end
 
   # Calculate backtest results and metrics
@@ -313,26 +372,14 @@ class SQA::Backtest
   end
 
   # Sharpe ratio (simplified - assumes risk-free rate of 0)
-  def calculate_sharpe_ratio
-    returns = calculate_daily_returns
-    return 0.0 unless returns.any? && returns.map { |r| r**2 }.sum.positive?
-
-    avg_return = returns.sum / returns.size
-    std_dev = Math.sqrt(returns.map { |r| (r - avg_return)**2 }.sum / returns.size)
-    std_dev.positive? ? (avg_return / std_dev) * Math.sqrt(252) : 0.0
-  end
+  def calculate_sharpe_ratio = Metrics.sharpe(calculate_daily_returns)
 
   # Calculate daily returns from equity curve
   # @return [Array<Float>] Array of daily returns
-  def calculate_daily_returns
-    returns = []
-    @equity_curve.each_cons(2) do |prev, curr|
-      returns << ((curr[:value] - prev[:value]) / prev[:value])
-    end
-    returns
-  end
+  def calculate_daily_returns = Metrics.period_returns(@equity_curve.map { |point| point[:value] })
 
   # Calculate maximum drawdown
+
   # @return [Float] Maximum drawdown as decimal
   def calculate_max_drawdown
     peak = @equity_curve.first[:value]
@@ -356,45 +403,12 @@ class SQA::Backtest
     trades = @portfolio.trade_history
     @results.total_trades = trades.count { |t| t.action == :sell }
 
-    trade_pls = matched_trade_profit_and_losses(trades)
+    trade_pls = Metrics.round_trip_pls(trades)
     apply_trade_statistics(trade_pls) if trade_pls.any?
-  end
-
-  # Match buys with sells (by order) to calculate P&L per completed trade
-  def matched_trade_profit_and_losses(trades)
-    buy_trades = trades.select { |t| t.action == :buy }
-    sell_trades = trades.select { |t| t.action == :sell }
-
-    trade_pls = []
-    sell_trades.each_with_index do |sell, i|
-      next unless i < buy_trades.size
-
-      buy = buy_trades[i]
-      trade_pls << (((sell.price - buy.price) * sell.shares) - sell.commission - buy.commission)
-    end
-
-    trade_pls
   end
 
   # Populate win/loss counts, rates, averages, and profit factor on @results
   def apply_trade_statistics(trade_pls)
-    winning = trade_pls.select(&:positive?)
-    losing = trade_pls.select(&:negative?)
-    win_count = winning.size
-
-    @results.winning_trades = win_count
-    @results.losing_trades = losing.size
-    @results.win_rate = win_count.to_f / trade_pls.size
-    @results.average_win = winning.any? ? winning.sum / win_count : 0.0
-    @results.average_loss = losing.any? ? losing.sum / losing.size : 0.0
-
-    total_wins = winning.sum
-    total_losses = losing.sum.abs
-    @results.profit_factor =
-      if total_losses.positive?
-        total_wins / total_losses
-      else
-        total_wins.positive? ? Float::INFINITY : 0.0
-      end
+    Metrics.trade_statistics(trade_pls).each { |metric, value| @results.public_send("#{metric}=", value) }
   end
 end

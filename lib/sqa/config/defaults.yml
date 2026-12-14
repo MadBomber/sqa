@@ -32,6 +32,10 @@ defaults:
   verbose: false
   plotting_library: :gruff
   lazy_update: false
+  # Minutes before SQA::Stock asks a price source again for a ticker it
+  # already checked. Stops repeated calls (and separate programs sharing
+  # sqa.db) from re-asking for a bar that is not published yet. 0 disables.
+  price_recheck_minutes: 30
 
 development:
 

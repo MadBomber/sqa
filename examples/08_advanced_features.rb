@@ -9,7 +9,9 @@
 ##  By:   Dewayne VanHoozer (dvanhoozer@gmail.com)
 #
 
-require_relative 'local_libs'
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 require 'ostruct'
 
@@ -19,6 +21,13 @@ puts "=" * 70
 
 # Initialize SQA
 SQA.init
+
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
 
 #############################################################
 ## Example 1: Risk Management

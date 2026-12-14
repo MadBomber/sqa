@@ -1,8 +1,8 @@
 # libsvm File Format
 
-This file format is used by rumale.
+This file format is used by rumale. Neither rumale nor libsvm files are used by SQA itself (rumale is not a dependency); this note describes how to prepare data for such a tool.
 
-We're choosing the "Adj Close" column as the one that we want to predict.
+We're choosing the "Adj Close" column as the one that we want to predict. The script below reads a CSV with Yahoo-style headers (`Date`, `Adj Close`, ...). A CSV written by SQA (`stock.df.to_csv(path)`) uses SQA's column names instead (`timestamp`, `adj_close_price`, ...), so change the two names accordingly.
 
 The libsvm file format is simple.  All values are numeric.
 

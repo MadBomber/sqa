@@ -18,7 +18,7 @@ rescue LoadError, Fiddle::DLError => e
       raise "Technical indicators require TA-Lib to be installed. Please install libta-lib system library. Visit: http://ta-lib.org/hdr_dw.html"
     end
 
-    def self.respond_to_missing?(_method, _include_private = false)
+    def self.respond_to_missing?(*)
       false
     end
   end

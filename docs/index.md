@@ -7,9 +7,9 @@
   <div style="flex: 1;">
     <h2 style="margin-top: 0;">Key Features</h2>
     <ul>
-      <li><strong>High Performance</strong> - Rust-backed Polars DataFrames (30x faster)</li>
+      <li><strong>Pure-Ruby DataFrames</strong> - Immutable columnar tables, no native extension</li>
       <li><strong>150+ Technical Indicators</strong> - TA-Lib integration via sqa-tai</li>
-      <li><strong>13+ Trading Strategies</strong> - RSI, MACD, Bollinger Bands, and more</li>
+      <li><strong>12 Trading Strategies</strong> - RSI, MACD, Bollinger Bands, and more</li>
       <li><strong>Portfolio Management</strong> - Track positions, P&L, commissions</li>
       <li><strong>Backtesting Framework</strong> - Comprehensive performance metrics</li>
       <li><strong>Real-Time Streaming</strong> - Live price data with callbacks</li>
@@ -25,20 +25,21 @@
 
 ## Welcome to SQA
 
-**SQA (Stock Qualitative Analysis)** is an educational Ruby library designed for stock market technical analysis and trading strategy development. Built with high-performance data structures and seamlessly integrated with TA-Lib, SQA provides a comprehensive toolkit for analyzing historical stock data, implementing trading strategies, and backtesting your ideas.
+**SQA (Stock Qualitative Analysis)** is an educational Ruby library designed for stock market technical analysis and trading strategy development. Built on a pure-Ruby columnar DataFrame and a local SQLite price store, and integrated with TA-Lib, SQA provides a comprehensive toolkit for analyzing historical stock data, implementing trading strategies, and backtesting your ideas.
 
 !!! warning "Educational Purpose Only"
     SQA is designed for **educational purposes** only. It should not be used for actual trading without extensive testing and professional financial advice. Trading stocks involves substantial risk of loss.
 
 ## Why SQA?
 
-### :zap: High Performance
-- **Polars DataFrames**: Rust-backed data structures providing 30x faster operations than pure Ruby
+### :zap: Simple, Local, Fast Enough
+- **Pure-Ruby DataFrames**: Immutable columnar tables with no native extension to compile
+- **SQLite Price Store**: Daily bars cached in `sqa.db` so only new bars are fetched
 - **TA-Lib Integration**: Access to 150+ battle-tested technical indicators via the `sqa-tai` gem
 - **Efficient Algorithms**: Optimized for large historical datasets
 
 ### :toolbox: Comprehensive Feature Set
-- **13+ Trading Strategies**: From simple moving averages to advanced machine learning-based strategies
+- **12 Trading Strategies**: From simple moving averages to rule-based (KBS) inference
 - **Portfolio Management**: Track positions, calculate P&L, manage commissions
 - **Backtesting Framework**: Simulate strategies with comprehensive performance metrics
 - **Real-Time Streaming**: Process live price data with callback support
@@ -89,9 +90,10 @@ puts "Max Drawdown: #{(results.max_drawdown * 100).round(2)}%"
 ## Core Features
 
 ### Data Management
-- **Multiple Data Sources**: FMP (default), Yahoo Finance (fallback), Alpha Vantage, CSV imports
-- **Polars DataFrames**: High-performance time series data manipulation
-- **Automatic Updates**: Keep historical data current
+- **Multiple Data Sources**: FMP (default), Yahoo Finance and Alpha Vantage (automatic fallbacks), legacy CSV imports
+- **SQLite Persistence**: Prices and metadata in `sqa.db`, portfolios in `portfolio.db`
+- **Pure-Ruby DataFrames**: Column-oriented time series data manipulation
+- **Automatic Updates**: Only bars newer than the stored ones are fetched
 
 ### Technical Analysis
 - **150+ Indicators**: SMA, EMA, RSI, MACD, Bollinger Bands, Stochastic, ADX, ATR, and more
@@ -111,6 +113,7 @@ puts "Max Drawdown: #{(results.max_drawdown * 100).round(2)}%"
 - **Genetic Programming**: Evolutionary parameter optimization
 - **FPOP Analysis**: Future Period of Performance calculations
 - **Real-Time Streaming**: Process live data with event callbacks
+- **Strategy Lab**: Stress-test a strategy with next-open fills, permutation tests, parameter scans and walk-forward validation (`SQA::Lab`)
 
 ## Architecture
 

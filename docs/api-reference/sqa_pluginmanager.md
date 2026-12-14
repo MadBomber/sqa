@@ -7,18 +7,6 @@
 
 ## 🏭 Class Methods
 
-### `.registered_properties()`
-
-Returns the value of attribute registered_properties.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/plugin_manager.rb:11`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L11)
-
----
-
 ### `.registered_properties=(value)`
 
 Sets the attribute registered_properties
@@ -31,7 +19,23 @@ Sets the attribute registered_properties
 
 
 ??? info "Source Location"
-    [`lib/sqa/plugin_manager.rb:11`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L11)
+    [`lib/sqa/plugin_manager.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L9)
+
+---
+
+### `.registered_properties()`
+
+
+!!! success "Returns"
+
+    **Type:** `Hash{Symbol => Hash}`
+
+    
+
+    property name to its options
+
+??? info "Source Location"
+    [`lib/sqa/plugin_manager.rb:12`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L12)
 
 ---
 
@@ -43,13 +47,11 @@ name (Symbol)
 
 
 ??? info "Source Location"
-    [`lib/sqa/plugin_manager.rb:15`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L15)
+    [`lib/sqa/plugin_manager.rb:16`](https://github.com/madbomber/sqa/blob/main/lib/sqa/plugin_manager.rb#L16)
 
 ---
 
 ## 📝 Attributes
 
 ### 🔄 `registered_properties` <small>read/write</small>
-
-Returns the value of attribute registered_properties.
 

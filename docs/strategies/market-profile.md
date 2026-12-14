@@ -20,12 +20,16 @@ Price at support level (`:support`).
 Price at resistance level (`:resistance`).
 
 ### Hold Signal
-Price within value area (`:mixed`).
+Price within value area (`:mixed`), or any other value.
+
+## Vector Fields
+
+`SQA::Strategy::MP.trade(vector)` reads only `vector.market_profile`. SQA does not compute market profiles: you classify the current price as `:support`, `:resistance` or `:mixed` and put that symbol on the vector. When the field is missing it is treated as `:mixed` (hold).
 
 ## Usage Example
 
 ```ruby
-# Market profile data typically comes from
+# Market profile data typically comes from your own
 # price/volume distribution analysis
 vector = OpenStruct.new(
   market_profile: :support  # or :resistance, :mixed

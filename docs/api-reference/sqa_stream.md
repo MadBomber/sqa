@@ -1,9 +1,27 @@
 # 📦 SQA::Stream
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/stream.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L39)
+    **Defined in:** [`lib/sqa/stream.rb:35`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L35)
     
     **Inherits from:** `Object`
+
+## 🏭 Class Methods
+
+### `.validated_window_size(window_size)`
+
+
+!!! success "Returns"
+
+    **Type:** `Integer`
+
+    
+
+    +window_size+ when it holds at least MIN_DATA_POINTS
+
+??? info "Source Location"
+    [`lib/sqa/stream.rb:138`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L138)
+
+---
 
 ## 🔨 Instance Methods
 
@@ -15,7 +33,7 @@ Returns the value of attribute ticker.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L40)
+    [`lib/sqa/stream.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L120)
 
 ---
 
@@ -27,7 +45,7 @@ Returns the value of attribute window_size.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L40)
+    [`lib/sqa/stream.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L120)
 
 ---
 
@@ -39,7 +57,7 @@ Returns the value of attribute strategies.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L40)
+    [`lib/sqa/stream.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L120)
 
 ---
 
@@ -51,7 +69,7 @@ Returns the value of attribute data_buffer.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L40)
+    [`lib/sqa/stream.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L120)
 
 ---
 
@@ -63,7 +81,7 @@ Returns the value of attribute indicator_cache.
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L40)
+    [`lib/sqa/stream.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L120)
 
 ---
 
@@ -79,7 +97,7 @@ Returns the value of attribute indicator_cache.
     a new instance of Stream
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:42`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L42)
+    [`lib/sqa/stream.rb:122`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L122)
 
 ---
 
@@ -91,7 +109,7 @@ Add a strategy to the stream processor
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:65`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L65)
+    [`lib/sqa/stream.rb:145`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L145)
 
 ---
 
@@ -108,7 +126,7 @@ Example:
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:78`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L78)
+    [`lib/sqa/stream.rb:158`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L158)
 
 ---
 
@@ -125,7 +143,7 @@ Example:
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:89`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L89)
+    [`lib/sqa/stream.rb:169`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L169)
 
 ---
 
@@ -140,7 +158,7 @@ Optional fields: volume, high, low, timestamp
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:98`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L98)
+    [`lib/sqa/stream.rb:178`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L178)
 
 ---
 
@@ -152,7 +170,7 @@ Get current price
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:136`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L136)
+    [`lib/sqa/stream.rb:193`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L193)
 
 ---
 
@@ -164,7 +182,7 @@ Get recent prices
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:141`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L141)
+    [`lib/sqa/stream.rb:198`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L198)
 
 ---
 
@@ -176,7 +194,7 @@ Get recent volumes
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:148`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L148)
+    [`lib/sqa/stream.rb:205`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L205)
 
 ---
 
@@ -192,7 +210,7 @@ Example:
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:159`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L159)
+    [`lib/sqa/stream.rb:216`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L216)
 
 ---
 
@@ -204,7 +222,7 @@ Get current trading signal from last strategy execution
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:177`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L177)
+    [`lib/sqa/stream.rb:225`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L225)
 
 ---
 
@@ -216,7 +234,7 @@ Get statistics about the stream
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:182`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L182)
+    [`lib/sqa/stream.rb:230`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L230)
 
 ---
 
@@ -228,7 +246,7 @@ Reset the stream (clear all data)
 
 
 ??? info "Source Location"
-    [`lib/sqa/stream.rb:199`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L199)
+    [`lib/sqa/stream.rb:248`](https://github.com/madbomber/sqa/blob/main/lib/sqa/stream.rb#L248)
 
 ---
 

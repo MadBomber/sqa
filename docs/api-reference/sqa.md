@@ -40,7 +40,7 @@
     Note: Use 'kb.assert' (not just 'assert') in perform blocks to access the knowledge base.
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/gp.rb:34`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L34)
+    **Defined in:** [`lib/sqa/lab.rb:29`](https://github.com/madbomber/sqa/blob/main/lib/sqa/lab.rb#L29)
 
 ## 🏭 Class Methods
 
@@ -69,7 +69,8 @@ Should be called once at application startup.
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `argv` | `Array<String>, String` | Command line arguments (default: ARGV) |
+    | `argv` | `Array<String>, String` | Command line arguments (default: ARGV).
+Currently ignored: nothing parses it. |
 !!! success "Returns"
 
     **Type:** `SQA::Config`
@@ -84,7 +85,7 @@ Should be called once at application startup.
     SQA.init("--debug --verbose")
     ```
 ??? info "Source Location"
-    [`lib/sqa/init.rb:34`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L34)
+    [`lib/sqa/init.rb:35`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L35)
 
 ---
 
@@ -103,7 +104,7 @@ Reads from AV_API_KEY or ALPHAVANTAGE_API_KEY environment variables.
     The API key
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:61`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L61)
+    [`lib/sqa/init.rb:57`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L57)
 
 ---
 
@@ -125,7 +126,7 @@ Sets the Alpha Vantage API key.
     The key that was set
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L70)
+    [`lib/sqa/init.rb:67`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L67)
 
 ---
 
@@ -143,7 +144,7 @@ Legacy accessor for backward compatibility with SQA.av.key usage.
     Self, to allow SQA.av.key calls
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:77`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L77)
+    [`lib/sqa/init.rb:74`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L74)
 
 ---
 
@@ -161,7 +162,49 @@ Returns the API key for compatibility with old SQA.av.key usage.
     The API key
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:85`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L85)
+    [`lib/sqa/init.rb:82`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L82)
+
+---
+
+### `.fmp_api_key()`
+
+Returns the Financial Modeling Prep (FMP) API key.
+Reads from the FMP_API_KEY environment variable (env-only, like the
+Alpha Vantage key). Used by SQA::FMP for company fundamentals.
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    The FMP API key
+
+??? info "Source Location"
+    [`lib/sqa/init.rb:92`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L92)
+
+---
+
+### `.fmp_api_key=(key)`
+
+Sets the Financial Modeling Prep API key.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `key` | `String` | The API key to set |
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    The key that was set
+
+??? info "Source Location"
+    [`lib/sqa/init.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L102)
 
 ---
 
@@ -179,7 +222,7 @@ Returns whether debug mode is enabled.
     true if debug mode is on
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:91`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L91)
+    [`lib/sqa/init.rb:108`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L108)
 
 ---
 
@@ -197,7 +240,7 @@ Returns whether verbose mode is enabled.
     true if verbose mode is on
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:95`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L95)
+    [`lib/sqa/init.rb:112`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L112)
 
 ---
 
@@ -219,7 +262,7 @@ Expands ~ to user's home directory in filepath.
     Path with ~ expanded
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:101`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L101)
+    [`lib/sqa/init.rb:118`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L118)
 
 ---
 
@@ -237,7 +280,7 @@ Returns the data directory as a Pathname.
     Data directory path
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:106`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L106)
+    [`lib/sqa/init.rb:123`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L123)
 
 ---
 
@@ -255,7 +298,7 @@ Returns the current configuration.
     Configuration instance
 
 ??? info "Source Location"
-    [`lib/sqa/init.rb:111`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L111)
+    [`lib/sqa/init.rb:128`](https://github.com/madbomber/sqa/blob/main/lib/sqa/init.rb#L128)
 
 ---
 

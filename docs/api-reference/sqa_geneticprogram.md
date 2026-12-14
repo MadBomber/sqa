@@ -1,7 +1,7 @@
 # 📦 SQA::GeneticProgram
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/gp.rb:35`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L35)
+    **Defined in:** [`lib/sqa/gp.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L37)
     
     **Inherits from:** `Object`
 
@@ -15,7 +15,7 @@ Returns the value of attribute stock.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L54)
+    [`lib/sqa/gp.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L68)
 
 ---
 
@@ -27,7 +27,7 @@ Returns the value of attribute population.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L54)
+    [`lib/sqa/gp.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L68)
 
 ---
 
@@ -39,7 +39,7 @@ Returns the value of attribute best_individual.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L54)
+    [`lib/sqa/gp.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L68)
 
 ---
 
@@ -51,7 +51,7 @@ Returns the value of attribute generation.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L54)
+    [`lib/sqa/gp.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L68)
 
 ---
 
@@ -63,147 +63,7 @@ Returns the value of attribute history.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L54)
-
----
-
-### `#population_size()`
-
-Returns the value of attribute population_size.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#population_size=(value)`
-
-Sets the attribute population_size
-
-!!! info "Parameters"
-
-    | Name | Type | Description |
-    |------|------|-------------|
-    | `value` | `Any` | the value to set the attribute population_size to. |
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#generations()`
-
-Returns the value of attribute generations.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#generations=(value)`
-
-Sets the attribute generations
-
-!!! info "Parameters"
-
-    | Name | Type | Description |
-    |------|------|-------------|
-    | `value` | `Any` | the value to set the attribute generations to. |
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#mutation_rate()`
-
-Returns the value of attribute mutation_rate.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#mutation_rate=(value)`
-
-Sets the attribute mutation_rate
-
-!!! info "Parameters"
-
-    | Name | Type | Description |
-    |------|------|-------------|
-    | `value` | `Any` | the value to set the attribute mutation_rate to. |
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#crossover_rate()`
-
-Returns the value of attribute crossover_rate.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#crossover_rate=(value)`
-
-Sets the attribute crossover_rate
-
-!!! info "Parameters"
-
-    | Name | Type | Description |
-    |------|------|-------------|
-    | `value` | `Any` | the value to set the attribute crossover_rate to. |
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#elitism_count()`
-
-Returns the value of attribute elitism_count.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
-
----
-
-### `#elitism_count=(value)`
-
-Sets the attribute elitism_count
-
-!!! info "Parameters"
-
-    | Name | Type | Description |
-    |------|------|-------------|
-    | `value` | `Any` | the value to set the attribute elitism_count to. |
-
-
-??? info "Source Location"
-    [`lib/sqa/gp.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L55)
+    [`lib/sqa/gp.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L68)
 
 ---
 
@@ -219,7 +79,7 @@ Sets the attribute elitism_count
     a new instance of GeneticProgram
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:57`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L57)
+    [`lib/sqa/gp.rb:81`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L81)
 
 ---
 
@@ -239,7 +99,7 @@ Example:
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:82`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L82)
+    [`lib/sqa/gp.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L102)
 
 ---
 
@@ -265,7 +125,7 @@ Example:
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L102)
+    [`lib/sqa/gp.rb:122`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L122)
 
 ---
 
@@ -277,7 +137,7 @@ Run the genetic algorithm evolution
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:108`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L108)
+    [`lib/sqa/gp.rb:128`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L128)
 
 ---
 
@@ -302,24 +162,4 @@ Returns the value of attribute generation.
 ### 👁️ `history` <small>read-only</small>
 
 Returns the value of attribute history.
-
-### 🔄 `population_size` <small>read/write</small>
-
-Returns the value of attribute population_size.
-
-### 🔄 `generations` <small>read/write</small>
-
-Returns the value of attribute generations.
-
-### 🔄 `mutation_rate` <small>read/write</small>
-
-Returns the value of attribute mutation_rate.
-
-### 🔄 `crossover_rate` <small>read/write</small>
-
-Returns the value of attribute crossover_rate.
-
-### 🔄 `elitism_count` <small>read/write</small>
-
-Returns the value of attribute elitism_count.
 

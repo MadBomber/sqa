@@ -16,11 +16,17 @@ module SQA
   #   ensemble = SQA::Ensemble.new(
   #     strategies: [SQA::Strategy::RSI, SQA::Strategy::MACD, SQA::Strategy::BollingerBands]
   #   )
-  #   signal = ensemble.vote(vector)
+  #   signal = ensemble.signal(vector)
   #   # => :buy (if 2 out of 3 say :buy)
   #
   class Ensemble
     attr_accessor :strategies, :weights, :performance_history
+
+    # Smoothing factor for the confidence-score moving average
+    CONFIDENCE_ALPHA = 0.1
+
+    # Prediction outcome => score: any truthy outcome scores 1.0, false/nil 0.0
+    OUTCOME_SCORES = Hash.new(1.0).merge(false => 0.0, nil => 0.0).freeze
 
     ##
     # Initialize ensemble
@@ -32,7 +38,7 @@ module SQA
     def initialize(strategies:, voting_method: :majority, weights: nil)
       @strategies = strategies
       @voting_method = voting_method
-      @weights = weights || Array.new(strategies.size, 1.0 / strategies.size)
+      @weights = [weights, equal_weights].compact.first
       @performance_history = Hash.new { |h, k| h[k] = [] }
       @confidence_scores = Hash.new(0.5)
     end
@@ -64,14 +70,8 @@ module SQA
     # @return [Symbol] Signal with most votes
     #
     def majority_vote(vector)
-      votes = collect_votes(vector)
-
-      # Count votes
-      vote_counts = { buy: 0, sell: 0, hold: 0 }
-      votes.each { |v| vote_counts[v] += 1 }
-
       # Return signal with most votes
-      vote_counts.max_by { |_signal, count| count }.first
+      top_score(collect_votes(vector)) { 1 }
     end
 
     ##
@@ -81,17 +81,8 @@ module SQA
     # @return [Symbol] Weighted signal
     #
     def weighted_vote(vector)
-      votes = collect_votes(vector)
-
-      # Weighted scores
-      scores = { buy: 0.0, sell: 0.0, hold: 0.0 }
-
-      votes.each_with_index do |vote, idx|
-        scores[vote] += @weights[idx]
-      end
-
       # Return signal with highest weighted score
-      scores.max_by { |_signal, score| score }.first
+      top_score(collect_votes(vector)) { |idx| @weights[idx] }
     end
 
     ##
@@ -104,13 +95,7 @@ module SQA
       votes = collect_votes(vector)
 
       # All must agree
-      if votes.all? { |v| v == :buy }
-        :buy
-      elsif votes.all? { |v| v == :sell }
-        :sell
-      else
-        :hold
-      end
+      %i[buy sell].find { |action| votes.all?(action) } || :hold
     end
 
     ##
@@ -122,17 +107,7 @@ module SQA
     # @return [Symbol] Signal weighted by confidence
     #
     def confidence_vote(vector)
-      votes = collect_votes(vector)
-
-      scores = { buy: 0.0, sell: 0.0, hold: 0.0 }
-
-      votes.each_with_index do |vote, idx|
-        strategy_class = @strategies[idx]
-        confidence = @confidence_scores[strategy_class] || 0.5
-        scores[vote] += confidence
-      end
-
-      scores.max_by { |_signal, score| score }.first
+      top_score(collect_votes(vector)) { |idx| @confidence_scores[@strategies[idx]] || 0.5 }
     end
 
     ##
@@ -159,13 +134,8 @@ module SQA
     def update_confidence(strategy_class, correct)
       current = @confidence_scores[strategy_class]
 
-      # Exponential moving average of correctness
-      alpha = 0.1
-      @confidence_scores[strategy_class] = if correct
-                                             current + (alpha * (1.0 - current))
-                                           else
-                                             current - (alpha * current)
-                                           end
+      # Exponential moving average of correctness (1.0 correct, 0.0 wrong)
+      @confidence_scores[strategy_class] = current + (CONFIDENCE_ALPHA * (OUTCOME_SCORES[correct] - current))
     end
 
     ##
@@ -210,12 +180,9 @@ module SQA
     # @return [Class] Strategy to use
     #
     def rotate(stock)
-      regime_data = SQA::MarketRegime.detect(stock)
+      market_regime, volatility = SQA::MarketRegime.detect(stock).values_at(:type, :volatility)
 
-      select_strategy(
-        market_regime: regime_data[:type],
-        volatility: regime_data[:volatility]
-      )
+      select_strategy(market_regime:, volatility:)
     end
 
     ##
@@ -266,10 +233,11 @@ module SQA
     end
 
     ##
-    # Make ensemble compatible with Backtest (acts like a strategy)
+    # Not supported at class level: an ensemble needs its strategies, so use
+    # an instance's #trade.
     #
-    # @param vector [OpenStruct] Market data
-    # @return [Symbol] Trading signal
+    # @param _vector [OpenStruct] Market data (ignored)
+    # @raise [NotImplementedError] Always
     #
     def self.trade(_vector)
       # This won't work for class method, use instance instead
@@ -298,29 +266,60 @@ module SQA
     end
 
     ##
+    # Sum each signal's score over +votes+; the block gives the score of the
+    # vote at a strategy index. Ties go to :buy, then :sell, then :hold.
+    #
+    # @return [Symbol] the highest-scoring signal
+    #
+    def top_score(votes)
+      scores = { buy: 0.0, sell: 0.0, hold: 0.0 }
+      votes.each_with_index { |vote, idx| scores[vote] += yield(idx) }
+      scores.max_by { |_signal, score| score }.first
+    end
+
+    ##
+    # Equal weights summing to 1.0, one per strategy
+    #
+    def equal_weights
+      Array.new(@strategies.size, 1.0 / @strategies.size)
+    end
+
+    ##
+    # Mean of +values+, or 0.0 when there are none
+    #
+    def mean_or_zero(values)
+      values.empty? ? 0.0 : values.sum / values.size.to_f
+    end
+
+    ##
+    # Shift +values+ so they are all positive when any is negative
+    #
+    def shift_positive(values)
+      min_value = values.min
+      return values unless min_value.negative?
+
+      values.map { |value| value - min_value + 0.01 }
+    end
+
+    ##
     # Recalculate weights based on performance history
     #
     def recalculate_weights
-      # Use recent performance (last 10 trades)
-      recent_performance = @strategies.map do |strategy_class|
-        history = @performance_history[strategy_class]
-        recent = history.last(10)
-        recent.empty? ? 0.0 : recent.sum / recent.size.to_f
-      end
-
-      # Convert to positive values (shift if negative)
-      min_perf = recent_performance.min
-      if min_perf.negative?
-        recent_performance = recent_performance.map { |p| p - min_perf + 0.01 }
-      end
+      # Use recent performance (last 10 trades), shifted positive
+      recent_performance = shift_positive(
+        @strategies.map { |strategy_class| mean_or_zero(@performance_history[strategy_class].last(10)) }
+      )
 
       # Normalize to sum to 1.0
       total = recent_performance.sum
-      @weights = if total.zero?
-                   Array.new(@strategies.size, 1.0 / @strategies.size)
-                 else
-                   recent_performance.map { |p| p / total }
-                 end
+      @weights = total.zero? ? equal_weights : recent_performance.map { |perf| perf / total }
+    end
+
+    ##
+    # Each strategy paired with its average performance
+    #
+    def average_performance
+      @strategies.map { |strategy_class| [strategy_class, mean_or_zero(@performance_history[strategy_class])] }
     end
 
     ##
@@ -329,13 +328,7 @@ module SQA
     def best_performing_strategy
       return @strategies.first if @performance_history.empty?
 
-      avg_performance = @strategies.map do |strategy_class|
-        history = @performance_history[strategy_class]
-        avg = history.empty? ? 0.0 : history.sum / history.size.to_f
-        [strategy_class, avg]
-      end
-
-      avg_performance.max_by { |_strategy, avg| avg }&.first || @strategies.first
+      average_performance.max_by { |_strategy, avg| avg }&.first || @strategies.first
     end
 
     ##
@@ -344,13 +337,7 @@ module SQA
     def worst_performing_strategy
       return @strategies.first if @performance_history.empty?
 
-      avg_performance = @strategies.map do |strategy_class|
-        history = @performance_history[strategy_class]
-        avg = history.empty? ? 0.0 : history.sum / history.size.to_f
-        [strategy_class, avg]
-      end
-
-      avg_performance.min_by { |_strategy, avg| avg }&.first || @strategies.first
+      average_performance.min_by { |_strategy, avg| avg }&.first || @strategies.first
     end
   end
 end

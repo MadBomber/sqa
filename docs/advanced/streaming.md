@@ -2,7 +2,7 @@
 
 ## Overview
 
-Process live price data with event callbacks and parallel strategy execution for real-time trading signals.
+Process live price data with event callbacks and multi-strategy consensus for real-time trading signals.
 
 ## Quick Start
 
@@ -18,18 +18,23 @@ stream = SQA::Stream.new(
 
 # Register callback
 stream.on_signal do |signal, data|
-  puts "#{Time.now}: Signal = #{signal}"
+  puts "#{data[:timestamp]}: Signal = #{signal}"
   puts "Price: #{data[:price]}"
-  puts "Volume: #{data[:volume]}"
-  
+  puts "Votes: #{data[:strategies_vote]}"   # e.g. { buy: 2, hold: 1 }
+
   # Execute trade, send alert, log data, etc.
   execute_trade(signal, data) if signal != :hold
 end
 
-# Start receiving updates
+# Start receiving updates (volume, high, low and timestamp are optional)
 stream.update(price: 150.25, volume: 1_000_000)
 stream.update(price: 150.50, volume: 1_200_000)
 ```
+
+`on_signal` fires only when the consensus signal **changes** (it starts at
+`:hold`), and only once the window holds at least 30 prices. The callback
+receives the consensus signal and a Hash with `:signal`, `:price`,
+`:timestamp` and `:strategies_vote` (a tally of the individual signals).
 
 ## Features
 
@@ -52,19 +57,23 @@ end
 ```
 
 ### On-the-Fly Indicators
-Calculates indicators from rolling window:
+On every update the strategies receive an `OpenStruct` vector built from the
+rolling window: `prices`, `volumes`, `highs`, `lows`, `current_price`, and the
+indicator series `rsi` (14), `sma` (20), `ema` (20), `macd`, `stoch_k`,
+`stoch_d`, `bb_upper`, `bb_middle` and `bb_lower` (`nil` when one cannot be
+computed yet).
+
+You can also ask for any SQAI indicator over the window; results are cached
+until the next update:
 
 ```ruby
-stream.update(price: 150.0, volume: 1_000_000)
-
-# Indicators calculated automatically
-# - RSI from last 14 prices
-# - MACD from price history
-# - SMA/EMA from rolling window
+stream.indicator(:rsi, period: 14).last
+stream.indicator(:sma, period: 20).last
 ```
 
-### Parallel Strategy Execution
-Runs multiple strategies simultaneously:
+### Multiple Strategies
+Runs every strategy on each update, one after another (a strategy that
+raises counts as `:hold`):
 
 ```ruby
 stream = SQA::Stream.new(
@@ -79,23 +88,25 @@ stream = SQA::Stream.new(
 # All strategies execute on each update
 stream.update(price: 150.0, volume: 1_000_000)
 # Each strategy generates independent signal
+
+# Strategies are classes responding to .trade, or callables taking the vector
+stream.add_strategy(->(vector) { vector.current_price > 200 ? :sell : :hold })
 ```
 
 ### Signal Aggregation
-Combine multiple strategy signals:
+The signal passed to `on_signal` is the majority vote: `:buy` or `:sell` only
+when it has more votes than each of the other two signals, otherwise `:hold`.
+To apply your own rule, use the vote tally:
 
 ```ruby
-stream.on_signal do |signals, data|
-  # signals = {
-  #   RSI: :buy,
-  #   MACD: :hold,
-  #   BollingerBands: :buy
-  # }
-  
+stream.on_signal do |signal, data|
+  # data[:strategies_vote] = { buy: 2, hold: 1 }
+  votes = data[:strategies_vote]
+
   # Count votes
-  buy_votes = signals.values.count(:buy)
-  sell_votes = signals.values.count(:sell)
-  
+  buy_votes = votes.fetch(:buy, 0)
+  sell_votes = votes.fetch(:sell, 0)
+
   # Consensus decision
   if buy_votes >= 2
     execute_buy(data[:price])
@@ -103,6 +114,19 @@ stream.on_signal do |signals, data|
     execute_sell(data[:price])
   end
 end
+```
+
+Because the callback only runs when the consensus changes, it does not see
+every change in the tally.
+
+### Other Methods
+
+```ruby
+stream.on_update { |data| puts "#{data[:price]} (#{data[:count]} updates)" }  # every update
+stream.current_signal      # last consensus signal
+stream.recent_prices(10)   # last 10 prices (also recent_volumes)
+stream.stats               # ticker, updates, buffer_size, price_range, last_signal, ...
+stream.reset               # clear all buffered data
 ```
 
 ## Complete Example
@@ -122,9 +146,7 @@ stream = SQA::Stream.new(
 trades = []
 
 # Register callbacks
-stream.on_signal do |signals, data|
-  consensus = calculate_consensus(signals)
-  
+stream.on_signal do |consensus, data|
   if consensus == :buy
     trades << {
       action: :buy,

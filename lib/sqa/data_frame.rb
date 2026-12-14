@@ -3,8 +3,8 @@
 
 require 'forwardable'
 require 'csv'
-require 'polars'
 
+require_relative 'data_frame/table'
 require_relative 'data_frame/data'
 require_relative 'data_frame/daily_price_source'
 require_relative 'data_frame/yahoo_finance'
@@ -12,9 +12,9 @@ require_relative 'data_frame/alpha_vantage'
 require_relative 'data_frame/stooq'
 require_relative 'data_frame/fmp'
 
-# High-performance DataFrame wrapper around Polars for time series data manipulation.
-# Provides convenience methods for stock market data while leveraging Polars' Rust-backed
-# performance for vectorized operations.
+# Column-oriented container for time series data, with convenience methods
+# for stock market data. The columns live in a pure-Ruby
+# {SQA::DataFrame::Table} (see #data); there is no native extension.
 #
 # @example Creating from CSV
 #   df = SQA::DataFrame.load(source: "path/to/data.csv")
@@ -30,13 +30,22 @@ require_relative 'data_frame/fmp'
 class SQA::DataFrame
   extend Forwardable
 
+  # The rewrites .underscore_key applies, in order: split acronym runs and
+  # camelCase humps with "_", then turn each run of other characters into
+  # one space.
+  KEY_REWRITES = [
+    [/([A-Z]+)([A-Z][a-z])/, '\1_\2'],
+    [/([a-z\d])([A-Z])/,     '\1_\2'],
+    [/[^a-zA-Z0-9]+/,        ' ']
+  ].freeze
+
   # @!attribute [rw] data
-  #   @return [Polars::DataFrame] The underlying Polars DataFrame
+  #   @return [SQA::DataFrame::Table] The underlying columnar table
   attr_accessor :data
 
   # Creates a new DataFrame instance.
   #
-  # @param raw_data [Hash, Array, Polars::DataFrame, nil] Initial data for the DataFrame
+  # @param raw_data [Hash, Array<Hash>, SQA::DataFrame::Table, nil] Columns (hash of arrays) or rows (array of hashes)
   # @param mapping [Hash] Column name mappings to apply (old_name => new_name)
   # @param transformers [Hash] Column transformers to apply (column => lambda)
   #
@@ -47,7 +56,7 @@ class SQA::DataFrame
   #   df = SQA::DataFrame.new(data, transformers: { "price" => ->(v) { v.to_f } })
   #
   def initialize(raw_data = nil, mapping: {}, transformers: {})
-    @data = Polars::DataFrame.new(raw_data || [])
+    @data = Table.new(raw_data)
 
     # IMPORTANT: Rename columns FIRST, then apply transformers
     # Transformers expect renamed column names
@@ -66,10 +75,8 @@ class SQA::DataFrame
   def apply_transformers!(transformers)
     transformers.each do |col, transformer|
       col_name = col.to_s
-      series = @data[col_name]
-      return_dtype = self.class.infer_return_dtype(series, transformer)
       @data = @data.with_columns(
-        series.map_elements(return_dtype: return_dtype, &transformer).alias(col_name)
+        @data[col_name].map_elements(&transformer).alias(col_name)
       )
     end
   end
@@ -90,7 +97,6 @@ class SQA::DataFrame
     rename_mapping = @data.columns.each_with_index.to_h do |col, _|
       # Try exact match first, then lowercase match
       new_name = string_mapping[col] || string_mapping[col.downcase] || col
-      # Polars requires both keys and values to be strings
       [col, new_name.to_s]
     end
 
@@ -107,18 +113,11 @@ class SQA::DataFrame
   #   df1.append!(df2)
   #
   def append!(other_df)
-    other_data = other_df.data
-    self_row_count = @data.shape[0]
-    other_row_count = other_data.shape[0]
-
-    @data = if self_row_count.zero?
-              other_data
-            else
-              @data.vstack(other_data)
-            end
+    other_data         = other_df.data
+    expected_row_count = @data.shape[0] + other_data.shape[0]
+    @data              = stacked_with(other_data)
 
     post_append_row_count = @data.shape[0]
-    expected_row_count = self_row_count + other_row_count
     return if post_append_row_count == expected_row_count
 
     raise "Append Error: expected #{expected_row_count}, got #{post_append_row_count} "
@@ -159,11 +158,7 @@ class SQA::DataFrame
     end
 
     # Concatenate the dataframes
-    @data = if @data.shape[0].zero?
-              other_df.data
-            else
-              @data.vstack(other_df.data)
-            end
+    @data = stacked_with(other_df.data)
 
     # Remove duplicates based on sort_column, keeping first occurrence
     @data = @data.unique(subset: [sort_column], keep: "first")
@@ -179,14 +174,11 @@ class SQA::DataFrame
     @data.columns
   end
 
-  # Returns the column names of the DataFrame.
-  # Alias for {#columns}.
-  #
-  # @return [Array<String>] List of column names
-  def keys
-    @data.columns
-  end
-  alias vectors keys
+  # @!method keys
+  #   Returns the column names of the DataFrame. Alias for {#columns}.
+  #   @return [Array<String>] List of column names
+  alias keys columns
+  alias vectors columns
 
   # Converts the DataFrame to a Ruby Hash.
   #
@@ -281,32 +273,13 @@ class SQA::DataFrame
     value.is_a?(String) && !/\d{4}-\d{2}-\d{2}/.match(value).nil?
   end
 
-  # Infers the Polars dtype a transformer produces by applying it to the
-  # series' first non-null value. Passing this as +return_dtype:+ silences
-  # Polars' map_elements warning without changing the resulting dtype.
-  # Strings are left to Polars to infer because non-UTF-8 strings (e.g. the
-  # US-ASCII result of Integer#to_s) fail under an explicit String dtype.
-  #
-  # @param series [Polars::Series] Column the transformer will be applied to
-  # @param transformer [Proc] Transformer function
-  # @return [Class, nil] Polars::Float64, Polars::Int64, or nil to let Polars infer
-  def self.infer_return_dtype(series, transformer)
-    sample = series.drop_nulls.to_a.first
-    return nil if sample.nil?
-
-    case transformer.call(sample)
-    when Float   then Polars::Float64
-    when Integer then Polars::Int64
-    end
-  end
-
-  # Delegates unknown methods to the underlying Polars DataFrame.
-  # This allows direct access to Polars methods like filter, select, etc.
+  # Delegates unknown methods to the underlying {Table}.
+  # This allows direct access to Table methods like height, filter, sort, etc.
   #
   # @param method_name [Symbol] Method name being called
   # @param args [Array] Method arguments
   # @param block [Proc] Optional block
-  # @return [Object] Result from Polars DataFrame method
+  # @return [Object] Result from the Table method
   def method_missing(method_name, *, &)
     return super unless @data.respond_to?(method_name)
     @data.send(method_name, *, &)
@@ -315,9 +288,8 @@ class SQA::DataFrame
   # Checks if the DataFrame responds to a method.
   #
   # @param method_name [Symbol] Method name to check
-  # @param include_private [Boolean] Include private methods
   # @return [Boolean] true if method is available
-  def respond_to_missing?(method_name, include_private = false)
+  def respond_to_missing?(method_name, *)
     @data.respond_to?(method_name) || super
   end
 
@@ -326,19 +298,17 @@ class SQA::DataFrame
     # This is the primary method for loading persisted DataFrames
     #
     # @param source [String, Pathname] Path to CSV file
-    # @param transformers [Hash] Column transformations to apply (usually not needed for cached data)
-    # @param mapping [Hash] Column name mappings (usually not needed for cached data)
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
+    #   (usually not needed for cached data)
     # @return [SQA::DataFrame] Loaded DataFrame
     #
     # Note: For cached CSV files, transformers and mapping should typically be empty
     # since transformations were already applied when the data was first fetched.
     # We only apply them if the CSV has old-format column names that need migration.
-    def load(source:, transformers: {}, mapping: {})
-      df = Polars.read_csv(source.to_s)
-
-      # Auto-detect if CSV needs migration (has old column names like "open" instead of "open_price")
-      # Only apply mapping if explicitly provided (for migration scenarios)
-      new(df, mapping: mapping, transformers: transformers)
+    def load(source:, **)
+      # Only apply mapping/transformers if explicitly provided (for migration scenarios);
+      # new validates the keywords.
+      new(Table.read_csv(source), **)
     end
 
     # Creates a DataFrame from an array of hashes.
@@ -355,39 +325,26 @@ class SQA::DataFrame
     def from_aofh(aofh, mapping: {}, transformers: {})
       return new({}, mapping: mapping, transformers: transformers) if aofh.empty?
 
-      # Sanitize keys to strings and convert to hash of arrays (Polars-compatible format)
-      aoh_sanitized = aofh.map { |entry| entry.transform_keys(&:to_s) }
-      columns = aoh_sanitized.first.keys
-
-      # Convert array-of-hashes to hash-of-arrays for Polars
-      hofa = columns.to_h do |col|
-        [col, aoh_sanitized.map { |row| row[col] }]
-      end
-
-      df = Polars::DataFrame.new(hofa)
-      new(df, mapping: mapping, transformers: transformers)
+      new(aofh, mapping: mapping, transformers: transformers)
     end
 
     # Creates a DataFrame from a CSV file.
     #
     # @param source [String, Pathname] Path to CSV file
-    # @param mapping [Hash] Column name mappings to apply
-    # @param transformers [Hash] Column transformers to apply
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
     # @return [SQA::DataFrame] New DataFrame instance
-    def from_csv_file(source, mapping: {}, transformers: {})
-      df = Polars.read_csv(source)
-      new(df, mapping: mapping, transformers: transformers)
+    def from_csv_file(source, **)
+      new(Table.read_csv(source), **)
     end
 
     # Creates a DataFrame from a JSON file.
     #
     # @param source [String, Pathname] Path to JSON file containing array of objects
-    # @param mapping [Hash] Column name mappings to apply
-    # @param transformers [Hash] Column transformers to apply
+    # @param options [Hash] :mapping and :transformers, as for {#initialize}
     # @return [SQA::DataFrame] New DataFrame instance
-    def from_json_file(source, mapping: {}, transformers: {})
+    def from_json_file(source, **)
       aofh = JSON.parse(File.read(source)).map { |entry| entry.transform_keys(&:to_s) }
-      from_aofh(aofh, mapping: mapping, transformers: transformers)
+      from_aofh(aofh, **)
     end
 
     # Generates a mapping of original keys to underscored keys.
@@ -410,15 +367,11 @@ class SQA::DataFrame
     #   underscore_key("Close Price") # => :close_price
     #
     def underscore_key(key)
-      key.to_s
-         .gsub(/([A-Z]+)([A-Z][a-z])/, '\1_\2')
-         .gsub(/([a-z\d])([A-Z])/, '\1_\2')
-         .gsub(/[^a-zA-Z0-9]/, ' ')
-         .squeeze(' ')
-         .strip
-         .tr(' ', '_')
-         .downcase
-         .to_sym
+      KEY_REWRITES.reduce(key.to_s) { |text, (pattern, replacement)| text.gsub(pattern, replacement) }
+                  .strip
+                  .tr(' ', '_')
+                  .downcase
+                  .to_sym
     end
 
     alias sanitize_key underscore_key
@@ -451,8 +404,15 @@ class SQA::DataFrame
     # @return [Hash{String => Array}] Hash with column names as keys and arrays as values
     def aofh_to_hofa(aofh, **_options)
       hofa = Hash.new { |h, k| h[k.downcase] = [] }
-      aofh.each { |entry| entry.each { |key, value| hofa[key.to_s.downcase] << value } }
+      aofh.flat_map(&:to_a).each { |key, value| hofa[key.to_s.downcase] << value }
       hofa
     end
   end
+
+  private
+
+  # @param other_data [SQA::DataFrame::Table]
+  # @return [SQA::DataFrame::Table] this frame's table with other_data stacked
+  #   below it (or other_data itself when this frame is empty)
+  def stacked_with(other_data) = @data.shape[0].zero? ? other_data : @data.vstack(other_data)
 end

@@ -19,7 +19,6 @@
 # US equities on STOOQ carry a ".us" market suffix (e.g. "aapl.us"); indices
 # use a "^" prefix (e.g. "^spx"). See .stooq_symbol below.
 #
-require 'polars'
 
 class SQA::DataFrame
   class Stooq
@@ -60,19 +59,44 @@ class SQA::DataFrame
     # Fetches one page of daily price CSV from STOOQ and wraps it as an
     # SQA::DataFrame. Raises ApiError when STOOQ responds with its rate-limit
     # notice or an empty/non-CSV body (bad symbol, throttled, etc.) instead of
-    # letting the CSV parser choke on it later with a confusing Polars error.
+    # letting the CSV parser choke on it later with a confusing parse error.
     def self.fetch_dataframe(ticker, start_date: nil)
+      body = fetch_body(ticker, start_date)
+      check_body!(body, ticker)
+
+      df = SQA::DataFrame::Table.read_csv(
+        StringIO.new(body),
+        types: { "Open" => Float, "High" => Float, "Low" => Float, "Close" => Float, "Volume" => Integer }
+      )
+
+      # Header row present but no data rows -> valid symbol, empty range, or an
+      # unknown symbol STOOQ answered with a header-only stub. Treat as no data.
+      ApiError.raise("STOOQ returned no rows for #{ticker}") if df.height.zero?
+
+      SQA::DataFrame.new(df, transformers: TRANSFORMERS, mapping: HEADER_MAPPING)
+    end
+    private_class_method :fetch_dataframe
+
+    # @param ticker [String]
+    # @param start_date [Date, nil] earliest date wanted; nil for everything
+    # @return [String] the response body
+    # @raise [RuntimeError] unless STOOQ answered 200
+    def self.fetch_body(ticker, start_date)
       params = { 's' => stooq_symbol(ticker), 'i' => 'd' }
       params['d1'] = start_date.strftime('%Y%m%d') if start_date
 
       response = CONNECTION.get('/q/d/l/', params).to_hash
+      status   = response[:status]
+      raise "Bad Response: #{status}" unless status == 200
 
-      unless response[:status] == 200
-        raise "Bad Response: #{response[:status]}"
-      end
+      response[:body].to_s
+    end
+    private_class_method :fetch_body
 
-      body = response[:body].to_s
-
+    # @param body [String] the response body
+    # @param ticker [String]
+    # @raise [ApiError] on the rate-limit notice or a body that isn't CSV
+    def self.check_body!(body, ticker)
       # STOOQ signals a throttled key with a plain-text notice (HTTP 200).
       if body.include?('Exceeded the daily hits limit')
         ApiError.raise("STOOQ daily download limit exceeded for #{ticker}")
@@ -81,33 +105,11 @@ class SQA::DataFrame
       # A valid daily CSV always begins with the "Date" header. Anything else
       # (an HTML error page, "No data", an empty body) means STOOQ gave us no
       # usable rows -- most commonly an unknown symbol.
-      unless body.lstrip.start_with?('Date')
-        ApiError.raise("STOOQ returned no data for #{ticker}: #{body.strip[0, 120]}")
-      end
+      return if body.lstrip.start_with?('Date')
 
-      # schema_overrides values must be Ruby classes (Float/Integer) or Polars
-      # dtype instances for this polars-df version (same constraint noted in
-      # the Alpha Vantage adapter).
-      df = Polars.read_csv(
-        StringIO.new(body),
-        schema_overrides: {
-          "Open"   => Float,
-          "High"   => Float,
-          "Low"    => Float,
-          "Close"  => Float,
-          "Volume" => Integer
-        }
-      )
-
-      # Header row present but no data rows -> valid symbol, empty range, or an
-      # unknown symbol STOOQ answered with a header-only stub. Treat as no data.
-      if df.height.zero?
-        ApiError.raise("STOOQ returned no rows for #{ticker}")
-      end
-
-      SQA::DataFrame.new(df, transformers: TRANSFORMERS, mapping: HEADER_MAPPING)
+      ApiError.raise("STOOQ returned no data for #{ticker}: #{body.strip[0, 120]}")
     end
-    private_class_method :fetch_dataframe
+    private_class_method :check_body!
 
     # Translate an SQA/Yahoo-style ticker into the market-qualified symbol
     # STOOQ expects. US equities need a ".us" suffix; index symbols ("^spx")

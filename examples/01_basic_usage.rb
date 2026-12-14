@@ -12,23 +12,19 @@
 #   4. Working with SQA::DataFrame
 #   5. Loading real market data and running a backtest
 #
-# Run it (either works):
-#   ./examples/01_basic_usage.rb
+# Run it from the repository root:
 #   bundle exec ruby examples/01_basic_usage.rb
 #
-# Sections 1–4 run fully offline. Section 5 loads AAPL from ~/sqa_data when the
-# cached data is present, otherwise it fetches from Alpha Vantage (which needs
-# the AV_API_KEY environment variable). If no data is available it prints
-# guidance and skips — the rest of the example still runs.
+# Sections 1–4 need no market data. Section 5 loads AAPL from
+# examples/sqa-example.db, the small market database shipped with the
+# examples, so the whole script runs offline with no API key.
 #
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. Do not make real financial decisions with it.
 
-# Use THIS checkout's lib/ (and the local sqa-tai) so the example always runs
-# against the local source, even when launched directly
-# (./examples/01_basic_usage.rb) rather than through `bundle exec`. Otherwise
-# `require 'sqa'` could load a stale installed sqa gem.
-require_relative 'local_libs'
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 # ---------------------------------------------------------------------------
@@ -57,11 +53,18 @@ heading('1. Setup & configuration')
 # the library. Call it once before doing anything else.
 SQA.init
 
+# Use the small market database shipped with these examples
+# (examples/sqa-example.db) rather than your own ~/sqa_data/sqa.db, and treat
+# it as a fixed snapshot: tickers already in it are never refreshed.
+SQA.config.data_dir          = __dir__
+SQA.config.database_filename = 'sqa-example.db'
+SQA.config.lazy_update       = true
+
 puts <<~SETUP
   SQA version : #{SQA::VERSION}
-  Data dir    : #{SQA.data_dir}
-  (Cached <ticker>.csv / <ticker>.json files live in the data dir. When a
-   Stock isn't cached there, SQA fetches it from Alpha Vantage / Yahoo.)
+  Database    : #{SQA::Store.market_path}
+  (Daily price bars for AAPL, AMZN, F, GOOGL, MSFT, NVDA and TSLA. A ticker
+   that is not in it is fetched from FMP, then Yahoo Finance, then Alpha Vantage.)
 SETUP
 
 # ===========================================================================
@@ -122,7 +125,7 @@ PORT
 # ===========================================================================
 heading('4. Working with SQA::DataFrame')
 
-# SQA::DataFrame wraps a Polars DataFrame (Rust-backed, fast). You will usually
+# SQA::DataFrame wraps a pure-Ruby columnar table. You will usually
 # get one from a Stock, but you can also build one directly — here from an
 # array of hashes. Prefer column operations over row iteration.
 df = SQA::DataFrame.from_aofh(
@@ -134,7 +137,7 @@ df = SQA::DataFrame.from_aofh(
   ]
 )
 
-# df.data is the underlying Polars::DataFrame; column access returns a series
+# df.data is the underlying SQA::DataFrame::Table; column access returns a series
 # you can turn into a Ruby Array with .to_a.
 puts <<~DF
   Rows    : #{df.size}
@@ -148,12 +151,13 @@ DF
 heading('5. Real market data + a backtest')
 
 begin
-  # Loads ~/sqa_data/aapl.{csv,json} if cached, else fetches it.
+  # Reads AAPL's daily bars from the example database.
   stock = SQA::Stock.new(ticker: 'AAPL')
   closes = stock.df['adj_close_price'].to_a
+  dates  = stock.df['timestamp'].to_a
 
   puts <<~STOCK
-    Loaded #{stock.ticker.upcase}: #{stock.df.data.height} rows,
+    Loaded #{stock.ticker.upcase}: #{stock.df.data.height} rows, #{dates.first} to #{dates.last}
     columns: #{stock.df.data.columns.join(', ')}
     price range: $#{closes.min.round(2)} – $#{closes.max.round(2)}
   STOCK
@@ -162,33 +166,34 @@ begin
   # a lambda: it receives the price history up to "today" and returns one of
   # :buy, :sell, or :hold. (You can also write a class with a `trade(vector)`
   # method — see the other examples in this directory.)
-  rsi_strategy = lambda do |history|
-    next :hold if history.length < 15
+  #
+  # This one is a moving-average crossover: hold the stock while its 5-day
+  # average is above its 20-day average (the short-term trend is up), and
+  # get out when it falls below.
+  crossover_strategy = lambda do |history|
+    next :hold if history.length < 20
 
-    rsi = SQAI.rsi(history, period: 14).last
-    if    rsi < 30 then :buy    # oversold  -> enter
-    elsif rsi > 70 then :sell   # overbought -> exit
-    else  :hold
-    end
+    fast = SQAI.sma(history, period: 5).last
+    slow = SQAI.sma(history, period: 20).last
+    fast > slow ? :buy : :sell
   end
 
+  # With no start_date / end_date, Backtest runs over every bar the stock has.
   results = SQA::Backtest.new(
     stock: stock,
-    strategy: rsi_strategy,
+    strategy: crossover_strategy,
     initial_capital: 10_000.0,
-    commission: 1.0,
-    start_date: '2020-01-01',
-    end_date: '2023-12-31'
+    commission: 1.0
   ).run
 
   puts "\n#{results.summary}"
 rescue StandardError => e
   puts <<~MISS
-    Could not load market data (#{e.class}: #{e.message}).
+    Could not run this section (#{e.class}: #{e.message}).
 
-    To run this section, either:
-      • place cached data at #{SQA.data_dir}/aapl.csv and aapl.json, or
-      • set AV_API_KEY to a valid Alpha Vantage key and re-run.
+    It reads AAPL from #{SQA::Store.market_path},
+    the example database that ships with this repository. Check that the
+    file is present.
   MISS
 end
 

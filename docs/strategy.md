@@ -25,19 +25,23 @@ end
 
 ### The Vector
 
-The vector is an `OpenStruct` containing all the data a strategy needs to make a decision:
+The vector is an `OpenStruct` containing all the data a strategy needs to make a decision. Prices are oldest-first and indicator values come from `SQAI`:
 
 ```ruby
 require 'ostruct'
 
+prices = stock.df["adj_close_price"].to_a
+
 vector = OpenStruct.new(
-  rsi: { trend: :over_sold, value: 28.5 },
-  macd: { crossover: :bullish, histogram: 0.5 },
-  prices: prices_array,
-  sma_20: sma_20.last,
-  sma_50: sma_50.last
+  prices:  prices,                              # used by SMA, EMA, MACD, Bollinger Bands, Stochastic
+  volumes: stock.df["volume"].to_a,             # used by Volume Breakout
+  rsi:     SQAI.rsi(prices, period: 14).last    # used by RSI
 )
 ```
+
+Each built-in strategy reads only the fields it needs and returns `:hold` when they are missing or there is not enough history. Most compute their indicator from `vector.prices` themselves; see each strategy's page for the fields it reads.
+
+When a strategy class is handed to `SQA::Backtest`, the vector it receives on each bar holds only `prices` (the history up to that bar) and `rsi` (the latest RSI(14), once there are 14 prices). An `SQA::Strategy` instance given to `SQA::Backtest` also gets `sma_20` and `sma_50`.
 
 ## Using the Strategy Framework
 
@@ -52,9 +56,9 @@ strategy.add SQA::Strategy::RSI
 strategy.add SQA::Strategy::MACD
 strategy.add SQA::Strategy::BollingerBands
 
-# Execute all strategies
+# Execute all strategies (one signal per strategy, in the order added)
 signals = strategy.execute(vector)
-# => [:buy, :hold, :sell]
+# => [:hold, :hold, :buy]
 
 # Count votes for consensus
 buy_votes = signals.count(:buy)
@@ -63,16 +67,21 @@ sell_votes = signals.count(:sell)
 
 ### Auto-Loading Strategies
 
+`auto_load` (re)loads the strategy source files in `lib/sqa/strategy/`, printing `loading <name> ... done` for each. It does **not** add anything to the strategy collection; use `add` for that. All built-in strategies are already loaded by `require 'sqa'`.
+
 ```ruby
-# Load all built-in strategies
 strategy = SQA::Strategy.new
+
+# Load every strategy file except common.rb (the default)
 strategy.auto_load
 
-# Load specific strategies only
+# Load specific strategy files only (names are file basenames)
 strategy.auto_load(only: [:rsi, :macd])
 
-# Load all except certain strategies
+# Load all except certain files
 strategy.auto_load(except: [:random, :common])
+
+strategy.strategies  # => [] -- still empty until you call add
 ```
 
 ### Listing Available Strategies
@@ -83,17 +92,19 @@ available = strategy.available
 # => [SQA::Strategy::RSI, SQA::Strategy::MACD, ...]
 ```
 
+`available` returns every loaded class whose name starts with `SQA::Strategy::`, in no particular order.
+
 ## Built-in Strategies
 
-SQA includes 13+ built-in trading strategies:
+SQA includes 12 built-in trading strategies:
 
 ### Trend-Following
 
 | Strategy | Description | Best For |
 |----------|-------------|----------|
-| **SMA** | Simple Moving Average crossovers | Trending markets |
-| **EMA** | Exponential Moving Average crossovers | Faster trend detection |
-| **MACD** | Moving Average Convergence Divergence | Momentum + trend |
+| **SMA** | Price above/below its 20-period SMA | Trending markets |
+| **EMA** | Price above/below its 20-period EMA | Faster trend detection |
+| **MACD** | MACD line / signal line crossovers | Momentum + trend |
 
 ### Momentum
 
@@ -114,8 +125,10 @@ SQA includes 13+ built-in trading strategies:
 | Strategy | Description | Best For |
 |----------|-------------|----------|
 | **KBS** | Knowledge-Based System with RETE engine | Complex rule combinations |
-| **Consensus** | Aggregates multiple strategy signals | Reducing noise |
-| **Mean Reversion** | Statistical mean reversion | Range-bound markets |
+| **Consensus** | Majority vote of five internal votes (currently random placeholders) | Demonstration only |
+| **Mean Reversion** (`MR`) | Sells when the caller sets `vector.mr` | Range-bound markets |
+| **Market Profile** (`MP`) | Buys at `:support`, sells at `:resistance` | Range-bound markets |
+| **Random** | Random signal (about 1/3 each) | Testing |
 
 ## Creating Custom Strategies
 
@@ -126,6 +139,8 @@ SQA includes 13+ built-in trading strategies:
 
 class SQA::Strategy::AwesomeStrategy
   def self.trade(vector)
+    return :hold unless usable?(vector)
+
     # Your trading logic here
     if buy_condition?(vector)
       :buy
@@ -136,16 +151,22 @@ class SQA::Strategy::AwesomeStrategy
     end
   end
 
-  private
-
-  def self.buy_condition?(vector)
-    vector.rsi[:value] < 30 &&
-    vector.macd[:crossover] == :bullish
+  def self.usable?(vector)
+    vector.rsi && vector.prices.to_a.size >= 50
   end
 
+  def self.above_trend?(vector)
+    vector.prices.last > SQAI.sma(vector.prices, period: 50).last
+  end
+
+  # Oversold dip in an uptrend
+  def self.buy_condition?(vector)
+    vector.rsi < 30 && above_trend?(vector)
+  end
+
+  # Overbought rally in a downtrend
   def self.sell_condition?(vector)
-    vector.rsi[:value] > 70 &&
-    vector.macd[:crossover] == :bearish
+    vector.rsi > 70 && !above_trend?(vector)
   end
 end
 ```
@@ -174,7 +195,8 @@ class SQA::Strategy::ConfigurableRSI
     attr_accessor :oversold_threshold, :overbought_threshold
 
     def trade(vector)
-      rsi_value = vector.rsi[:value] || vector.rsi
+      rsi_value = vector.rsi
+      return :hold if rsi_value.nil?
 
       if rsi_value < oversold_threshold
         :buy
@@ -194,9 +216,9 @@ SQA::Strategy::ConfigurableRSI.overbought_threshold = 75
 
 ## Combining Strategies
 
-### Consensus Strategy
+### Majority Vote
 
-The built-in Consensus strategy aggregates signals from multiple strategies:
+`SQA::Strategy#execute` returns one signal per strategy, so a majority vote is a tally away. (The built-in `SQA::Strategy::Consensus` class does not combine other strategies; its votes are currently random placeholders. See [Consensus](strategies/consensus.md). For ready-made voting use [`SQA::Ensemble`](advanced/ensemble.md).)
 
 ```ruby
 # Simple majority vote
@@ -222,9 +244,8 @@ weights = {
 
 # Calculate weighted consensus
 weighted_votes = { buy: 0.0, sell: 0.0, hold: 0.0 }
-signals.each_with_index do |signal, i|
-  weight = weights.values[i]
-  weighted_votes[signal] += weight
+weights.each do |strategy_class, weight|
+  weighted_votes[strategy_class.trade(vector)] += weight
 end
 
 final_signal = weighted_votes.max_by { |_, v| v }.first
@@ -240,22 +261,22 @@ require 'minitest/autorun'
 require 'ostruct'
 
 class AwesomeStrategyTest < Minitest::Test
-  def test_buy_signal_on_oversold
-    vector = OpenStruct.new(
-      rsi: { value: 25, trend: :over_sold },
-      macd: { crossover: :bullish }
-    )
+  def test_buy_signal_on_oversold_uptrend
+    vector = OpenStruct.new(rsi: 25, prices: (1..60).map(&:to_f))
 
     assert_equal :buy, SQA::Strategy::AwesomeStrategy.trade(vector)
   end
 
-  def test_sell_signal_on_overbought
-    vector = OpenStruct.new(
-      rsi: { value: 75, trend: :over_bought },
-      macd: { crossover: :bearish }
-    )
+  def test_sell_signal_on_overbought_downtrend
+    vector = OpenStruct.new(rsi: 75, prices: (1..60).map(&:to_f).reverse)
 
     assert_equal :sell, SQA::Strategy::AwesomeStrategy.trade(vector)
+  end
+
+  def test_hold_without_enough_history
+    vector = OpenStruct.new(rsi: 25, prices: [100.0, 101.0])
+
+    assert_equal :hold, SQA::Strategy::AwesomeStrategy.trade(vector)
   end
 end
 ```
@@ -306,12 +327,12 @@ current_rsi = rsi.last
 ```ruby
 # GOOD: Clear, single-purpose logic
 def self.trade(vector)
-  vector.rsi[:value] < 30 ? :buy : :hold
+  vector.rsi < 30 ? :buy : :hold
 end
 
 # BAD: Complex nested conditions
 def self.trade(vector)
-  if vector.rsi[:value] < 30
+  if vector.rsi < 30
     if vector.macd[:histogram] > 0
       if vector.volume > vector.avg_volume * 1.5
         # ... more nesting ...
@@ -345,7 +366,7 @@ vector = OpenStruct.new(
 ```ruby
 def self.trade(vector)
   return :hold if vector.rsi.nil?
-  return :hold if vector.prices.empty?
+  return :hold if vector.prices.nil? || vector.prices.empty?
 
   # Main logic here
 end

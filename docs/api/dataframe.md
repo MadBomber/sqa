@@ -2,7 +2,7 @@
 
 ## Overview
 
-`SQA::DataFrame` is a high-performance wrapper around the Polars DataFrame library, specifically optimized for time series financial data manipulation. Polars is a Rust-backed library that provides blazingly fast columnar data operations.
+`SQA::DataFrame` is a column-oriented container for time series financial data. Its columns live in `SQA::DataFrame::Table`, a small pure-Ruby, immutable columnar table; each column is an `SQA::DataFrame::Series`. There is no native extension (the former `polars-df` dependency has been removed).
 
 The DataFrame system consists of two main components:
 
@@ -11,22 +11,21 @@ The DataFrame system consists of two main components:
 
 ## Architecture
 
-### Why Polars?
+### The Table
 
-Polars provides:
-- **Blazing Speed**: Rust-backed implementation with zero-copy operations
-- **Memory Efficiency**: Columnar storage format optimized for analytics
-- **Lazy Evaluation**: Query optimization before execution
-- **Type Safety**: Strong typing with automatic type inference
+`SQA::DataFrame::Table` (`lib/sqa/data_frame/table.rb`) provides:
+- **Pure Ruby**: named, equal-length columns of plain Ruby values; nothing to compile
+- **Immutability**: every operation (`sort`, `filter`, `unique`, `vstack`, `rename`, `with_columns`, `head`, `tail`) returns a new Table, so one can be handed around without defensive copies
+- **CSV type inference**: `Table.read_csv` turns integer- and float-looking fields into `Integer`/`Float` and empty fields into `nil`
 
 ### Wrapper Benefits
 
-`SQA::DataFrame` wraps Polars to provide:
+`SQA::DataFrame` wraps the Table to provide:
 - Financial data-specific convenience methods
 - Consistent column naming across data sources
 - FPL (Future Period Loss/Profit) analysis methods
 - Seamless integration with SQA workflows
-- Method delegation for full Polars API access
+- Method delegation to the underlying `Table`
 
 ## Class: SQA::DataFrame
 
@@ -35,10 +34,10 @@ Polars provides:
 ### Instance Attributes
 
 ```ruby
-df.data  # => Polars::DataFrame - The underlying Polars DataFrame
+df.data  # => SQA::DataFrame::Table - The underlying columnar table
 ```
 
-Direct access to the Polars DataFrame for advanced operations.
+Direct access to the Table. `data` is read/write: assign a new Table to replace the frame's contents.
 
 ### Class Methods
 
@@ -47,7 +46,7 @@ Direct access to the Polars DataFrame for advanced operations.
 Creates a new DataFrame instance with optional column mapping and transformations.
 
 **Parameters:**
-- `raw_data` (Hash, Array, Polars::DataFrame, nil) - Initial data
+- `raw_data` (Hash of column arrays, Array of row hashes, `SQA::DataFrame::Table`, nil) - Initial data
 - `mapping` (Hash) - Column name mappings `{ "source_name" => :target_name }`
 - `transformers` (Hash) - Value transformation lambdas `{ column: ->(v) { transform(v) } }`
 
@@ -69,23 +68,23 @@ transformers = { close_price: ->(v) { v.to_f } }
 df = SQA::DataFrame.new(data, mapping: mapping, transformers: transformers)
 ```
 
-#### `.load(source:, transformers: {}, mapping: {})`
+#### `.load(source:, mapping: {}, transformers: {})`
 
 Loads a DataFrame from a CSV file with optional transformations.
 
 **Parameters:**
 - `source` (String, Pathname) - Path to CSV file
-- `mapping` (Hash) - Column name mappings (usually empty for cached data)
-- `transformers` (Hash) - Value transformations (usually empty for cached data)
+- `mapping` (Hash) - Column name mappings (usually empty for data exported by `#to_csv`)
+- `transformers` (Hash) - Value transformations (usually empty for data exported by `#to_csv`)
 
 **Returns:** `SQA::DataFrame` instance
 
-**Note:** For cached CSV files, transformers and mapping should typically be empty since transformations were already applied when the data was first fetched.
+**Note:** For CSV files written by `#to_csv`, transformers and mapping should typically be empty since transformations were already applied when the data was first fetched. (Price history itself is stored in the SQLite market store, not in CSV files.)
 
 **Example:**
 ```ruby
-# Load from cached CSV (no transformations needed)
-df = SQA::DataFrame.load(source: "~/sqa_data/aapl.csv")
+# Load a CSV file written by #to_csv (no transformations needed)
+df = SQA::DataFrame.load(source: "aapl_prices.csv")
 
 # Load with migration transformations
 df = SQA::DataFrame.load(
@@ -97,7 +96,7 @@ df = SQA::DataFrame.load(
 
 #### `.from_csv_file(source, mapping: {}, transformers: {})`
 
-Alias for `.load()` - loads DataFrame from CSV file.
+Same as `.load`, but takes the path as a positional argument.
 
 **Example:**
 ```ruby
@@ -169,12 +168,14 @@ Alias for `#columns`.
 
 ##### `#[](column_name)`
 
-Access column data (returns Polars::Series).
+Access column data (delegated to `Table#[]`).
 
 **Parameters:**
-- `column_name` (String) - Name of column
+- `column_name` (String, Symbol) - Name of column
 
-**Returns:** `Polars::Series`
+**Returns:** `SQA::DataFrame::Series` - an immutable, Enumerable column with `to_a`, `size`, `[]`, `last`, `mean`, `map_elements` and `alias`
+
+**Raises:** `KeyError` if there is no such column
 
 **Example:**
 ```ruby
@@ -198,7 +199,7 @@ Renames columns in place according to mapping.
 **Important:**
 - Normalizes symbol keys to strings
 - Tries exact match first, then lowercase match
-- Polars requires both keys and values to be strings
+- New names are converted to strings
 
 **Example:**
 ```ruby
@@ -223,6 +224,8 @@ transformers = {
 }
 df.apply_transformers!(transformers)
 ```
+
+**Note:** `nil` values stay `nil` without reaching the lambda. A transformer for a column that does not exist raises `KeyError`.
 
 #### Dimension Methods
 
@@ -263,7 +266,7 @@ Appends another DataFrame's rows to this one.
 
 **Returns:** `nil` (modifies in place)
 
-**Raises:** `RuntimeError` if row count doesn't match expected
+**Raises:** `ArgumentError` if the two frames have different column names; `RuntimeError` if the resulting row count doesn't match expected
 
 **Aliases:** `#concat!`
 
@@ -274,6 +277,21 @@ df1.append!(df2)
 
 # Verify
 puts df1.size  # => original size + df2 size
+```
+
+##### `#concat_and_deduplicate!(other_df, sort_column: "timestamp", descending: false)`
+
+Appends another DataFrame, drops rows whose `sort_column` value repeats an earlier row (keeping the first), and sorts by `sort_column`. This is the preferred way to merge new price data into existing data.
+
+**Parameters:**
+- `other_df` (SQA::DataFrame) - DataFrame to merge in
+- `sort_column` (String) - Column used for deduplication and sorting
+- `descending` (Boolean) - If true, a warning is printed and ascending (oldest-first) order is used anyway, as TA-Lib requires
+
+**Example:**
+```ruby
+df.concat_and_deduplicate!(new_df)
+prices = df["adj_close_price"].to_a  # ascending, ready for SQAI
 ```
 
 #### Export Methods
@@ -289,7 +307,7 @@ Writes DataFrame to CSV file.
 
 **Example:**
 ```ruby
-df.to_csv("~/sqa_data/aapl_backup.csv")
+df.to_csv("aapl_backup.csv")
 ```
 
 ##### `#to_h`
@@ -306,6 +324,18 @@ df.to_h
 #   close_price: [150.5, 152.0, ...],
 #   volume: [1000000, 1100000, ...]
 # }
+```
+
+##### `#to_aofh`
+
+Returns the rows as an array of hashes with String keys -- the inverse of `.from_aofh`.
+
+**Returns:** `Array<Hash{String => Object}>`
+
+**Example:**
+```ruby
+df.to_aofh.first
+# => { "timestamp" => "2024-01-01", "open_price" => 150.1, ..., "volume" => 1000000 }
 ```
 
 #### FPL Analysis Methods
@@ -340,9 +370,10 @@ Comprehensive FPL analysis with risk metrics and direction classification.
 **Hash Keys:**
 - `:min_delta` - Minimum future price change %
 - `:max_delta` - Maximum future price change %
-- `:magnitude` - Average expected movement %
-- `:risk` - Volatility range
+- `:risk` - Volatility range (`max_delta - min_delta`)
 - `:direction` - `:UP`, `:DOWN`, `:UNCERTAIN`, or `:FLAT`
+- `:magnitude` - Average expected movement %
+- `:interpretation` - Human-readable summary
 
 **Example:**
 ```ruby
@@ -352,9 +383,10 @@ analysis.first
 # => {
 #   min_delta: -2.5,
 #   max_delta: 5.3,
-#   magnitude: 3.9,
 #   risk: 7.8,
-#   direction: :UP
+#   direction: :UNCERTAIN,
+#   magnitude: 1.4,
+#   interpretation: "UNCERTAIN: 1.4% (±3.9% risk)"
 # }
 
 # Filter high-quality opportunities
@@ -366,22 +398,31 @@ filtered = SQA::FPOP.filter_by_quality(
 )
 ```
 
-#### Delegation to Polars
+#### Delegation to Table
 
-Any method not defined on `SQA::DataFrame` is automatically delegated to the underlying `Polars::DataFrame`.
+Any method not defined on `SQA::DataFrame` that `SQA::DataFrame::Table` responds to is delegated to it. Table operations return a new `Table` (not an `SQA::DataFrame`) and leave the frame unchanged.
 
 **Example:**
 ```ruby
-# These call Polars methods directly
-df.head(10)          # First 10 rows
-df.tail(5)           # Last 5 rows
-df.describe          # Statistical summary
-df.filter(...)       # Polars filter expression
-df.select(...)       # Select columns
-df.with_column(...)  # Add computed column
+df.head(10)                                    # First 10 rows (a Table)
+df.tail(5)                                     # Last 5 rows (a Table)
+df.shape                                       # => [rows, columns]
+df.filter { |row| row["volume"] > 1_000_000 }  # Rows where the block is true
+df.sort("timestamp")                           # Stable sort, nils last
+
+# Methods that take keyword arguments must be called on df.data:
+# delegation does not currently pass keywords through
+df.data.sort("timestamp", descending: true)
+df.data.unique(subset: ["timestamp"], keep: "first")
+df.data.rows(named: true)                      # Array of row hashes
+df.write_csv("out.csv")                        # Same as df.to_csv
+
+# Add a computed column: build a Series and assign the new Table back
+change = df["close_price"].to_a.zip(df["open_price"].to_a).map { |c, o| c - o }
+df.data = df.data.with_columns(SQA::DataFrame::Series.new("daily_change", change))
 ```
 
-See [Polars documentation](https://pola-rs.github.io/polars-book/) for full API.
+The full Table API is `columns`, `height`, `width`, `shape`, `empty?`, `[]`, `to_h`, `rows`, `with_columns`, `rename`, `vstack`, `filter`, `unique`, `sort`, `head`, `tail`, `write_csv`, and the class method `Table.read_csv(source, types: {})`. There is no `describe`, `select`, or expression API.
 
 ### Class Helper Methods
 
@@ -470,15 +511,15 @@ All attributes are read/write accessible via `attr_accessor`:
 - `ticker` (String) - Stock symbol (e.g., 'AAPL', 'MSFT')
 - `name` (String) - Company name
 - `exchange` (String) - Exchange symbol (NASDAQ, NYSE, etc.)
-- `source` (Symbol) - Data source (`:alpha_vantage`, `:yahoo_finance`)
+- `source` (Symbol) - Data source (`:fmp`, `:yahoo_finance`, `:alpha_vantage`, `:stooq`)
 - `indicators` (Hash) - Technical indicators configuration
 - `overview` (Hash) - Company overview data (from FMP and/or Alpha Vantage)
 
 ### Instance Methods
 
-#### `.new(data_hash = nil, ticker: nil, name: nil, exchange: nil, source: :fmp, indicators: {}, overview: {})`
+#### `.new(data_hash = nil, ticker: nil, name: nil, exchange: nil, source: :alpha_vantage, indicators: {}, overview: {})`
 
-Dual initialization constructor supporting both hash and keyword arguments.
+Dual initialization constructor supporting both hash and keyword arguments. From a hash, String or Symbol keys are accepted, a String `source` becomes a Symbol, and a missing `source` defaults to `:alpha_vantage`. (`SQA::Stock` always passes its own source, `:fmp` by default.)
 
 **From Hash (JSON deserialization):**
 ```ruby
@@ -528,24 +569,39 @@ hash = data.to_h
 
 ### Usage in SQA::Stock
 
-`SQA::Stock` uses `DataFrame::Data` to persist metadata separately from price data:
+`SQA::Stock` holds its metadata in a `DataFrame::Data` (`stock.data`) and its prices in an `SQA::DataFrame` (`stock.df`). Both are persisted in the SQLite market store (`SQA::Store.market`, `sqa.db` in `SQA.data_dir`): metadata in the `stocks` table, daily bars in the `prices` table.
 
 **Persistence Pattern:**
 ```ruby
-# In SQA::Stock
-@data_path = SQA.data_dir + "#{@ticker}.json"  # Metadata file
-@df_path = SQA.data_dir + "#{@ticker}.csv"     # Price data file
+stock = SQA::Stock.new(ticker: 'AAPL')
 
-# Save metadata
-@data_path.write(@data.to_json)
+stock.data       # => SQA::DataFrame::Data (ticker, name, exchange, source, ...)
+stock.save_data  # writes the metadata to the stocks table
 
-# Load metadata
-@data = SQA::DataFrame::Data.new(JSON.parse(@data_path.read))
+# The store returns a stored record as a Hash that Data.new accepts
+SQA::DataFrame::Data.new(SQA::Store.market.stock('aapl'))
 ```
 
 ---
 
 ## Data Source Adapters
+
+Every adapter exposes `.recent(ticker, full: false, from_date: nil)` and returns an `SQA::DataFrame` with the columns `timestamp`, `open_price`, `high_price`, `low_price`, `close_price`, `adj_close_price`, `volume`, sorted **ascending** (oldest first) as TA-Lib requires. `full:` asks for the full available history instead of a compact recent window; `from_date:` (a `Date`) returns only rows strictly after that date, for incremental updates. `SQA::Stock` uses FMP by default and falls back to Yahoo Finance, then Alpha Vantage. All of them need the network.
+
+### FMP Adapter (default)
+
+**Location**: `lib/sqa/data_frame/fmp.rb`
+
+**Class:** `SQA::DataFrame::Fmp` (not to be confused with `SQA::FMP`, the company-fundamentals client)
+
+- Environment variable: `FMP_API_KEY`
+- A compact fetch covers the last 200 calendar days (`COMPACT_DAYS`)
+- FMP has no separate adjusted close, so `adj_close_price` is a copy of `close_price`
+- Uses the shared `SQA::DataFrame::DailyPriceSource` `.recent` template
+
+```ruby
+df = SQA::DataFrame::Fmp.recent('AAPL', full: true)
+```
 
 ### Alpha Vantage Adapter
 
@@ -556,7 +612,7 @@ hash = data.to_h
 #### Constants
 
 ```ruby
-# Standard column headers
+# Standard column headers (same object as YahooFinance::HEADERS)
 HEADERS = [
   :timestamp,       # 0
   :open_price,      # 1
@@ -577,7 +633,7 @@ HEADER_MAPPING = {
   "volume"    => HEADERS[6]   # :volume
 }
 
-# Value transformations applied after renaming
+# Value transformations applied after renaming (same object as YahooFinance::TRANSFORMERS)
 TRANSFORMERS = {
   HEADERS[1] => ->(v) { v.to_f.round(3) },  # :open_price
   HEADERS[2] => ->(v) { v.to_f.round(3) },  # :high_price
@@ -589,18 +645,18 @@ TRANSFORMERS = {
 
 #### `.recent(ticker, full: false, from_date: nil)`
 
-Fetches recent price data from the stock's source (FMP by default).
+Fetches daily prices from Alpha Vantage's `TIME_SERIES_DAILY` CSV endpoint.
 
 **Parameters:**
 - `ticker` (String) - Stock symbol
-- `full` (Boolean) - If true, fetches full history; otherwise last 100 days
-- `from_date` (Date, String, nil) - Optional date filter
+- `full` (Boolean) - If true, asks for full history (`outputsize=full`); otherwise compact (about the last 100 trading days)
+- `from_date` (Date, nil) - Keep only rows strictly after this date
 
 **Returns:** `SQA::DataFrame` - Wrapped DataFrame with standardized columns
 
 **Requirements:**
 - Environment variable: `AV_API_KEY` or `ALPHAVANTAGE_API_KEY`
-- Free tier: 5 calls/minute, 500 calls/day
+- Free tier: 25 requests/day. `outputsize=full` is premium-only; when a free key is refused it, the adapter falls back to compact
 
 **Important:** Alpha Vantage doesn't provide separate adjusted close, so `close_price` is duplicated as `adj_close_price` for compatibility.
 
@@ -612,8 +668,8 @@ df = SQA::DataFrame::AlphaVantage.recent('AAPL')
 # Fetch full history
 df = SQA::DataFrame::AlphaVantage.recent('AAPL', full: true)
 
-# Fetch from specific date
-df = SQA::DataFrame::AlphaVantage.recent('AAPL', from_date: '2024-01-01')
+# Fetch rows after a specific date
+df = SQA::DataFrame::AlphaVantage.recent('AAPL', from_date: Date.new(2024, 1, 1))
 ```
 
 ### Yahoo Finance Adapter
@@ -635,31 +691,41 @@ HEADERS = [
   :volume           # 6
 ]
 
-HEADER_MAPPING = {
-  "Date"      => HEADERS[0],
-  "Open"      => HEADERS[1],
-  "High"      => HEADERS[2],
-  "Low"       => HEADERS[3],
-  "Close"     => HEADERS[4],
-  "Adj Close" => HEADERS[5],
-  "Volume"    => HEADERS[6]
+# Shared by every daily price adapter (adj_close_price is omitted
+# because not every source provides one)
+TRANSFORMERS = {
+  HEADERS[1] => ->(v) { v.to_f.round(3) },  # :open_price
+  HEADERS[2] => ->(v) { v.to_f.round(3) },  # :high_price
+  HEADERS[3] => ->(v) { v.to_f.round(3) },  # :low_price
+  HEADERS[4] => ->(v) { v.to_f.round(3) },  # :close_price
+  HEADERS[6] => lambda(&:to_i)              # :volume
 }
+
+COMPACT_DAYS = 200
 ```
 
-#### `.recent(ticker)`
+There is no `HEADER_MAPPING`: rows are built directly with the `HEADERS` names.
 
-Scrapes recent price data from Yahoo Finance website.
+#### `.recent(ticker, full: false, from_date: nil)`
+
+Fetches daily bars from Yahoo Finance's undocumented `chart` JSON API (the same endpoint finance.yahoo.com uses).
 
 **Parameters:**
 - `ticker` (String) - Stock symbol
+- `full` (Boolean) - Full available history instead of the last `COMPACT_DAYS` calendar days
+- `from_date` (Date, nil) - Keep only rows strictly after this date
 
-**Returns:** `SQA::DataFrame` - Wrapped DataFrame with standardized columns
+**Returns:** `SQA::DataFrame` - Wrapped DataFrame with standardized columns, including Yahoo's real `adj_close_price`
 
-**Note:** Web scraping based, less reliable than API but requires no API key.
+**Notes:**
+- No API key; a cookie/crumb handshake is done automatically (set `YF_COOKIE` / `YF_CRUMB` to supply your own)
+- After an HTTP 429 every Yahoo call raises `RateLimitError` (an `ApiError`) for `RATE_LIMIT_COOLDOWN` (15 minutes)
+- Unofficial API, so it can break if Yahoo changes it
 
 **Example:**
 ```ruby
 df = SQA::DataFrame::YahooFinance.recent('AAPL')
+df = SQA::DataFrame::YahooFinance.recent('AAPL', full: true)
 ```
 
 ### Creating Custom Adapters
@@ -667,9 +733,13 @@ df = SQA::DataFrame::YahooFinance.recent('AAPL')
 To add a new data source:
 
 1. Create `lib/sqa/data_frame/my_source.rb`
-2. Define constants: `HEADERS`, `HEADER_MAPPING`, `TRANSFORMERS`
-3. Implement `.recent(ticker, **options)` class method
-4. **MUST** return `SQA::DataFrame`, not raw Polars::DataFrame
+2. Define constants: `HEADERS`, `HEADER_MAPPING`, `TRANSFORMERS` (`SQA::Stock` reads `TRANSFORMERS`)
+3. Implement `.recent(ticker, full: false, from_date: nil)` class method
+4. **MUST** return `SQA::DataFrame`, sorted ascending by `timestamp`
+5. Raise `ApiError` on source errors so `SQA::Stock`'s fallback can catch them
+6. Add `:my_source` to `SQA::Stock::SOURCES` (`SQA::Stock.new` rejects any other source)
+
+A plain daily-OHLCV source with no adjusted close can instead `extend SQA::DataFrame::DailyPriceSource` and supply only a `COMPACT_DAYS` constant and a private `.fetch_dataframe(ticker, start_date:)` (see `fmp.rb`).
 
 **Example Template:**
 ```ruby
@@ -695,27 +765,27 @@ class SQA::DataFrame::MySource
     HEADERS[6] => ->(v) { v.to_i }
   }
 
-  def self.recent(ticker, **options)
-    # 1. Fetch data from API/source
-    raw_data = fetch_from_source(ticker)
+  def self.recent(ticker, full: false, from_date: nil)
+    # 1. Fetch CSV text from API/source
+    csv_text = fetch_from_source(ticker, full:, from_date:)
 
-    # 2. Convert to Polars DataFrame
-    polars_df = Polars.read_csv(StringIO.new(raw_data))
+    # 2. Parse it into a Table
+    table = SQA::DataFrame::Table.read_csv(StringIO.new(csv_text))
 
     # 3. MUST wrap in SQA::DataFrame with mapping and transformers
     sqa_df = SQA::DataFrame.new(
-      polars_df,
+      table,
       mapping: HEADER_MAPPING,
       transformers: TRANSFORMERS
     )
 
     # 4. Add any missing columns if needed
-    # Example: Alpha Vantage doesn't have adj_close_price
-    # sqa_df.data = sqa_df.data.with_column(
-    #   sqa_df.data["close_price"].alias("adj_close_price")
-    # )
+    # Example: a source with no adjusted close
+    data = sqa_df.data
+    data = data.with_columns(data["close_price"].alias("adj_close_price"))
 
-    # 5. Return wrapped DataFrame
+    # 5. Sort ascending (oldest first) and return the wrapped DataFrame
+    sqa_df.data = data.sort("timestamp")
     sqa_df
   end
 end
@@ -732,7 +802,7 @@ require 'sqa'
 
 SQA.init
 
-# Load stock (fetches from FMP by default, falls back to Yahoo Finance)
+# Load stock (from the market store; fetches from FMP by default, falling back to Yahoo Finance, then Alpha Vantage)
 stock = SQA::Stock.new(ticker: 'AAPL')
 
 # Access DataFrame
@@ -758,27 +828,24 @@ puts "20-day SMA: #{sma_20.last}"
 puts "14-day RSI: #{rsi_14.last}"
 ```
 
-### Working with Polars Directly
+### Working with the Table Directly
 
 ```ruby
-# Access underlying Polars DataFrame
-polars_df = df.data
+# Access the underlying Table
+table = df.data
 
-# Filter using Polars expressions
-high_volume = polars_df.filter(
-  Polars.col("volume") > 10_000_000
-)
+# Filter rows with a block (each row is a Hash)
+high_volume = table.filter { |row| row["volume"] > 10_000_000 }
+puts high_volume.height
 
-# Calculate statistics
-avg_close = polars_df["close_price"].mean
-max_high = polars_df["high_price"].max
-total_volume = polars_df["volume"].sum
+# Calculate statistics (Series#mean, plus Enumerable)
+avg_close = table["close_price"].mean
+max_high = table["high_price"].max
+total_volume = table["volume"].sum
 
-# Add computed columns
-polars_df = polars_df.with_column(
-  (Polars.col("close_price") - Polars.col("open_price"))
-    .alias("daily_change")
-)
+# Add a computed column (Tables are immutable: assign the result back)
+change = table["close_price"].to_a.zip(table["open_price"].to_a).map { |c, o| c - o }
+df.data = table.with_columns(SQA::DataFrame::Series.new("daily_change", change))
 ```
 
 ### FPL Analysis Workflow
@@ -812,9 +879,8 @@ end
 # Export to CSV
 df.to_csv("aapl_prices.csv")
 
-# Export to Hash
-hash = df.to_h
-File.write("aapl_prices.json", hash.to_json)
+# Export to JSON (an array of row objects, the format from_json_file reads)
+File.write("aapl_prices.json", df.to_aofh.to_json)
 
 # Load from CSV
 df = SQA::DataFrame.load(source: "aapl_prices.csv")
@@ -829,11 +895,11 @@ df = SQA::DataFrame.from_json_file("aapl_prices.json")
 # Load historical data
 historical_df = SQA::DataFrame.load(source: "aapl_historical.csv")
 
-# Fetch recent updates
-recent_df = SQA::DataFrame::AlphaVantage.recent('AAPL')
+# Fetch recent updates (network)
+recent_df = SQA::DataFrame::YahooFinance.recent('AAPL')
 
-# Combine
-historical_df.append!(recent_df)
+# Combine, dropping overlapping dates and keeping oldest-first order
+historical_df.concat_and_deduplicate!(recent_df)
 
 # Save updated dataset
 historical_df.to_csv("aapl_updated.csv")
@@ -847,15 +913,14 @@ historical_df.to_csv("aapl_updated.csv")
 
 **Good:**
 ```ruby
-# Vectorized operation (fast)
-avg = df.data["close_price"].mean
+# Work on one column
+avg = df["close_price"].mean
 ```
 
 **Bad:**
 ```ruby
-# Ruby loop (slow)
-prices = df["close_price"].to_a
-avg = prices.sum / prices.size.to_f
+# Builds a Hash for every row (slow)
+avg = df.to_aofh.sum { |row| row["close_price"] } / df.size.to_f
 ```
 
 ### 2. Minimize Array Conversions
@@ -867,8 +932,8 @@ Only convert to arrays when necessary (e.g., passing to external functions):
 prices = df["adj_close_price"].to_a
 rsi = SQAI.rsi(prices, period: 14)
 
-# Use Polars for everything else
-avg = df.data["adj_close_price"].mean  # No conversion needed
+# Series#mean works without an explicit conversion
+avg = df["adj_close_price"].mean
 ```
 
 ### 3. Batch Operations
@@ -888,15 +953,14 @@ df.rename_columns!(mapping)
 df.apply_transformers!(transformers)
 ```
 
-### 4. Use Polars Native Operations
+### 4. Chain Table Operations
 
-Leverage Polars' lazy evaluation and query optimization:
+Each Table operation returns a new Table, so they chain:
 
 ```ruby
-# Polars can optimize this entire chain
 result = df.data
-  .filter(Polars.col("volume") > 1_000_000)
-  .select(["timestamp", "close_price"])
+  .filter { |row| row["volume"] > 1_000_000 }
+  .sort("timestamp")
   .head(100)
 ```
 
@@ -921,23 +985,24 @@ min = df["close_price"].min
 
 ## Common Gotchas
 
-### 1. DataFrame vs Polars
+### 1. DataFrame vs Table
 
 ```ruby
 df        # => SQA::DataFrame (wrapper)
-df.data   # => Polars::DataFrame (underlying data)
+df.data   # => SQA::DataFrame::Table (underlying data, pure Ruby, immutable)
 ```
 
-Use `df.data` for direct Polars operations.
+Use `df.data` for direct Table operations.
 
 ### 2. Column Names are Strings
 
 ```ruby
-# Correct
-df["close_price"]
+df.columns         # => ["timestamp", "open_price", ...] (Strings)
+df["close_price"]  # preferred
+df[:close_price]   # also works: the name is converted with to_s
 
-# Wrong
-df[:close_price]  # Polars uses strings, not symbols
+df.to_h.keys       # => [:timestamp, ...]  (Symbols)
+df.to_aofh.first   # => { "timestamp" => ..., ... }  (Strings)
 ```
 
 ### 3. Transformers Expect Renamed Columns
@@ -970,78 +1035,54 @@ rsi = SQAI.rsi(df["adj_close_price"], period: 14)  # Series not supported
 
 ### 5. Method Delegation
 
-Unknown methods are delegated to `Polars::DataFrame`:
+Unknown methods are delegated to `SQA::DataFrame::Table`, and Table methods return a Table, not an `SQA::DataFrame`:
 
 ```ruby
 # These work via delegation
-df.head(10)
-df.describe
+df.head(10)   # => SQA::DataFrame::Table
+df.shape      # => [rows, columns]
 
-# Check Polars docs for advanced features
+# These do not exist
+df.describe   # NoMethodError
 ```
 
 ### 6. CSV Round-Trip Considerations
 
-When loading cached CSV files, don't reapply transformers:
+When loading CSV files you exported, don't reapply transformers:
 
 ```ruby
-# First time: apply transformers
+# First time: transformers applied by the adapter
 df = SQA::DataFrame::AlphaVantage.recent('AAPL')
 df.to_csv("aapl.csv")
 
 # Later: don't reapply transformers (already applied)
 df = SQA::DataFrame.load(source: "aapl.csv")
-# NOT: load(source: "aapl.csv", transformers: TRANSFORMERS)
+# NOT: load(source: "aapl.csv", transformers: SQA::DataFrame::AlphaVantage::TRANSFORMERS)
 ```
 
 ### 7. Data Source Return Types
 
-All data source adapters MUST return `SQA::DataFrame`, not raw `Polars::DataFrame`:
+All data source adapters MUST return `SQA::DataFrame`, not a raw `Table` or Array:
 
 ```ruby
 # Correct
-def self.recent(ticker)
-  polars_df = fetch_data(ticker)
-  SQA::DataFrame.new(polars_df, mapping: MAPPING)  # Wrap it!
+def self.recent(ticker, **)
+  rows = fetch_data(ticker)                   # Array of row hashes
+  SQA::DataFrame.new(rows, mapping: MAPPING)  # Wrap it!
 end
 
 # Wrong
-def self.recent(ticker)
-  fetch_data(ticker)  # Returns Polars::DataFrame
+def self.recent(ticker, **)
+  fetch_data(ticker)  # Returns raw rows
 end
 ```
 
 ---
 
-## Recent Fixes (2024-11)
+## History
 
-The DataFrame architecture underwent significant fixes to resolve type safety issues:
-
-### Issue 1: Missing DataFrame::Data Class
-**Problem:** Stock metadata class didn't exist
-**Fix:** Created `SQA::DataFrame::Data` with dual initialization
-
-### Issue 2: Type Mismatches
-**Problem:** Adapters returned `Polars::DataFrame` instead of `SQA::DataFrame`
-**Fix:** All adapters now wrap DataFrames before returning
-
-### Issue 3: Missing .load() Method
-**Problem:** Stock tried to call non-existent `.load()` method
-**Fix:** Added class method with proper signature
-
-### Issue 4: Column Mapping Order
-**Problem:** Transformers applied before column renaming
-**Fix:** Renamed columns FIRST, then apply transformers
-
-### Issue 5: Key Type Mismatches
-**Problem:** Symbol keys used where Polars expects strings
-**Fix:** Convert all keys to strings in `rename_columns!()`
-
-### Issue 6: Incorrect Polars API Usage
-**Problem:** Used `Polars::DataFrame.read_csv()` and `df["col"].gt_eq()`
-**Fix:** Use `Polars.read_csv()` and `Polars.col("col") >=`
-
-See `DATAFRAME_ARCHITECTURE_REVIEW.md` for detailed analysis.
+- **2024-11:** `SQA::DataFrame::Data` was added for stock metadata; all adapters were made to return `SQA::DataFrame`; `.load` was added; `rename_columns!` started normalizing keys to strings; and column renaming was moved ahead of transformers.
+- **2026-11:** The `polars-df` dependency was removed. Columns now live in the pure-Ruby `SQA::DataFrame::Table`, and `df.data` is a Table rather than a `Polars::DataFrame`. (`DATAFRAME_ARCHITECTURE_REVIEW.md` predates this change.)
 
 ---
 
@@ -1049,7 +1090,6 @@ See `DATAFRAME_ARCHITECTURE_REVIEW.md` for detailed analysis.
 
 - [FPL Analysis](../advanced/fpop.md) - Future Period Loss/Profit utilities
 - [Technical Indicators](../indicators/index.md) - SQAI/TAI integration
-- [Polars Documentation](https://pola-rs.github.io/polars-book/) - Underlying library
 - [Data Sources](../data-sources/index.md) - FMP, Yahoo Finance, and Alpha Vantage
 
 ---

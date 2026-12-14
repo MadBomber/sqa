@@ -34,11 +34,12 @@ at a specified confidence level.
     | `simulations` | `Integer` | Number of Monte Carlo simulations (if method is :monte_carlo) |
 !!! success "Returns"
 
-    **Type:** `Float`
+    **Type:** `Float, nil`
 
     
 
-    Value at Risk as a percentage
+    Value at Risk as a period return (-0.02 = a 2% loss),
+or nil when returns is empty
 !!! example "Usage Examples"
 
     ```ruby
@@ -47,7 +48,7 @@ at a specified confidence level.
     # => -0.02 (2% maximum expected loss at 95% confidence)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:48`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L48)
+    [`lib/sqa/risk_manager.rb:171`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L171)
 
 ---
 
@@ -66,19 +67,21 @@ It provides a more conservative risk measure than VaR.
     | `confidence` | `Float` | Confidence level (default: 0.95) |
 !!! success "Returns"
 
-    **Type:** `Float`
+    **Type:** `Float, nil`
 
     
 
-    CVaR as a percentage
+    CVaR as a period return (mean of the returns at or
+below the VaR), or nil when returns is empty
 !!! example "Usage Examples"
 
     ```ruby
-    cvar = SQA::RiskManager.cvar(returns, confidence: 0.95)
-    # => -0.025 (2.5% expected loss in worst 5% of cases)
+    returns = [0.01, -0.02, 0.015, -0.03, 0.005]
+    cvar = SQA::RiskManager.cvar(returns, confidence: 0.75)
+    # => -0.025 (average of the worst 25% of returns: -0.02 and -0.03)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:77`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L77)
+    [`lib/sqa/risk_manager.rb:202`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L202)
 
 ---
 
@@ -101,8 +104,8 @@ where:
     | Name | Type | Description |
     |------|------|-------------|
     | `win_rate` | `Float` | Win rate (0.0 to 1.0) |
-    | `avg_win` | `Float` | Average win size (as percentage) |
-    | `avg_loss` | `Float` | Average loss size (as percentage) |
+    | `avg_win` | `Float` | Average win size (fraction, e.g. 0.10 for 10%) |
+    | `avg_loss` | `Float` | Average loss size (fraction, same units as avg_win) |
     | `capital` | `Float` | Total capital available |
     | `max_fraction` | `Float` | Maximum fraction to risk (default: 0.25 for 25%) |
 !!! success "Returns"
@@ -111,7 +114,7 @@ where:
 
     
 
-    Dollar amount to risk
+    Dollar amount to allocate (0.0 when the edge is negative)
 !!! example "Usage Examples"
 
     ```ruby
@@ -122,9 +125,10 @@ where:
       capital: 10_000,
       max_fraction: 0.25
     )
+    # => 2500.0 (Kelly says 0.4, capped at max_fraction)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:116`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L116)
+    [`lib/sqa/risk_manager.rb:241`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L241)
 
 ---
 
@@ -155,11 +159,11 @@ Simple and conservative approach.
     # => 200.0 (risk $200 per trade)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:146`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L146)
+    [`lib/sqa/risk_manager.rb:263`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L263)
 
 ---
 
-### `.percent_volatility(capital:, returns:, target_volatility: = 0.15, current_price:)`
+### `.percent_volatility(capital:, returns:, current_price:, target_volatility: = 0.15)`
 
 Calculate position size using Percent Volatility method
 
@@ -192,7 +196,7 @@ Higher volatility = smaller position size.
     )
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:170`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L170)
+    [`lib/sqa/risk_manager.rb:287`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L287)
 
 ---
 
@@ -227,7 +231,7 @@ Calculate stop loss price based on ATR (Average True Range)
     # => 143.0 (stop at current - 2*ATR)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:204`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L204)
+    [`lib/sqa/risk_manager.rb:318`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L318)
 
 ---
 
@@ -248,15 +252,17 @@ Drawdown is the peak-to-trough decline in portfolio value.
 
     
 
-    { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer }
+    { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer,
+peak_value: Float, trough_value: Float } (fewer than 2 prices: only the
+first three keys, all zero)
 !!! example "Usage Examples"
 
     ```ruby
     dd = SQA::RiskManager.max_drawdown([100, 110, 105, 95, 100])
-    # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3 }
+    # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3, peak_value: 110, trough_value: 95 }
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:224`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L224)
+    [`lib/sqa/risk_manager.rb:336`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L336)
 
 ---
 
@@ -286,7 +292,7 @@ Measures risk-adjusted return (excess return per unit of risk).
     sharpe = SQA::RiskManager.sharpe_ratio(returns, risk_free_rate: 0.02)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:269`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L269)
+    [`lib/sqa/risk_manager.rb:366`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L366)
 
 ---
 
@@ -316,7 +322,7 @@ Like Sharpe ratio but only penalizes downside volatility.
     sortino = SQA::RiskManager.sortino_ratio(returns)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:294`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L294)
+    [`lib/sqa/risk_manager.rb:386`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L386)
 
 ---
 
@@ -345,7 +351,7 @@ Ratio of annualized return to maximum drawdown.
     calmar = SQA::RiskManager.calmar_ratio(returns)
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:325`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L325)
+    [`lib/sqa/risk_manager.rb:407`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L407)
 
 ---
 
@@ -380,7 +386,7 @@ Monte Carlo simulation for portfolio value
     puts "95th percentile: $#{results[:percentile_95]}"
     ```
 ??? info "Source Location"
-    [`lib/sqa/risk_manager.rb:360`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L360)
+    [`lib/sqa/risk_manager.rb:433`](https://github.com/madbomber/sqa/blob/main/lib/sqa/risk_manager.rb#L433)
 
 ---
 

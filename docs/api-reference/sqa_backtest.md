@@ -1,7 +1,7 @@
 # 📦 SQA::Backtest
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/backtest.rb:7`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L7)
+    **Defined in:** [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
     
     **Inherits from:** `Object`
 
@@ -15,7 +15,7 @@ Returns the value of attribute stock.
 
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
 
 ---
 
@@ -27,7 +27,7 @@ Returns the value of attribute strategy.
 
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
 
 ---
 
@@ -39,7 +39,7 @@ Returns the value of attribute portfolio.
 
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
 
 ---
 
@@ -51,7 +51,7 @@ Returns the value of attribute results.
 
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
 
 ---
 
@@ -63,7 +63,19 @@ Returns the value of attribute equity_curve.
 
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:8`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L8)
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
+
+---
+
+### `#initial_capital()`
+
+Returns the value of attribute initial_capital.
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/backtest.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L9)
 
 ---
 
@@ -76,7 +88,8 @@ Initialize a backtest
     | Name | Type | Description |
     |------|------|-------------|
     | `stock` | `SQA::Stock` | Stock to backtest |
-    | `strategy` | `SQA::Strategy, Proc` | Strategy or callable that returns :buy, :sell, or :hold |
+    | `strategy` | `SQA::Strategy, Class, #call` | An SQA::Strategy instance, a strategy class
+responding to .trade, or a callable given the price history; each returns :buy, :sell, or :hold |
     | `start_date` | `Date, String` | Start date for backtest |
     | `end_date` | `Date, String` | End date for backtest |
     | `initial_capital` | `Float` | Starting capital |
@@ -91,7 +104,7 @@ Initialize a backtest
     a new instance of Backtest
 
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:85`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L85)
+    [`lib/sqa/backtest.rb:194`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L194)
 
 ---
 
@@ -143,7 +156,7 @@ Run the backtest
     end
     ```
 ??? info "Source Location"
-    [`lib/sqa/backtest.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L102)
+    [`lib/sqa/backtest.rb:240`](https://github.com/madbomber/sqa/blob/main/lib/sqa/backtest.rb#L240)
 
 ---
 
@@ -168,4 +181,8 @@ Returns the value of attribute results.
 ### 👁️ `equity_curve` <small>read-only</small>
 
 Returns the value of attribute equity_curve.
+
+### 👁️ `initial_capital` <small>read-only</small>
+
+Returns the value of attribute initial_capital.
 

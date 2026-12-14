@@ -9,9 +9,9 @@
 #   strategy.add(SQA::Strategy::MACD)
 #   signals = strategy.execute(vector)  # => [:buy, :hold]
 #
-# @example Auto-loading strategies
+# @example Auto-loading strategies (requires the files; register with #add)
 #   strategy = SQA::Strategy.new
-#   strategy.auto_load(except: [:random])
+#   strategy.auto_load(except: [:common, :random])
 #
 class SQA::Strategy
   # @!attribute [rw] strategies
@@ -37,15 +37,7 @@ class SQA::Strategy
   #   strategy.add(MyModule.method(:custom_trade))
   #
   def add(a_strategy)
-    raise BadParameterError unless a_strategy.is_a?(Class) || a_strategy.is_a?(Method)
-
-    a_proc  = if a_strategy.is_a?(Class)
-                a_strategy.method(:trade)
-              else
-                a_strategy
-              end
-
-    @strategies << a_proc
+    @strategies << trade_method_for(a_strategy)
   end
 
   # Executes all registered strategies with the given data vector.
@@ -62,9 +54,11 @@ class SQA::Strategy
     @strategies.map { |signal| signal.call(v) }
   end
 
-  # Auto-loads strategy files from the strategy directory.
+  # Auto-loads strategy files from the strategy directory. This only loads
+  # the classes; it does not #add them to this instance.
   #
-  # @param except [Array<Symbol>] Strategy names to exclude (default: [:common])
+  # @param except [Array<Symbol>] Strategy names to exclude (default: [:common];
+  #   passing a list replaces the default, so include :common to keep skipping it)
   # @param only [Array<Symbol>] If provided, only load these strategies
   # @return [nil]
   #
@@ -75,21 +69,12 @@ class SQA::Strategy
   #   strategy.auto_load(only: [:rsi, :macd])
   #
   def auto_load(except: [:common], only: [])
-    dir_path  = Pathname.new(__dir__) + "strategy"
-    except    = Array(except).map { |f| f.to_s.downcase }
-    only      = Array(only).map { |f| f.to_s.downcase }
+    except = normalize_names(except)
+    only   = normalize_names(only)
 
-    dir_path.children.each do |child|
-      next unless child.extname.downcase == ".rb"
-
-      basename = child.basename.to_s.split('.').first.downcase
-
-      next if except.include? basename
-      next if !only.empty? && !only.include?(basename)
-
-      print "loading #{basename} ... "
-      load child
-      puts "done"
+    strategy_files.each do |child|
+      basename = strategy_basename(child)
+      load_strategy_file(child, basename) if loadable?(basename, except, only)
     end
 
     nil
@@ -107,6 +92,47 @@ class SQA::Strategy
     ObjectSpace.each_object(Class).select do |klass|
       klass.name&.start_with?("SQA::Strategy::")
     end
+  end
+
+  private
+
+  # The callable trade method for a strategy Class, or the Method itself.
+  #
+  # @raise [BadParameterError] If strategy is not a Class or Method
+  def trade_method_for(a_strategy)
+    case a_strategy
+    when Class  then a_strategy.method(:trade)
+    when Method then a_strategy
+    else raise BadParameterError
+    end
+  end
+
+  # Strategy names as lowercase Strings.
+  def normalize_names(names)
+    Array(names).map { |name| name.to_s.downcase }
+  end
+
+  # Ruby source files in the strategy directory.
+  def strategy_files
+    (Pathname.new(__dir__) + "strategy").children.select { |child| child.extname.downcase == ".rb" }
+  end
+
+  # Lowercase file name without its extension(s).
+  def strategy_basename(path)
+    path.basename.to_s.split('.').first.downcase
+  end
+
+  # Is +basename+ allowed by the except/only filters?
+  def loadable?(basename, except, only)
+    return false if except.include?(basename)
+
+    only.empty? || only.include?(basename)
+  end
+
+  def load_strategy_file(path, basename)
+    print "loading #{basename} ... "
+    load path
+    puts "done"
   end
 end
 

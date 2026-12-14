@@ -1,7 +1,7 @@
 # 📦 SQA::Strategy::KBS
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/strategy/kbs_strategy.rb:50`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L50)
+    **Defined in:** [`lib/sqa/strategy/kbs_strategy.rb:48`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L48)
     
     **Inherits from:** `Object`
 
@@ -15,7 +15,7 @@ Main strategy interface - compatible with SQA::Strategy framework
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:62`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L62)
+    [`lib/sqa/strategy/kbs_strategy.rb:60`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L60)
 
 ---
 
@@ -29,7 +29,7 @@ Returns the value of attribute kb.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:51`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L51)
+    [`lib/sqa/strategy/kbs_strategy.rb:49`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L49)
 
 ---
 
@@ -41,7 +41,7 @@ Returns the value of attribute default_rules_loaded.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:51`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L51)
+    [`lib/sqa/strategy/kbs_strategy.rb:49`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L49)
 
 ---
 
@@ -57,7 +57,7 @@ Returns the value of attribute default_rules_loaded.
     a new instance of KBS
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:53`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L53)
+    [`lib/sqa/strategy/kbs_strategy.rb:51`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L51)
 
 ---
 
@@ -69,11 +69,11 @@ Execute strategy with given market data
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:68`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L68)
+    [`lib/sqa/strategy/kbs_strategy.rb:66`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L66)
 
 ---
 
-### `#add_rule(name, &block)`
+### `#add_rule(name)`
 
 Add a custom trading rule
 
@@ -90,7 +90,7 @@ Note: Use `kb.assert` in perform blocks, not just `assert`
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:92`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L92)
+    [`lib/sqa/strategy/kbs_strategy.rb:90`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L90)
 
 ---
 
@@ -102,7 +102,7 @@ Assert a fact into working memory
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:105`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L105)
+    [`lib/sqa/strategy/kbs_strategy.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L102)
 
 ---
 
@@ -114,7 +114,7 @@ Query facts from working memory
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:110`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L110)
+    [`lib/sqa/strategy/kbs_strategy.rb:107`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L107)
 
 ---
 
@@ -126,7 +126,7 @@ Print current working memory (for debugging)
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:115`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L115)
+    [`lib/sqa/strategy/kbs_strategy.rb:112`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L112)
 
 ---
 
@@ -138,7 +138,7 @@ Print all rules (for debugging)
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy/kbs_strategy.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L120)
+    [`lib/sqa/strategy/kbs_strategy.rb:117`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy/kbs_strategy.rb#L117)
 
 ---
 

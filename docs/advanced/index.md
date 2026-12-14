@@ -14,8 +14,8 @@ Track positions, calculate P&L, manage commissions, and monitor portfolio perfor
 **Key Capabilities:**
 - Position tracking with share quantities
 - Commission and fee calculations
-- Realized and unrealized P&L
-- Portfolio value over time
+- Unrealized P&L per position and overall P&L
+- Persistence in the SQLite portfolio database
 
 [Learn more →](portfolio.md)
 
@@ -24,7 +24,7 @@ Simulate trading strategies on historical data with comprehensive performance me
 
 **Performance Metrics:**
 - Total return and annualized return
-- Sharpe ratio and Sortino ratio
+- Sharpe ratio
 - Maximum drawdown
 - Win rate and profit factor
 
@@ -58,7 +58,7 @@ Process live price data with event callbacks and parallel strategy execution.
 **Features:**
 - Rolling window of recent data
 - On-the-fly indicator calculations
-- Multiple strategies in parallel
+- Consensus vote across multiple strategies
 - Customizable callbacks
 
 [Learn more →](streaming.md)
@@ -67,12 +67,26 @@ Process live price data with event callbacks and parallel strategy execution.
 Future Period of Performance analysis for risk/reward calculations.
 
 **Capabilities:**
-- Calculate future returns
+- Calculate future min/max returns
 - Direction classification
 - Risk/reward metrics
-- Performance attribution
+- Quality filtering
 
 [Learn more →](fpop.md)
+
+### Strategy Lab
+Validate a strategy with next-open fills, costs, a permutation test, a
+parameter-plateau scan, walk-forward and quality gates.
+
+[Learn more →](strategy-lab.md)
+
+### More Tools
+
+- [Risk Management](risk-management.md) - VaR, CVaR, position sizing, Sharpe/Sortino/Calmar, Monte Carlo
+- [Portfolio Optimizer](portfolio-optimizer.md) - Maximum Sharpe, minimum variance, risk parity, rebalancing
+- [Ensemble Strategies](ensemble.md) - Combine strategies by voting
+- [Multi-Timeframe Analysis](multi-timeframe.md) - Daily, weekly and monthly trend alignment
+- [Pattern Matcher](pattern-matcher.md) - Similar-pattern search, forecasts and chart patterns
 
 ## Example Workflow
 

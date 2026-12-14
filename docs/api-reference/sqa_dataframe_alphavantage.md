@@ -7,22 +7,24 @@
 
 ## 🏭 Class Methods
 
-### `.recent(ticker, full: = false, from_date: = nil)`
+### `.recent(ticker, **window)`
 
 Get recent data from Alpha Vantage API
 
 ticker String the security to retrieve
-full Boolean whether to fetch full history or compact (last 100 days)
-from_date Date optional date to fetch data after (for incremental updates)
+window Hash   full: (full history rather than compact, the last 100
+              days) / from_date: (fetch data after this date, for
+              incremental updates); see FetchWindow
 
 Returns: SQA::DataFrame sorted in ASCENDING order (oldest to newest)
-Note: Alpha Vantage returns data newest-first, but we sort ascending for TA-Lib compatibility
+Note: Alpha Vantage returns data newest-first, but we sort ascending for TA-Lib compatibility.
+Alpha Vantage doesn't split close/adjusted_close, so adj_close_price is a copy of close_price.
 
 
 
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/alpha_vantage.rb:46`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/alpha_vantage.rb#L46)
+    [`lib/sqa/data_frame/alpha_vantage.rb:45`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/alpha_vantage.rb#L45)
 
 ---
 

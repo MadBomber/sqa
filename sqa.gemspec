@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
     `git ls-files -z`.split("\x0").reject do |f|
       (File.expand_path(f) == __FILE__) ||
         f.start_with?(*%w[bin/ test/ spec/ features/ .git .circleci appveyor Gemfile])
-    end + ['.semver']
+    end
   end
 
   spec.bindir         = "bin"
@@ -56,7 +56,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'sqlite3', '~> 2.0'  # backing store for sqa.db / portfolio.db
   spec.add_dependency 'tty-table'
   spec.add_dependency 'eps'
-  spec.add_dependency 'polars-df'
   spec.add_dependency 'toml-rb'
   spec.add_dependency 'regent'
 
@@ -68,10 +67,9 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency 'flay'
   spec.add_development_dependency 'flog'
   spec.add_development_dependency 'racc' # flog/flay transitively need this on Ruby 4+
-  spec.add_development_dependency 'reek' # code smell gate (rake reek_check)
+  spec.add_development_dependency 'reek' # code smell gate (asgard reek_check)
   spec.add_development_dependency 'minitest'
   spec.add_development_dependency 'minitest-mock' # Minitest::Mock split into its own gem in minitest 5.27+
-  spec.add_development_dependency 'rake'
   spec.add_development_dependency 'rubocop'
   spec.add_development_dependency 'simplecov'
   spec.add_development_dependency 'tocer'

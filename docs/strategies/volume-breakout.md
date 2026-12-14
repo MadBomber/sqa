@@ -10,15 +10,29 @@ Looks for:
 1. Price breaking above recent high or below recent low
 2. Volume exceeding 1.5x the average volume
 
+The recent high and low are taken over the 20 prices *before* the latest one. The average volume is the mean of the last 20 volumes (including the latest).
+
 ## Trading Signals
 
 ### Buy Signal
-- Price breaks above 20-period high
-- Volume > 1.5× average volume
+- Latest price closes above the prior 20-period high, and the previous price was at or below it (a fresh breakout)
+- Latest volume > 1.5× average volume
 
 ### Sell Signal
-- Price breaks below 20-period low
-- Volume > 1.5× average volume
+- Latest price closes below the prior 20-period low, and the previous price was at or above it
+- Latest volume > 1.5× average volume
+
+### Hold Signal
+Anything else, including fewer than 20 prices or volumes.
+
+## Vector Fields
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `prices` | Yes | Price history, oldest first (20+ values) |
+| `volumes` | Yes | Volume history aligned with `prices` (20+ values) |
+
+`SQA::Backtest` passes strategy classes a vector without `volumes`, so this strategy always holds there; use it with your own vectors or `SQA::Stream` (whose vectors include `volumes`).
 
 ## Usage Example
 

@@ -1,5 +1,7 @@
 # Predict Next Value
 
+> An idea note: SQA has no predict-next-value method. The nearest feature is `SQA::PatternMatcher#forecast`, which projects a price from what followed similar historical patterns (see [Pattern Matcher](advanced/pattern-matcher.md)).
+
 As a stock quantitative analyst, having a predict next value method on a timeseries array of closing day stock price data would be extremely helpful. This method would enable us to forecast the future values of stock prices based on historical data patterns.
 
 - **Forecasting**: The predict next value method would allow us to predict the future movement of stock prices. By analyzing trends and patterns in the historical data, we can estimate the potential direction and magnitude of future price movements. This forecast can help in making informed investment decisions and developing trading strategies.

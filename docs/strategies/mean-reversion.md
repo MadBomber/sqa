@@ -2,21 +2,25 @@
 
 ## Overview
 
-Based on the theory that prices tend to return to their average over time. Buys when price is below average and sells when above.
+Based on the theory that prices tend to return to their average over time: a price stretched far above its average is expected to fall back.
+
+The built-in strategy is `SQA::Strategy::MR`. It does not compute anything itself; it acts on a mean-reversion flag that you place on the vector.
 
 ## How It Works
 
-Calculates distance from moving average:
-- **Below average**: Expect price to rise (buy)
-- **Above average**: Expect price to fall (sell)
+`SQA::Strategy::MR.trade(vector)` reads `vector.mr`:
+- **Truthy**: Price is expected to revert (sell)
+- **Falsy or missing**: Hold
+
+It never returns `:buy`.
 
 ## Trading Signals
 
-### Buy Signal
-Price significantly below SMA (undervalued).
-
 ### Sell Signal
-Price significantly above SMA (overvalued).
+`vector.mr` is truthy (you decided price is overextended).
+
+### Hold Signal
+`vector.mr` is `false`, `nil`, or not set.
 
 ## Usage Example
 
@@ -28,15 +32,14 @@ current_price = prices.last
 current_sma = sma.last
 deviation = ((current_price - current_sma) / current_sma) * 100
 
-# Buy if more than 5% below SMA
-signal = if deviation < -5.0
-  :buy
-elsif deviation > 5.0
-  :sell
-else
-  :hold
-end
+# Flag mean reversion when price is more than 5% above its SMA
+vector = OpenStruct.new(mr: deviation > 5.0)
+
+signal = SQA::Strategy::MR.trade(vector)
+# => :sell when flagged, otherwise :hold
 ```
+
+For a two-sided version (buy when far below the average, sell when far above), write a [custom strategy](custom.md) using the same deviation calculation.
 
 ## Characteristics
 

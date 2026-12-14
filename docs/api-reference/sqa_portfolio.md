@@ -19,7 +19,7 @@ Load portfolio from CSV file
 
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:236`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L236)
+    [`lib/sqa/portfolio.rb:257`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L257)
 
 ---
 
@@ -177,7 +177,7 @@ Sets the attribute commission
     a new instance of Portfolio
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:41`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L41)
+    [`lib/sqa/portfolio.rb:71`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L71)
 
 ---
 
@@ -216,7 +216,7 @@ Buy shares of a stock
     portfolio.positions.size  # => 2
     ```
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L55)
+    [`lib/sqa/portfolio.rb:98`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L98)
 
 ---
 
@@ -246,7 +246,7 @@ Sell shares of a stock
     portfolio.buy('AAPL', shares: 10, price: 150.0)
     trade = portfolio.sell('AAPL', shares: 10, price: 160.0)
     trade.total  # => 1600.0
-    portfolio.cash  # => 8498.0 + 1599.0 = 10097.0 (after commissions)
+    portfolio.cash  # => 10098.0 (8499.0 after the buy + 1600.0 - 1.0 commission)
     ```
     
     ```ruby
@@ -255,7 +255,7 @@ Sell shares of a stock
     portfolio.position('AAPL').shares  # => 50
     ```
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:98`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L98)
+    [`lib/sqa/portfolio.rb:129`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L129)
 
 ---
 
@@ -277,7 +277,7 @@ Get current position for a ticker
     The position or nil if not found
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:135`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L135)
+    [`lib/sqa/portfolio.rb:144`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L144)
 
 ---
 
@@ -295,7 +295,7 @@ Get all current positions
     Hash of ticker => Position
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:141`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L141)
+    [`lib/sqa/portfolio.rb:150`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L150)
 
 ---
 
@@ -330,7 +330,7 @@ Calculate total portfolio value
     portfolio.value  # Uses purchase prices if no current prices provided
     ```
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:148`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L148)
+    [`lib/sqa/portfolio.rb:169`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L169)
 
 ---
 
@@ -352,7 +352,7 @@ Calculate total profit/loss across all positions
     Total P&L
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:160`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L160)
+    [`lib/sqa/portfolio.rb:181`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L181)
 
 ---
 
@@ -374,7 +374,7 @@ Calculate profit/loss percentage
     P&L percentage
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:167`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L167)
+    [`lib/sqa/portfolio.rb:188`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L188)
 
 ---
 
@@ -396,7 +396,7 @@ Calculate total return (including dividends if tracked)
     Total return as decimal (e.g., 0.15 for 15%)
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:175`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L175)
+    [`lib/sqa/portfolio.rb:196`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L196)
 
 ---
 
@@ -414,7 +414,7 @@ Get trade history
     Array of all trades
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:182`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L182)
+    [`lib/sqa/portfolio.rb:203`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L203)
 
 ---
 
@@ -442,17 +442,17 @@ Get summary statistics
     portfolio.sell('AAPL', shares: 5, price: 160.0)
     
     summary = portfolio.summary({ 'AAPL' => 165.0 })
-    summary[:initial_cash]        # => 10_000.0
-    summary[:current_cash]        # => 8798.0
+    summary[:initial_cash]        # => 10_000
+    summary[:current_cash]        # => 9298.0
     summary[:positions_count]     # => 1
-    summary[:total_value]         # => 9623.0
-    summary[:profit_loss_percent] # => -3.77%
+    summary[:total_value]         # => 10123.0
+    summary[:profit_loss_percent] # => 1.23
     summary[:total_trades]        # => 2
     summary[:buy_trades]          # => 1
     summary[:sell_trades]         # => 1
     ```
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:189`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L189)
+    [`lib/sqa/portfolio.rb:226`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L226)
 
 ---
 
@@ -468,7 +468,7 @@ Save portfolio to CSV file
 
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:206`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L206)
+    [`lib/sqa/portfolio.rb:243`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L243)
 
 ---
 
@@ -484,7 +484,7 @@ Save trade history to CSV file
 
 
 ??? info "Source Location"
-    [`lib/sqa/portfolio.rb:217`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L217)
+    [`lib/sqa/portfolio.rb:250`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L250)
 
 ---
 

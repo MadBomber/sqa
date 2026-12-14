@@ -11,6 +11,33 @@
     
     **Inherits from:** `Object`
 
+## 🏭 Class Methods
+
+### `.attributes_from(hash, default_source:)`
+
+Reads the attributes from a (JSON) hash with String or Symbol keys.
+A missing source falls back to default_source and a String source
+becomes a Symbol; missing indicators/overview become {}.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `hash` | `Hash` |  |
+    | `default_source` | `Symbol` |  |
+!!! success "Returns"
+
+    **Type:** `Hash{Symbol => Object}`
+
+    
+
+    keyed by ATTRIBUTES
+
+??? info "Source Location"
+    [`lib/sqa/data_frame/data.rb:75`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L75)
+
+---
+
 ## 🔨 Instance Methods
 
 ### `#ticker()`
@@ -233,11 +260,11 @@ Can be called in two ways:
     a new instance of Data
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/data.rb:52`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L52)
+    [`lib/sqa/data_frame/data.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L55)
 
 ---
 
-### `#to_json(*args)`
+### `#to_json()`
 
 Serialize to JSON string
 
@@ -251,7 +278,7 @@ Serialize to JSON string
     JSON representation
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/data.rb:78`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L78)
+    [`lib/sqa/data_frame/data.rb:89`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L89)
 
 ---
 
@@ -269,7 +296,7 @@ Convert to hash
     Hash representation
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/data.rb:85`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L85)
+    [`lib/sqa/data_frame/data.rb:96`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L96)
 
 ---
 
@@ -287,7 +314,7 @@ String representation
     Human-readable representation
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/data.rb:99`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L99)
+    [`lib/sqa/data_frame/data.rb:110`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L110)
 
 ---
 
@@ -305,7 +332,7 @@ String representation
     Human-readable representation
 
 ??? info "Source Location"
-    [`lib/sqa/data_frame/data.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L102)
+    [`lib/sqa/data_frame/data.rb:113`](https://github.com/madbomber/sqa/blob/main/lib/sqa/data_frame/data.rb#L113)
 
 ---
 

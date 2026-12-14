@@ -6,6 +6,16 @@ require_relative 'base'
 
 module SQA
   module Store
+    # The JSON document columns of a stocks row, in column order. Both are
+    # optional; a nil document is stored as {}. Unknown keywords raise
+    # ArgumentError, so save_stock keeps its keyword contract.
+    StockDocuments = Data.define(:overview, :indicators) do
+      def initialize(overview: nil, indicators: nil) = super
+
+      # @return [Array<String>] each document JSON-encoded, in column order
+      def json_columns = to_h.values.map { |document| JSON.generate(document.to_h) }
+    end
+
     # Persistent store for market data: stock metadata, daily price history,
     # and the ticker universe. Backed by `sqa.db`.
     #
@@ -17,11 +27,11 @@ module SQA
     #   store = SQA::Store::Market.new("~/sqa_data/sqa.db")
     #   store.save_stock(ticker: "aapl", source: :fmp)
     #   store.save_prices("aapl", rows)
-    #   store.prices("aapl").first["date"]  # => "1999-11-01"
+    #   store.prices("aapl").first["timestamp"]  # => "1999-11-01"
     #
     class Market < Base
       # Column names match SQA::DataFrame's convention exactly, so no rename
-      # layer is needed between storage and the Polars frame.
+      # layer is needed between storage and the data frame.
       PRICE_COLUMNS = %w[
         timestamp open_price high_price low_price close_price adj_close_price volume
       ].freeze
@@ -30,7 +40,7 @@ module SQA
       #
       # @return [Array<String>]
       def migrations
-        [<<~SQL]
+        [<<~SQL, PRICE_CHECKS]
           CREATE TABLE stocks (
             ticker      TEXT PRIMARY KEY,
             name        TEXT,
@@ -64,6 +74,15 @@ module SQA
         SQL
       end
 
+      # Migration 2: when each ticker's price source was last asked for new
+      # bars, so separate programs sharing this file do not re-ask too soon.
+      PRICE_CHECKS = <<~SQL
+        CREATE TABLE price_checks (
+          ticker     TEXT PRIMARY KEY REFERENCES stocks(ticker) ON DELETE CASCADE,
+          checked_at TEXT NOT NULL
+        ) WITHOUT ROWID;
+      SQL
+
       #############################################
       ## Stocks
 
@@ -73,26 +92,28 @@ module SQA
       # @param source [Symbol, String] Data source the prices came from
       # @param name [String, nil] Company name
       # @param exchange [String, nil] Listing exchange
-      # @param overview [Hash, nil] Company overview, stored as JSON
-      # @param indicators [Hash, nil] Cached indicator config, stored as JSON
+      # @param documents [Hash] the JSON columns, each optional (nil means {}):
+      #   :overview (company overview) and :indicators (cached indicator
+      #   config). Any other keyword raises ArgumentError.
       # @return [String] The ticker written
-      def save_stock(ticker:, source:, name: nil, exchange: nil, overview: {}, indicators: {})
+      def save_stock(ticker:, source:, name: nil, exchange: nil, **documents)
         key = normalize(ticker)
-
-        db.execute(<<~SQL, [key, name, exchange, source.to_s, JSON.generate(overview || {}), JSON.generate(indicators || {}), Base.now])
-          INSERT INTO stocks (ticker, name, exchange, source, overview, indicators, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(ticker) DO UPDATE SET
-            name       = COALESCE(excluded.name, stocks.name),
-            exchange   = COALESCE(excluded.exchange, stocks.exchange),
-            source     = excluded.source,
-            overview   = excluded.overview,
-            indicators = excluded.indicators,
-            updated_at = excluded.updated_at
-        SQL
-
+        db.execute(UPSERT_STOCK, [key, name, exchange, source.to_s, *StockDocuments.new(**documents).json_columns, Base.now])
         key
       end
+
+      # Upserts one stocks row; a nil name or exchange keeps the stored value.
+      UPSERT_STOCK = <<~SQL
+        INSERT INTO stocks (ticker, name, exchange, source, overview, indicators, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(ticker) DO UPDATE SET
+          name       = COALESCE(excluded.name, stocks.name),
+          exchange   = COALESCE(excluded.exchange, stocks.exchange),
+          source     = excluded.source,
+          overview   = excluded.overview,
+          indicators = excluded.indicators,
+          updated_at = excluded.updated_at
+      SQL
 
       # Fetches a stock's metadata, decoding the JSON columns.
       #
@@ -199,17 +220,38 @@ module SQA
       # @param ticker [String]
       # @return [Hash{Symbol => String, nil}] `{ first:, last:, count: }`
       def coverage(ticker)
-        row = db.get_first_row(
+        first, last, count = db.get_first_row(
           'SELECT MIN(timestamp) AS first, MAX(timestamp) AS last, COUNT(*) AS count FROM prices WHERE ticker = ?',
           [normalize(ticker)]
-        )
+        ).values_at('first', 'last', 'count')
 
-        { first: row['first'], last: row['last'], count: row['count'].to_i }
+        { first:, last:, count: count.to_i }
       end
 
       # @param ticker [String]
       # @return [String, nil] Most recent date held, ISO-8601
       def last_price_date(ticker) = db.get_first_value('SELECT MAX(timestamp) FROM prices WHERE ticker = ?', [normalize(ticker)])
+
+      #############################################
+      ## Price checks
+
+      # Records that the ticker's price source was just asked for new bars.
+      #
+      # @param ticker [String]
+      # @param at [Time]
+      # @return [String] The ticker written
+      def record_price_check(ticker, at: Time.now)
+        key = normalize(ticker)
+        db.execute('INSERT OR REPLACE INTO price_checks (ticker, checked_at) VALUES (?, ?)', [key, at.utc.iso8601])
+        key
+      end
+
+      # @param ticker [String]
+      # @return [Time, nil] When the ticker's price source was last asked, or nil if never
+      def price_checked_at(ticker)
+        stamp = db.get_first_value('SELECT checked_at FROM price_checks WHERE ticker = ?', [normalize(ticker)])
+        stamp && Time.iso8601(stamp)
+      end
 
       #############################################
       ## Ticker universe
@@ -300,7 +342,7 @@ module SQA
       end
 
       # Reads the first present key, accepting either String or Symbol forms so
-      # callers can pass Polars rows, CSV rows, or plain hashes unchanged.
+      # callers can pass data frame rows, CSV rows, or plain hashes unchanged.
       def fetch_any(row, *keys)
         keys.each do |key|
           return row[key]      if row.key?(key)
