@@ -163,6 +163,11 @@ extra:
           note: >-
             Thanks for your feedback! Help us improve by creating an issue.
 
+# The YARD-generated class pages (bin/generate_api_docs.rb) are reached
+# through links on api-reference/index.md, not listed in the nav one by one.
+not_in_nav: |
+  /api-reference/*.md
+
 # Navigation
 nav:
   - Home: index.md

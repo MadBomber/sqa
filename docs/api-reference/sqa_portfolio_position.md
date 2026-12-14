@@ -200,6 +200,31 @@ Returns the value of attribute total_cost
 
 ---
 
+### `#add(added_shares, cost)`
+
+Add +added_shares+ bought for +cost+ in total, re-averaging the cost.
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/portfolio.rb:26`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L26)
+
+---
+
+### `#remove(sold_shares)`
+
+Remove +sold_shares+, reducing the total cost proportionally;
+avg_cost stays the same.
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/portfolio.rb:34`](https://github.com/madbomber/sqa/blob/main/lib/sqa/portfolio.rb#L34)
+
+---
+
 ## 📝 Attributes
 
 ### 🔄 `ticker` <small>read/write</small>

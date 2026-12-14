@@ -1,5 +1,7 @@
 # Elliott Wave Theory
 
+> Background note: SQA does not implement Elliott Wave detection. `SQA::PatternMatcher#detect_chart_pattern` covers simpler chart patterns (double tops/bottoms, head and shoulders, triangles).
+
 The Elliott Wave Theory is a popular method used in stock technical analysis to predict future price movements in financial markets. It is based on the idea that financial markets operate in repetitive cycles and patterns, driven by investor psychology.
 
 According to the Elliott Wave Theory, price movements in financial markets can be divided into a series of waves. These waves alternate between upward and downward movements, forming a pattern that can be used to make predictions about future price trends.

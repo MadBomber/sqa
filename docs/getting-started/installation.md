@@ -4,7 +4,7 @@ This guide walks you through installing SQA and all its dependencies.
 
 ## System Requirements
 
-- **Ruby**: 3.2 or higher
+- **Ruby**: 4.0 or higher
 - **Operating System**: Linux, macOS, or Windows (with WSL)
 - **Disk Space**: ~100MB for gem and dependencies
 - **Internet**: Required for downloading stock data
@@ -46,14 +46,16 @@ brew install ta-lib
 ### Verify Installation
 
 ```bash
-# Check that TA-Lib is installed
-ls -la /usr/local/lib/libta_lib.*
+# Linux: check that TA-Lib is installed
+ls -la /usr/local/lib/libta*
 
 # Should show files like:
 # libta_lib.a
 # libta_lib.so
-# libta_lib.so.0
-# libta_lib.so.0.0.0
+# libta-lib.so   (the symlink created above; this is the name sqa-tai loads)
+
+# macOS: sqa-tai loads the library from Homebrew's prefix
+ls -la $(brew --prefix)/lib/libta-lib.*
 ```
 
 ## Step 2: Install SQA Gem
@@ -74,9 +76,13 @@ cd sqa
 # Install dependencies
 bundle install
 
-# Install the gem locally
-rake install
+# Build and install the gem locally
+gem build sqa.gemspec
+gem install ./sqa-*.gem
 ```
+
+There is no Rakefile. Inside the SQA workspace the same steps are
+`asgard build` and `asgard install`.
 
 ## Step 3: Verify Installation
 
@@ -89,13 +95,16 @@ sqa-console
 # In the console, try:
 SQA::VERSION  # Should display the version number
 SQAI.methods.grep(/^[a-z]/).sort  # List available indicators
+SQAI.sma([1.0, 2.0, 3.0, 4.0, 5.0], period: 3)  # Confirms TA-Lib loads
 ```
 
 Expected output:
 ```ruby
-=> "0.0.31"  # Version number
+=> "0.4.1"  # Version number (yours may differ)
 
-=> [:acos, :ad, :add, :adosc, :adx, :adxr, ...]  # 150+ indicators
+=> [:accbands, :ad, :adosc, :adx, :adxr, ...]  # 150+ indicators
+
+=> [2.0, 3.0, 4.0]  # TA-Lib is working
 ```
 
 ## Step 4: Configure API Access (Optional)
@@ -129,7 +138,7 @@ Alpha Vantage is still supported via `source: :alpha_vantage`; set
 Create `~/.config/sqa/sqa.yml`:
 
 ```yaml
-data_dir: ~/sqa_data
+data_dir: ~/sqa_data      # holds sqa.db (market data) and portfolio.db
 debug: false
 verbose: false
 ```
@@ -140,9 +149,14 @@ API keys are read from environment variables, not the config file.
 
 ### TA-Lib Not Found
 
-**Error**: `cannot load such file -- sqa/tai (LoadError)`
+**Error**: `Technical indicators require TA-Lib to be installed. Please install libta-lib system library.`
 
-**Solution**: Make sure TA-Lib is installed and `LD_LIBRARY_PATH` is set:
+SQA still loads without TA-Lib (so stock data can be fetched), but any
+`SQAI` call raises this error. Run with `ruby -w` to see why the library
+failed to load.
+
+**Solution**: Make sure TA-Lib is installed (see Step 1) and, on Linux, that
+`libta-lib.so` exists and `LD_LIBRARY_PATH` is set:
 
 ```bash
 export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
@@ -166,18 +180,18 @@ gem install --user-install sqa
 
 ### Ruby Version Too Old
 
-**Error**: `Required Ruby version is >= 3.2.0`
+**Error**: `sqa requires Ruby version >= 4.0`
 
 **Solution**: Update Ruby using rbenv or rvm:
 
 ```bash
 # Using rbenv
-rbenv install 3.3.6
-rbenv global 3.3.6
+rbenv install 4.0.0
+rbenv global 4.0.0
 
 # Using rvm
-rvm install 3.3.6
-rvm use 3.3.6 --default
+rvm install 4.0.0
+rvm use 4.0.0 --default
 ```
 
 ### Bundle Install Fails
@@ -204,19 +218,23 @@ Now that you have SQA installed:
 
 SQA automatically installs these dependencies:
 
-- `polars-df` - High-performance DataFrames
 - `sqa-tai` - TA-Lib wrapper for indicators
+- `sqlite3` - Backing store for `sqa.db` and `portfolio.db`
 - `faraday` - HTTP client for API calls
+- `myway_config` - XDG-aware configuration (YAML/TOML/JSON, `SQA_*` env vars)
 - `hashie` - Enhanced hash objects
+- `lite-statistics` - Statistics helpers on Arrays
 - `tty-table` - Terminal table formatting
-- `kbs` - Knowledge-based strategy framework
+- `kbs` - Knowledge-based strategy framework (RETE engine and blackboards)
 - `toml-rb` - TOML configuration support
+
+`SQA::DataFrame` is pure Ruby; there is no Polars or Rust dependency.
 
 For development, you may also want:
 
 - `amazing_print` - Pretty printing
 - `debug_me` - Debugging utilities
-- `minitest` - Testing framework
+- `minitest` / `minitest-mock` - Testing framework
 - `simplecov` - Code coverage
 
 ## Supported Platforms

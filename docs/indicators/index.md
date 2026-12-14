@@ -1,15 +1,16 @@
 # Technical Indicators
 
-SQA provides access to 150+ technical indicators via the sqa-tai gem, which wraps the industry-standard TA-Lib library.
+SQA provides access to 130+ technical indicators via the sqa-tai gem, which wraps the industry-standard TA-Lib library. SQA itself does not implement indicators; `SQAI` is an alias for `SQA::TAI`.
 
 ## Quick Reference
 
-All indicators are available through the `SQAI` module:
+All indicators are available through the `SQAI` module. Inputs are Ruby Arrays ordered **oldest first** (index 0 is the oldest value, `.last` the newest):
 
 ```ruby
 require 'sqa'
 
-prices = [100, 102, 101, 103, 105, 104, 106]
+prices = [100, 102, 101, 103, 105, 104, 106, 108, 107, 109,
+          111, 110, 112, 114, 113, 115, 117, 116, 118, 120]
 
 # Simple Moving Average
 sma = SQAI.sma(prices, period: 5)
@@ -21,6 +22,8 @@ rsi = SQAI.rsi(prices, period: 14)
 upper, middle, lower = SQAI.bbands(prices, period: 20)
 ```
 
+A `period` larger than the number of prices raises `SQA::TAI::InvalidParameterError`.
+
 ## Indicator Categories
 
 ### Overlap Studies (Moving Averages)
@@ -31,6 +34,7 @@ upper, middle, lower = SQAI.bbands(prices, period: 20)
 - TEMA - Triple Exponential Moving Average
 - T3 - Triple Exponential Moving Average (T3)
 - MA - Moving Average (configurable type)
+- BBANDS - Bollinger Bands
 
 ### Momentum Indicators
 - RSI - Relative Strength Index
@@ -47,7 +51,9 @@ upper, middle, lower = SQAI.bbands(prices, period: 20)
 - ATR - Average True Range
 - NATR - Normalized Average True Range
 - TRANGE - True Range
-- BBANDS - Bollinger Bands
+- SAR - Parabolic SAR
+
+(BBANDS - Bollinger Bands - is grouped with the overlap studies in sqa-tai.)
 
 ### Volume Indicators
 - AD - Chaikin A/D Line
@@ -56,7 +62,12 @@ upper, middle, lower = SQAI.bbands(prices, period: 20)
 
 ### See Individual Indicators
 
-Browse the navigation menu for detailed information about each indicator.
+There is no per-indicator page in this guide. Use `SQAI.help`, which points to the [sqa-tai documentation](https://madbomber.github.io/sqa-tai/) for each indicator:
+
+```ruby
+puts SQAI.help(:bbands)                      # name, category and documentation URL
+SQAI.help(category: :volatility_indicators)   # => { atr: "https://...", ... }
+```
 
 ## Common Patterns
 
@@ -68,11 +79,16 @@ values = SQAI.rsi(prices, period: 14)
 current_rsi = values.last
 ```
 
+The result is shorter than the input: TA-Lib drops the warm-up bars instead of padding them with `nil`. For example, `SQAI.sma(prices, period: 20)` on 128 prices returns 109 values, and its last value lines up with the last price. Align by the end of the arrays, not the start.
+
 ### Multi-Value Indicators
 
 ```ruby
 # MACD returns 3 arrays
 macd_line, signal_line, histogram = SQAI.macd(prices)
+
+# Bollinger Bands return 3 arrays
+upper, middle, lower = SQAI.bbands(prices, period: 20)
 ```
 
 ### Indicators Requiring Multiple Inputs
@@ -83,15 +99,18 @@ high = [105, 107, 106, 108]
 low = [103, 104, 103, 105]
 close = [104, 106, 105, 107]
 
-atr = SQAI.atr(high, low, close, period: 14)
+atr = SQAI.atr(high, low, close, period: 3)
+# => [3.0]
 ```
+
+Unlike the single-price indicators, ATR does not raise when there are too few bars for the period; it returns an empty array (here `period: 14` would give `[]`). Price columns for these come from the DataFrame, e.g. `stock.df["high_price"].to_a`.
 
 ## Full Indicator List
 
 To see all available indicators:
 
 ```ruby
-SQAI.methods.grep(/^[a-z]/).sort
+SQAI.singleton_methods.sort
 ```
 
-This will list all 150+ indicators in alphabetical order.
+This lists every indicator (130+) in alphabetical order, along with the helper methods `available?`, `check_available!` and `help`.

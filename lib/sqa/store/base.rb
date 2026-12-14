@@ -17,7 +17,7 @@ module SQA
     #
     # @example
     #   store = SQA::Store::Market.new("~/sqa_data/sqa.db")
-    #   store.schema_version  # => 1
+    #   store.schema_version  # => 2 (number of migrations applied)
     #
     class Base
       # @return [Pathname] Absolute path to the SQLite database file

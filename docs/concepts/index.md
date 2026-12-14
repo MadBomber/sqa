@@ -17,9 +17,9 @@ SQA is built around several key concepts that work together to provide a compreh
 The primary domain object representing a stock with all its associated data.
 
 **Responsibilities:**
-- Load and cache historical price data
+- Load historical price data from the market store, fetching only what is missing
 - Fetch company overview information
-- Manage data persistence (JSON metadata + CSV prices)
+- Persist metadata and daily bars in the SQLite market store (`sqa.db`)
 - Provide access to DataFrame for analysis
 
 **Example:**
@@ -36,13 +36,14 @@ stock.overview    # => Hash with company details
 
 ### 2. DataFrame (`SQA::DataFrame`)
 
-High-performance wrapper around Polars for time series data manipulation.
+Column-oriented container for time series data, backed by the pure-Ruby
+`SQA::DataFrame::Table`.
 
 **Key Features:**
-- Rust-backed Polars engine (30x faster than pure Ruby)
-- Columnar operations for efficiency
-- CSV/JSON import/export
-- Method delegation to Polars
+- Pure Ruby, no native extension
+- Immutable tables: `sort`, `filter`, `unique`, `vstack`, `rename` return a new table
+- CSV/JSON import, CSV export
+- Unknown methods are delegated to the underlying `Table` (`df.data`)
 
 **Standard Columns:**
 | Column | Description |
@@ -63,7 +64,7 @@ df = stock.df
 prices = df["adj_close_price"].to_a
 volumes = df["volume"].to_a
 
-# Statistics (via Polars)
+# Statistics (each column is an Enumerable SQA::DataFrame::Series)
 df.data["close_price"].mean
 df.data["volume"].sum
 ```
@@ -154,7 +155,7 @@ Simulate strategies on historical data.
 
 **Metrics Generated:**
 - Total return, annualized return
-- Sharpe ratio, Sortino ratio
+- Sharpe ratio
 - Maximum drawdown
 - Win rate, profit factor
 - Number of trades
@@ -228,15 +229,25 @@ export SQA_DEBUG=true
 
 ## File Storage
 
-SQA stores data in the configured data directory (default: `~/sqa_data`):
+SQA stores data in two SQLite databases in the configured data directory
+(default: `~/sqa_data`):
 
 ```
 ~/sqa_data/
-├── aapl.csv              # Price/volume data
-├── aapl.json             # Stock metadata
-├── msft.csv
-├── msft.json
-└── dumbstockapi-*.csv    # Ticker validation data
+├── sqa.db           # SQA::Store.market: stocks (metadata), prices (daily bars),
+│                    #   tickers (symbol universe), price_checks
+└── portfolio.db     # SQA::Store.portfolio: portfolios, trades, positions, valuations
+```
+
+`sqa.db` holds only re-fetchable market data and can be deleted safely;
+`portfolio.db` is kept separate because it cannot be re-fetched. The file
+names come from the `database_filename` and `portfolio_database_filename`
+settings. A pre-SQLite `<ticker>.csv` found in the data directory is imported
+automatically the first time that ticker is loaded.
+
+```ruby
+SQA::Store.market.prices('aapl').last
+# => {"timestamp" => "2026-12-11", "open_price" => 341.42, ..., "volume" => 41328814}
 ```
 
 ## Module Structure
@@ -244,10 +255,16 @@ SQA stores data in the configured data directory (default: `~/sqa_data`):
 ```
 SQA
 ├── Stock                 # Primary domain object
+├── Store                 # SQLite persistence
+│   ├── Market            # sqa.db
+│   └── Portfolio         # portfolio.db
 ├── DataFrame             # Time series data wrapper
+│   ├── Table             # Pure-Ruby columnar table
 │   ├── Data              # Stock metadata class
-│   ├── AlphaVantage      # Alpha Vantage adapter
-│   └── YahooFinance      # Yahoo Finance adapter
+│   ├── Fmp               # FMP adapter (default)
+│   ├── YahooFinance      # Yahoo Finance adapter (fallback)
+│   ├── AlphaVantage      # Alpha Vantage adapter (fallback)
+│   └── Stooq             # Stooq adapter (currently unreachable)
 ├── Strategy              # Strategy framework
 │   ├── RSI               # RSI strategy
 │   ├── MACD              # MACD strategy
@@ -269,7 +286,7 @@ SQA
 
     ---
 
-    High-performance data structures powered by Polars
+    Pure-Ruby columnar time series tables
 
     [:octicons-arrow-right-24: DataFrame Guide](../data_frame.md)
 
@@ -321,10 +338,10 @@ SQA
 Strategies are pluggable modules that follow a common interface. Add new strategies without modifying core code.
 
 ### 2. Data Source Abstraction
-Multiple data providers (Alpha Vantage, Yahoo Finance, CSV) share a common interface. Easy to add new sources.
+Multiple data providers (FMP, Yahoo Finance, Alpha Vantage) share a common `recent(ticker, full:, from_date:)` interface. Easy to add new sources.
 
-### 3. Performance First
-Polars DataFrame operations are vectorized and Rust-backed. Avoid Ruby loops over data.
+### 3. Column-Oriented Data
+Pull a column out once with `df["col"].to_a` and work on the Array rather than looping over rows.
 
 ### 4. Educational Focus
 Clear documentation, transparent algorithms, and honest risk disclaimers.

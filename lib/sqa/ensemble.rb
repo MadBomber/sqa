@@ -16,7 +16,7 @@ module SQA
   #   ensemble = SQA::Ensemble.new(
   #     strategies: [SQA::Strategy::RSI, SQA::Strategy::MACD, SQA::Strategy::BollingerBands]
   #   )
-  #   signal = ensemble.vote(vector)
+  #   signal = ensemble.signal(vector)
   #   # => :buy (if 2 out of 3 say :buy)
   #
   class Ensemble
@@ -233,10 +233,11 @@ module SQA
     end
 
     ##
-    # Make ensemble compatible with Backtest (acts like a strategy)
+    # Not supported at class level: an ensemble needs its strategies, so use
+    # an instance's #trade.
     #
-    # @param vector [OpenStruct] Market data
-    # @return [Symbol] Trading signal
+    # @param _vector [OpenStruct] Market data (ignored)
+    # @raise [NotImplementedError] Always
     #
     def self.trade(_vector)
       # This won't work for class method, use instance instead

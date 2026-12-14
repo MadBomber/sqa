@@ -4,7 +4,7 @@
     Represents a profitable trade opportunity discovered in historical data
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/strategy_generator.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L38)
+    **Defined in:** [`lib/sqa/strategy_generator.rb:36`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L36)
     
     **Inherits from:** `Object`
 
@@ -18,7 +18,7 @@ Returns the value of attribute entry_index.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -34,7 +34,7 @@ Sets the attribute entry_index
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -46,7 +46,7 @@ Returns the value of attribute entry_price.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -62,7 +62,7 @@ Sets the attribute entry_price
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -74,7 +74,7 @@ Returns the value of attribute exit_index.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -90,7 +90,7 @@ Sets the attribute exit_index
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -102,7 +102,7 @@ Returns the value of attribute exit_price.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -118,7 +118,7 @@ Sets the attribute exit_price
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -130,7 +130,7 @@ Returns the value of attribute gain_percent.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -146,7 +146,7 @@ Sets the attribute gain_percent
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -158,7 +158,7 @@ Returns the value of attribute holding_days.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -174,7 +174,7 @@ Sets the attribute holding_days
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -186,7 +186,7 @@ Returns the value of attribute indicators.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -202,7 +202,7 @@ Sets the attribute indicators
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -214,7 +214,7 @@ Returns the value of attribute fpl_min_delta.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -230,7 +230,7 @@ Sets the attribute fpl_min_delta
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -242,7 +242,7 @@ Returns the value of attribute fpl_max_delta.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -258,7 +258,7 @@ Sets the attribute fpl_max_delta
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -270,7 +270,7 @@ Returns the value of attribute fpl_risk.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -286,7 +286,7 @@ Sets the attribute fpl_risk
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -298,7 +298,7 @@ Returns the value of attribute fpl_direction.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -314,7 +314,7 @@ Sets the attribute fpl_direction
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -326,7 +326,7 @@ Returns the value of attribute fpl_magnitude.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -342,7 +342,7 @@ Sets the attribute fpl_magnitude
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L39)
+    [`lib/sqa/strategy_generator.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L37)
 
 ---
 
@@ -358,7 +358,7 @@ Sets the attribute fpl_magnitude
     a new instance of ProfitablePoint
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:43`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L43)
+    [`lib/sqa/strategy_generator.rb:41`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L41)
 
 ---
 
@@ -368,7 +368,7 @@ Sets the attribute fpl_magnitude
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:62`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L62)
+    [`lib/sqa/strategy_generator.rb:53`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L53)
 
 ---
 

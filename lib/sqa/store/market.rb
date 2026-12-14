@@ -27,7 +27,7 @@ module SQA
     #   store = SQA::Store::Market.new("~/sqa_data/sqa.db")
     #   store.save_stock(ticker: "aapl", source: :fmp)
     #   store.save_prices("aapl", rows)
-    #   store.prices("aapl").first["date"]  # => "1999-11-01"
+    #   store.prices("aapl").first["timestamp"]  # => "1999-11-01"
     #
     class Market < Base
       # Column names match SQA::DataFrame's convention exactly, so no rename

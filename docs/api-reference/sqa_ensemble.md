@@ -17,25 +17,20 @@
 
 ## 🏭 Class Methods
 
-### `.trade(vector)`
+### `.trade(_vector)`
 
-Make ensemble compatible with Backtest (acts like a strategy)
+Not supported at class level: an ensemble needs its strategies, so use
+an instance's #trade.
 
 !!! info "Parameters"
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `vector` | `OpenStruct` | Market data |
-!!! success "Returns"
+    | `_vector` | `OpenStruct` | Market data (ignored) |
 
-    **Type:** `Symbol`
-
-    
-
-    Trading signal
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:275`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L275)
+    [`lib/sqa/ensemble.rb:242`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L242)
 
 ---
 
@@ -145,7 +140,7 @@ Initialize ensemble
     a new instance of Ensemble
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:32`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L32)
+    [`lib/sqa/ensemble.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L38)
 
 ---
 
@@ -167,7 +162,7 @@ Generate ensemble signal
     :buy, :sell, or :hold
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:46`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L46)
+    [`lib/sqa/ensemble.rb:52`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L52)
 
 ---
 
@@ -189,7 +184,7 @@ Majority voting
     Signal with most votes
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:67`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L67)
+    [`lib/sqa/ensemble.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L72)
 
 ---
 
@@ -211,7 +206,7 @@ Weighted voting based on strategy performance
     Weighted signal
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:84`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L84)
+    [`lib/sqa/ensemble.rb:83`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L83)
 
 ---
 
@@ -233,7 +228,7 @@ Unanimous voting (all strategies must agree)
     :buy/:sell only if unanimous, otherwise :hold
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:104`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L104)
+    [`lib/sqa/ensemble.rb:94`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L94)
 
 ---
 
@@ -257,7 +252,7 @@ Weight votes by strategy confidence scores.
     Signal weighted by confidence
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:125`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L125)
+    [`lib/sqa/ensemble.rb:109`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L109)
 
 ---
 
@@ -276,7 +271,7 @@ Adjust weights to favor better-performing strategies.
 
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:147`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L147)
+    [`lib/sqa/ensemble.rb:121`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L121)
 
 ---
 
@@ -293,7 +288,7 @@ Update confidence score for strategy
 
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:160`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L160)
+    [`lib/sqa/ensemble.rb:134`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L134)
 
 ---
 
@@ -318,7 +313,7 @@ Meta-learning approach: choose the strategy most likely to succeed.
     Best strategy class for conditions
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:181`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L181)
+    [`lib/sqa/ensemble.rb:150`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L150)
 
 ---
 
@@ -340,7 +335,7 @@ Rotate strategies based on market conditions
     Strategy to use
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:213`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L213)
+    [`lib/sqa/ensemble.rb:182`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L182)
 
 ---
 
@@ -358,7 +353,7 @@ Get ensemble statistics
     Performance statistics
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:227`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L227)
+    [`lib/sqa/ensemble.rb:193`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L193)
 
 ---
 
@@ -381,7 +376,7 @@ Backtest ensemble vs individual strategies
     Comparison results
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:245`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L245)
+    [`lib/sqa/ensemble.rb:211`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L211)
 
 ---
 
@@ -393,7 +388,7 @@ Instance method for compatibility
 
 
 ??? info "Source Location"
-    [`lib/sqa/ensemble.rb:283`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L283)
+    [`lib/sqa/ensemble.rb:250`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ensemble.rb#L250)
 
 ---
 

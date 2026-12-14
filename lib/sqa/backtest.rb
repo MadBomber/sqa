@@ -184,7 +184,8 @@ class SQA::Backtest
 
   # Initialize a backtest
   # @param stock [SQA::Stock] Stock to backtest
-  # @param strategy [SQA::Strategy, Proc] Strategy or callable that returns :buy, :sell, or :hold
+  # @param strategy [SQA::Strategy, Class, #call] An SQA::Strategy instance, a strategy class
+  #   responding to .trade, or a callable given the price history; each returns :buy, :sell, or :hold
   # @param start_date [Date, String] Start date for backtest
   # @param end_date [Date, String] End date for backtest
   # @param initial_capital [Float] Starting capital

@@ -6,7 +6,7 @@ Learn how to create your own trading strategies in the SQA framework.
 
 ## Strategy Interface
 
-All strategies must implement a `self.trade(vector)` class method that returns `:buy`, `:sell`, or `:hold`.
+All strategies must implement a `self.trade(vector)` class method that returns `:buy`, `:sell`, or `:hold`. The vector is an `OpenStruct`; indicator arrays from `SQAI` are oldest-first, so `.last` is the most recent value.
 
 ## Basic Template
 
@@ -45,11 +45,13 @@ end
 
 ### 1. Create Strategy File
 
-Create a new file in `lib/sqa/strategy/`:
+In your own project the strategy can live in any file you `require`. When contributing a strategy to SQA itself, create a new file in `lib/sqa/strategy/`:
 
 ```bash
 touch lib/sqa/strategy/my_strategy.rb
 ```
+
+and add a matching `require_relative 'strategy/my_strategy'` line at the bottom of `lib/sqa/strategy.rb`, which is where the built-in strategies are loaded.
 
 ### 2. Define Strategy Class
 
@@ -87,12 +89,19 @@ require_relative '../test_helper'
 require 'ostruct'
 
 class MyStrategyTest < Minitest::Test
-  def test_buy_signal
+  def test_hold_with_too_few_prices
     prices = [100, 102, 104, 106, 108]
     vector = OpenStruct.new(prices: prices)
     
     signal = SQA::Strategy::MyStrategy.trade(vector)
-    assert_equal :buy, signal
+    assert_equal :hold, signal
+  end
+
+  def test_returns_a_valid_signal
+    prices = Array.new(60) { |i| 100 + (Math.sin(i / 3.0) * 5) }
+    vector = OpenStruct.new(prices: prices)
+
+    assert_includes %i[buy sell hold], SQA::Strategy::MyStrategy.trade(vector)
   end
   
   def test_hold_when_no_data
@@ -119,12 +128,9 @@ class SQA::Strategy::AdvancedStrategy
     generate_signal(analysis)
   end
   
-  private
-  
   def self.valid_vector?(vector)
-    vector.respond_to?(:prices) &&
-    vector.respond_to?(:volumes) &&
-    vector.prices&.size >= 50
+    vector.prices.to_a.size >= 50 &&
+    vector.volumes.to_a.size >= 20
   end
   
   def self.analyze_market(vector)
@@ -222,6 +228,8 @@ backtest = SQA::Backtest.new(
 results = backtest.run
 ```
 
+On each bar `SQA::Backtest` calls `MyStrategy.trade` with a vector holding only `prices` (the history up to that bar) and `rsi` (the latest RSI(14), once 14 prices exist). A strategy that needs other fields, such as `AdvancedStrategy`'s `volumes`, will just hold in a backtest.
+
 ### With Real-Time Stream
 
 ```ruby
@@ -231,9 +239,14 @@ stream = SQA::Stream.new(
 )
 
 stream.on_signal do |signal, data|
-  puts "MyStrategy says: #{signal}"
+  puts "MyStrategy says: #{signal} at $#{data[:price]}"
 end
+
+# Feed it prices; strategies run once 30 updates have arrived
+stream.update(price: 150.25, volume: 1_000_000)
 ```
+
+Stream vectors include `prices`, `volumes`, `highs`, `lows`, `current_price` and the indicator series `rsi`, `sma`, `ema`, `macd`, `stoch_k`, `stoch_d`, `bb_upper`, `bb_middle` and `bb_lower`. `on_signal` fires only when the combined signal changes.
 
 ### With Strategy Generator
 
@@ -241,7 +254,9 @@ end
 # Discover patterns and auto-generate strategies
 generator = SQA::StrategyGenerator.new(stock: stock)
 patterns = generator.discover_patterns
-strategy_code = generator.generate_strategy(pattern_index: 0)
+strategy = generator.generate_strategy(pattern_index: 0)
+# => a Proc by default (strategy_type: :class builds a class with .trade);
+#    nil when no patterns were found
 ```
 
 ## Common Patterns

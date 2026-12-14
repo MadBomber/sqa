@@ -2,19 +2,23 @@
 
 !!! note "Description"
     Configuration class for SQA settings.
-    Extends Hashie::Dash for property-based configuration with coercion.
+    
+    Subclasses {MywayConfig::Base} so that configuration is sourced from the
+    bundled defaults, XDG user config, project config, and environment
+    variables automatically, while retaining the historical SQA public API
+    (property translations, boolean coercion, file load/dump).
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    **Defined in:** [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
     
-    **Inherits from:** `Hashie::Dash`
+    **Inherits from:** `MywayConfig::Base`
 
 ## 🏭 Class Methods
 
 ### `.reset()`
 
-Resets the configuration to default values.
-Creates a new Config instance and assigns it to SQA.config.
+Resets the configuration to freshly-loaded values and assigns it to
+SQA.config.
 
 
 !!! success "Returns"
@@ -26,7 +30,7 @@ Creates a new Config instance and assigns it to SQA.config.
     The new config instance
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:255`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L255)
+    [`lib/sqa/config.rb:269`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L269)
 
 ---
 
@@ -44,7 +48,7 @@ Returns whether the configuration has been initialized.
     true if reset has been called
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:263`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L263)
+    [`lib/sqa/config.rb:277`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L277)
 
 ---
 
@@ -62,7 +66,7 @@ Returns whether the configuration has been initialized.
     Current command (nil, 'analysis', or 'web')
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -78,7 +82,7 @@ Returns whether the configuration has been initialized.
     Current command (nil, 'analysis', or 'web')
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -91,10 +95,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Path to configuration file
+    Path to an explicit configuration file
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -107,10 +111,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Path to configuration file
+    Path to an explicit configuration file
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -123,10 +127,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Path to dump current configuration
+    Path to dump the current configuration
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -139,10 +143,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Path to dump current configuration
+    Path to dump the current configuration
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -158,7 +162,7 @@ Returns whether the configuration has been initialized.
     Directory for data storage (default: ~/sqa_data)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -174,7 +178,71 @@ Returns whether the configuration has been initialized.
     Directory for data storage (default: ~/sqa_data)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#database_filename()`
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    Market database filename, relative to data_dir (default: sqa.db)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#database_filename=(value)`
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    Market database filename, relative to data_dir (default: sqa.db)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#portfolio_database_filename()`
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    Portfolio database filename, relative to data_dir (default: portfolio.db)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#portfolio_database_filename=(value)`
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+    Portfolio database filename, relative to data_dir (default: portfolio.db)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -187,10 +255,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Portfolio CSV filename (default: portfolio.csv)
+    Portfolio CSV filename for import/export (default: portfolio.csv)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -203,10 +271,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Portfolio CSV filename (default: portfolio.csv)
+    Portfolio CSV filename for import/export (default: portfolio.csv)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -219,10 +287,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Trades CSV filename (default: trades.csv)
+    Trades CSV filename for import/export (default: trades.csv)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -235,10 +303,10 @@ Returns whether the configuration has been initialized.
 
     
 
-    Trades CSV filename (default: trades.csv)
+    Trades CSV filename for import/export (default: trades.csv)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -254,7 +322,7 @@ Returns whether the configuration has been initialized.
     Log level (:debug, :info, :warn, :error, :fatal)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -270,7 +338,7 @@ Returns whether the configuration has been initialized.
     Log level (:debug, :info, :warn, :error, :fatal)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -286,7 +354,7 @@ Returns whether the configuration has been initialized.
     Enable debug mode
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -302,7 +370,7 @@ Returns whether the configuration has been initialized.
     Enable debug mode
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -318,7 +386,7 @@ Returns whether the configuration has been initialized.
     Enable verbose output
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -334,7 +402,7 @@ Returns whether the configuration has been initialized.
     Enable verbose output
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -350,7 +418,7 @@ Returns whether the configuration has been initialized.
     Plotting library to use (:gruff)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -366,7 +434,7 @@ Returns whether the configuration has been initialized.
     Plotting library to use (:gruff)
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -382,7 +450,7 @@ Returns whether the configuration has been initialized.
     Skip API updates if cached data exists
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
@@ -398,20 +466,54 @@ Returns whether the configuration has been initialized.
     Skip API updates if cached data exists
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:54`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L54)
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
 
 ---
 
-### `#initialize(a_hash = {})`
+### `#price_recheck_minutes()`
 
-Creates a new Config instance with optional initial values.
-Automatically applies environment variable overrides.
+
+!!! success "Returns"
+
+    **Type:** `Integer`
+
+    
+
+    Minutes before re-asking a price source about a ticker (default: 30; 0 disables)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#price_recheck_minutes=(value)`
+
+
+!!! success "Returns"
+
+    **Type:** `Integer`
+
+    
+
+    Minutes before re-asking a price source about a ticker (default: 30; 0 disables)
+
+??? info "Source Location"
+    [`lib/sqa/config.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L72)
+
+---
+
+### `#initialize(source = nil)`
+
+Creates a new Config instance.
 
 !!! info "Parameters"
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `a_hash` | `Hash` | Initial configuration values |
+    | `source` | `nil, String, Pathname, Hash` | configuration source
+- nil: bundled defaults + XDG/project/env overrides
+- String/Pathname: path to a YAML config file
+- Hash: programmatic overrides (legacy keys are translated) |
 !!! success "Returns"
 
     **Type:** `Config`
@@ -421,7 +523,7 @@ Automatically applies environment variable overrides.
     a new instance of Config
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L120)
+    [`lib/sqa/config.rb:138`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L138)
 
 ---
 
@@ -439,7 +541,7 @@ Returns whether debug mode is enabled.
     true if debug mode is on
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:127`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L127)
+    [`lib/sqa/config.rb:145`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L145)
 
 ---
 
@@ -457,14 +559,14 @@ Returns whether verbose mode is enabled.
     true if verbose mode is on
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:131`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L131)
+    [`lib/sqa/config.rb:149`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L149)
 
 ---
 
 ### `#from_file()`
 
-Loads configuration from a file.
-Supports YAML (.yml, .yaml), TOML (.toml), and JSON (.json) formats.
+Loads configuration from the file named by {#config_file}.
+Supports YAML (.yml, .yaml), TOML (.toml), and JSON (.json).
 
 
 !!! success "Returns"
@@ -474,14 +576,14 @@ Supports YAML (.yml, .yaml), TOML (.toml), and JSON (.json) formats.
     
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:141`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L141)
+    [`lib/sqa/config.rb:158`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L158)
 
 ---
 
 ### `#dump_file()`
 
-Writes current configuration to a file.
-Format is determined by file extension.
+Writes the current configuration to the file named by {#config_file}.
+Format is determined by the file extension.
 
 
 !!! success "Returns"
@@ -491,14 +593,13 @@ Format is determined by file extension.
     
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:178`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L178)
+    [`lib/sqa/config.rb:177`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L177)
 
 ---
 
 ### `#inject_additional_properties()`
 
-Injects additional properties from plugins.
-Allows external code to register new configuration options.
+Injects additional properties registered by plugins.
 
 
 !!! success "Returns"
@@ -508,7 +609,7 @@ Allows external code to register new configuration options.
     
 
 ??? info "Source Location"
-    [`lib/sqa/config.rb:206`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L206)
+    [`lib/sqa/config.rb:199`](https://github.com/madbomber/sqa/blob/main/lib/sqa/config.rb#L199)
 
 ---
 
@@ -521,6 +622,10 @@ Allows external code to register new configuration options.
 ### 🔄 `dump_config` <small>read/write</small>
 
 ### 🔄 `data_dir` <small>read/write</small>
+
+### 🔄 `database_filename` <small>read/write</small>
+
+### 🔄 `portfolio_database_filename` <small>read/write</small>
 
 ### 🔄 `portfolio_filename` <small>read/write</small>
 
@@ -535,4 +640,6 @@ Allows external code to register new configuration options.
 ### 🔄 `plotting_library` <small>read/write</small>
 
 ### 🔄 `lazy_update` <small>read/write</small>
+
+### 🔄 `price_recheck_minutes` <small>read/write</small>
 

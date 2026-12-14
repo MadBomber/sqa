@@ -4,16 +4,16 @@ Explore SQA's comprehensive suite of trading strategies.
 
 ## Overview
 
-SQA provides 13+ built-in trading strategies, from simple moving average crossovers to advanced rule-based systems. All strategies follow a common interface and can be easily backtested or combined.
+SQA provides 12 built-in trading strategies, from simple moving average trend filters to advanced rule-based systems. All strategies follow a common interface and can be easily backtested or combined.
 
 ## Strategy Categories
 
 ### Trend-Following Strategies
 Strategies that identify and follow market trends:
 
-- **SMA Strategy** - Simple Moving Average crossovers
-- **EMA Strategy** - Exponential Moving Average crossovers
-- **MACD Strategy** - Moving Average Convergence Divergence
+- **SMA Strategy** - Price above/below its 20-period Simple Moving Average
+- **EMA Strategy** - Price above/below its 20-period Exponential Moving Average
+- **MACD Strategy** - MACD line / signal line crossovers
 
 ### Momentum Strategies
 Strategies based on price momentum and oscillators:
@@ -25,7 +25,6 @@ Strategies based on price momentum and oscillators:
 Strategies that use volatility measures:
 
 - **Bollinger Bands Strategy** - Price touches bands
-- **ATR-based Strategies** - Average True Range volatility
 
 ### Volume Strategies
 Strategies incorporating volume analysis:
@@ -35,13 +34,18 @@ Strategies incorporating volume analysis:
 ### Mean Reversion
 Strategies assuming prices return to average:
 
-- **Mean Reversion Strategy** - Statistical mean reversion
+- **Mean Reversion Strategy** (`MR`) - Sells when the caller flags price as stretched (`vector.mr`)
+- **Market Profile Strategy** (`MP`) - Buys at support, sells at resistance (`vector.market_profile`)
 
 ### Advanced Strategies
 Complex, rule-based approaches:
 
 - **KBS Strategy** - Knowledge-Based System with RETE engine
-- **Consensus Strategy** - Aggregates multiple strategies
+- **Consensus Strategy** - Majority vote of five internal votes (currently random placeholders)
+
+### Testing
+
+- **Random Strategy** - Random `:buy`/`:sell`/`:hold`, useful as a baseline
 
 ## Using Strategies
 
@@ -59,8 +63,10 @@ vector = OpenStruct.new(
 
 # Execute strategy
 signal = SQA::Strategy::RSI.trade(vector)
-# => :buy, :sell, or :hold
+# => :buy (the legacy { trend: :over_sold } shape maps straight to :buy)
 ```
+
+The RSI strategy also accepts a plain number (`rsi: 25.0`) and, when `rsi` is absent, computes RSI(14) from `prices` (15+ prices needed).
 
 ### Backtesting
 

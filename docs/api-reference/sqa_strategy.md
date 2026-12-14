@@ -116,19 +116,21 @@ Executes all registered strategies with the given data vector.
     signals = strategy.execute(vector)  # => [:buy, :hold, :sell]
     ```
 ??? info "Source Location"
-    [`lib/sqa/strategy.rb:60`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L60)
+    [`lib/sqa/strategy.rb:52`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L52)
 
 ---
 
 ### `#auto_load(except: = [:common], only: = [])`
 
-Auto-loads strategy files from the strategy directory.
+Auto-loads strategy files from the strategy directory. This only loads
+the classes; it does not #add them to this instance.
 
 !!! info "Parameters"
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `except` | `Array<Symbol>` | Strategy names to exclude (default: [:common]) |
+    | `except` | `Array<Symbol>` | Strategy names to exclude (default: [:common];
+passing a list replaces the default, so include :common to keep skipping it) |
     | `only` | `Array<Symbol>` | If provided, only load these strategies |
 !!! success "Returns"
 
@@ -145,7 +147,7 @@ Auto-loads strategy files from the strategy directory.
     strategy.auto_load(only: [:rsi, :macd])
     ```
 ??? info "Source Location"
-    [`lib/sqa/strategy.rb:79`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L79)
+    [`lib/sqa/strategy.rb:71`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L71)
 
 ---
 
@@ -168,7 +170,7 @@ Returns all available strategy classes in the SQA::Strategy namespace.
     # => [SQA::Strategy::RSI, SQA::Strategy::MACD, ...]
     ```
 ??? info "Source Location"
-    [`lib/sqa/strategy.rb:108`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L108)
+    [`lib/sqa/strategy.rb:91`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy.rb#L91)
 
 ---
 

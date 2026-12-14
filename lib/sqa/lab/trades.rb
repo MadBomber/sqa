@@ -50,6 +50,7 @@ module SQA
         # The first bar added is the entry bar.
         def add(step) = legs << (legs.empty? ? step.entry_leg : step.holding_leg)
 
+        # @param exit_date [Date] the exit bar's date (the last date when still open)
         # @param final_leg [Float, nil] the exit bar's contribution, if exited at an open
         # @param open [Boolean] true when the data ended with the trade still open
         def finish(exit_date, final_leg, open:)

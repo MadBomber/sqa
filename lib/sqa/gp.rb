@@ -23,10 +23,12 @@
 #     mutation_rate: 0.1
 #   )
 #
-#   best_strategy = gp.evolve do |params|
-#     # Define how to evaluate fitness with given parameters
-#     # params might be { indicator: :rsi, period: 14, buy_threshold: 30, sell_threshold: 70 }
+#   gp.define_genes(period: (5..30).to_a, buy_threshold: (20..40).to_a)
+#   gp.fitness do |genes|
+#     # Return a number, higher is better (e.g. a backtest's total_return)
+#     # genes is e.g. { period: 14, buy_threshold: 30 }
 #   end
+#   best = gp.evolve   # => SQA::GeneticProgram::Individual (best.genes, best.fitness)
 #
 
 require 'forwardable'
@@ -254,7 +256,7 @@ module SQA
       tournament.max_by(&:fitness)
     end
 
-    # Single-point crossover: combine genes from two parents
+    # Uniform crossover: combine genes from two parents
     # Each gene goes to child 1 from parent 1 (and child 2 from parent 2)
     # with probability 0.5, otherwise the other way round.
     def crossover(parent_1, parent_2)

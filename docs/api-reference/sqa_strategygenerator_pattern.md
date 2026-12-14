@@ -4,7 +4,7 @@
     Represents a discovered indicator pattern
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/strategy_generator.rb:69`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L69)
+    **Defined in:** [`lib/sqa/strategy_generator.rb:71`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L71)
     
     **Inherits from:** `Object`
 
@@ -18,7 +18,7 @@ Returns the value of attribute conditions.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -34,7 +34,7 @@ Sets the attribute conditions
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -46,7 +46,7 @@ Returns the value of attribute frequency.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -62,7 +62,7 @@ Sets the attribute frequency
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -74,7 +74,7 @@ Returns the value of attribute avg_gain.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -90,7 +90,7 @@ Sets the attribute avg_gain
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -102,7 +102,7 @@ Returns the value of attribute avg_holding_days.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -118,7 +118,7 @@ Sets the attribute avg_holding_days
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -130,7 +130,7 @@ Returns the value of attribute success_rate.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -146,7 +146,7 @@ Sets the attribute success_rate
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -158,7 +158,7 @@ Returns the value of attribute occurrences.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -174,7 +174,7 @@ Sets the attribute occurrences
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -186,7 +186,7 @@ Returns the value of attribute context.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -202,7 +202,7 @@ Sets the attribute context
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:70`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L70)
+    [`lib/sqa/strategy_generator.rb:72`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L72)
 
 ---
 
@@ -218,7 +218,7 @@ Sets the attribute context
     a new instance of Pattern
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:74`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L74)
+    [`lib/sqa/strategy_generator.rb:76`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L76)
 
 ---
 
@@ -228,7 +228,47 @@ Sets the attribute context
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:84`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L84)
+    [`lib/sqa/strategy_generator.rb:86`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L86)
+
+---
+
+### `#update_statistics(total_points)`
+
+Average gain and holding period over the occurrences, and the
+success rate against all profitable points.
+
+Simplified: the success rate uses frequency as a proxy; in
+production you'd backtest the pattern.
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/strategy_generator.rb:97`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L97)
+
+---
+
+### `#report(number)`
+
+Multi-line console report for this pattern, numbered from 1
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/strategy_generator.rb:104`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L104)
+
+---
+
+### `#csv_row(number)`
+
+One CSV row for this pattern, numbered from 1
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/strategy_generator.rb:119`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L119)
 
 ---
 

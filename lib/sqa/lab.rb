@@ -18,6 +18,7 @@
 # is original Ruby. Educational use only -- a backtest describes the past.
 #
 # @example Evaluate an SMA crossover
+#   # Needs several years of bars: far more than the slowest window (200).
 #   bars   = SQA::Lab::Bars.from_stock(SQA::Stock.new(ticker: 'AAPL'))
 #   signal = ->(b, fast, slow) { SQA::Lab::Signals.sma_cross(b, fast: fast, slow: slow) }
 #   report = SQA::Lab.evaluate(bars, signal: signal, current: [20, 60],

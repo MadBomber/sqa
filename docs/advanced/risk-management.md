@@ -23,6 +23,12 @@ cvar_95 = SQA::RiskManager.cvar(returns, confidence: 0.95)
 puts "CVaR (95%): #{(cvar_95 * 100).round(2)}%"
 ```
 
+Both are returned as a period return, so a loss is negative (e.g. `-0.019`
+for a 1.9% one-day loss); both return `nil` for an empty array. `method:` may
+be `:historical` (default), `:parametric` (normal distribution) or
+`:monte_carlo` (with `simulations:`, default 10,000). `cvar` always uses the
+historical VaR as its threshold.
+
 ## Position Sizing
 
 ### Kelly Criterion
@@ -36,8 +42,11 @@ position = SQA::RiskManager.kelly_criterion(
   capital: 10_000
 )
 
-puts "Kelly Position: $#{position}"
+puts "Kelly Position: $#{position}"  # => 2500.0
 ```
+
+Full Kelly here is 40% of capital; the result is capped by `max_fraction:`
+(default `0.25`), so this returns $2,500. A negative Kelly fraction gives 0.
 
 ### Fixed Fractional
 
@@ -63,6 +72,18 @@ shares = SQA::RiskManager.percent_volatility(
   current_price: current_price,
   target_volatility: 0.15    # 15% annualized target vol
 )
+```
+
+### ATR Stop Loss
+
+```ruby
+stop = SQA::RiskManager.atr_stop_loss(
+  current_price: 150.0,
+  atr: 3.5,
+  multiplier: 2.0,     # default
+  direction: :long     # :long stops below, :short above
+)
+# => 143.0
 ```
 
 ## Risk Metrics
@@ -98,7 +119,7 @@ puts "Calmar Ratio: #{calmar.round(2)}"
 
 ```ruby
 drawdown = SQA::RiskManager.max_drawdown(prices)
-puts "Max Drawdown: #{(drawdown[:max_drawdown] * 100).round(2)}%"
+puts "Max Drawdown: #{(drawdown[:max_drawdown] * 100).round(2)}%"  # negative, e.g. -11.05%
 # drawdown also includes :peak_idx, :trough_idx, :peak_value, :trough_value
 ```
 
@@ -118,6 +139,10 @@ puts "5th percentile: $#{simulation[:percentile_5].round(2)}"
 puts "Median: $#{simulation[:median].round(2)}"
 puts "95th percentile: $#{simulation[:percentile_95].round(2)}"
 ```
+
+Each path compounds `periods` returns sampled at random from `returns`. The
+result also has `:mean`, `:percentile_25`, `:percentile_75`, `:min`, `:max`
+and `:all_values` (every final value, sorted).
 
 ## Complete Example
 

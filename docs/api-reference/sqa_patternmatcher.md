@@ -112,7 +112,7 @@ Predict future price movement based on similar patterns
     Forecast with confidence intervals
 
 ??? info "Source Location"
-    [`lib/sqa/pattern_matcher.rb:107`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L107)
+    [`lib/sqa/pattern_matcher.rb:67`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L67)
 
 ---
 
@@ -134,7 +134,7 @@ Detect chart patterns (head & shoulders, double top, etc.)
     Detected patterns
 
 ??? info "Source Location"
-    [`lib/sqa/pattern_matcher.rb:141`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L141)
+    [`lib/sqa/pattern_matcher.rb:96`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L96)
 
 ---
 
@@ -157,7 +157,7 @@ Cluster patterns by similarity
     Clusters of similar patterns
 
 ??? info "Source Location"
-    [`lib/sqa/pattern_matcher.rb:163`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L163)
+    [`lib/sqa/pattern_matcher.rb:108`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L108)
 
 ---
 
@@ -179,7 +179,7 @@ Calculate pattern strength/quality
     Pattern quality metrics
 
 ??? info "Source Location"
-    [`lib/sqa/pattern_matcher.rb:214`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L214)
+    [`lib/sqa/pattern_matcher.rb:124`](https://github.com/madbomber/sqa/blob/main/lib/sqa/pattern_matcher.rb#L124)
 
 ---
 

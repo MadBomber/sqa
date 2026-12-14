@@ -119,7 +119,7 @@ class SQA::Portfolio
   #   portfolio.buy('AAPL', shares: 10, price: 150.0)
   #   trade = portfolio.sell('AAPL', shares: 10, price: 160.0)
   #   trade.total  # => 1600.0
-  #   portfolio.cash  # => 8498.0 + 1599.0 = 10097.0 (after commissions)
+  #   portfolio.cash  # => 10098.0 (8499.0 after the buy + 1600.0 - 1.0 commission)
   #
   # @example Partial sale
   #   portfolio.buy('AAPL', shares: 100, price: 150.0)
@@ -214,11 +214,11 @@ class SQA::Portfolio
   #   portfolio.sell('AAPL', shares: 5, price: 160.0)
   #
   #   summary = portfolio.summary({ 'AAPL' => 165.0 })
-  #   summary[:initial_cash]        # => 10_000.0
-  #   summary[:current_cash]        # => 8798.0
+  #   summary[:initial_cash]        # => 10_000
+  #   summary[:current_cash]        # => 9298.0
   #   summary[:positions_count]     # => 1
-  #   summary[:total_value]         # => 9623.0
-  #   summary[:profit_loss_percent] # => -3.77%
+  #   summary[:total_value]         # => 10123.0
+  #   summary[:profit_loss_percent] # => 1.23
   #   summary[:total_trades]        # => 2
   #   summary[:buy_trades]          # => 1
   #   summary[:sell_trades]         # => 1

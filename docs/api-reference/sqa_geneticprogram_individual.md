@@ -4,7 +4,7 @@
     Represents an individual trading strategy with specific parameters
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/gp.rb:37`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L37)
+    **Defined in:** [`lib/sqa/gp.rb:39`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L39)
     
     **Inherits from:** `Object`
 
@@ -18,7 +18,7 @@ Returns the value of attribute genes.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38)
+    [`lib/sqa/gp.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40)
 
 ---
 
@@ -34,7 +34,7 @@ Sets the attribute genes
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38)
+    [`lib/sqa/gp.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40)
 
 ---
 
@@ -46,7 +46,7 @@ Returns the value of attribute fitness.
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38)
+    [`lib/sqa/gp.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40)
 
 ---
 
@@ -62,7 +62,7 @@ Sets the attribute fitness
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:38`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L38)
+    [`lib/sqa/gp.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40)
 
 ---
 
@@ -78,7 +78,7 @@ Sets the attribute fitness
     a new instance of Individual
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L40)
+    [`lib/sqa/gp.rb:42`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L42)
 
 ---
 
@@ -88,7 +88,7 @@ Sets the attribute fitness
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:45`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L45)
+    [`lib/sqa/gp.rb:47`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L47)
 
 ---
 
@@ -98,7 +98,21 @@ Sets the attribute fitness
 
 
 ??? info "Source Location"
-    [`lib/sqa/gp.rb:49`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L49)
+    [`lib/sqa/gp.rb:51`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L51)
+
+---
+
+### `#evaluate(evaluator)`
+
+Score this individual with +evaluator+ (a callable taking the genes
+hash) unless it already has a fitness. A failing evaluation scores
+-Infinity so the individual is bred out.
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/gp.rb:58`](https://github.com/madbomber/sqa/blob/main/lib/sqa/gp.rb#L58)
 
 ---
 

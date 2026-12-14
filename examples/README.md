@@ -132,7 +132,7 @@ bundle exec ruby examples/03_genetic_programming.rb
 - Generation-by-generation evolution progress
 - Best parameters found
 - Fitness scores (total return %)
-- Evolution history chart
+- Evolution history (best and average fitness per generation)
 
 ---
 
@@ -216,11 +216,13 @@ bundle exec ruby examples/06_fpop_analysis.rb
 ```
 
 **Key Examples:**
-- Example 1: Basic FPL calculation
-- Example 2: DataFrame FPL convenience methods
-- Example 3: Comprehensive FPL analysis
-- Example 4: Quality filtering (magnitude, risk, direction)
+- Example 1: Basic FPL calculation (`SQA::FPOP.fpl`)
+- Example 2: Detailed FPL analysis with risk metrics (`SQA::FPOP.fpl_analysis`)
+- Example 3: Quality filtering (magnitude, risk, direction)
+- Example 4: Real stock data via the DataFrame convenience method `df.fpl_analysis`, plus risk/reward ratios
 - Example 5: Integration with Strategy Generator
+
+Examples 4 and 5 run only when `RUN_INTEGRATION_TESTS=1` is set.
 
 **Output:**
 - FPL arrays (min/max deltas per price point)
@@ -244,8 +246,10 @@ This comprehensive example demonstrates the Pattern Context system that addresse
 
 **Run it:**
 ```bash
-bundle exec ruby examples/07_pattern_context.rb
+RUN_INTEGRATION_TESTS=1 bundle exec ruby examples/07_pattern_context.rb
 ```
+
+Without `RUN_INTEGRATION_TESTS=1` the script only prints a skip notice.
 
 **Key Examples:**
 - Example 1: Market regime detection and history
@@ -368,18 +372,23 @@ gp.define_genes(
   rsi_period: (10..20).to_a,
   # ... based on pattern conditions
 )
-best = gp.evolve
+gp.fitness do |genes|
+  # Build a strategy from genes and return its backtest score, e.g.
+  # SQA::Backtest.new(stock: stock, strategy: strategy).run.total_return
+end
+best = gp.evolve   # => SQA::GeneticProgram::Individual (best.genes, best.fitness)
 ```
 
 ### Combining KBS + Stream
 
 ```ruby
-# Create KBS strategy
+# Create KBS strategy (default rules)
 kbs = SQA::Strategy::KBS.new
 
-# Add to real-time stream
-stream = SQA::Stream.new(ticker: 'AAPL', strategies: [kbs])
-stream.on_signal { |signal, data| execute_trade(signal, data) }
+# Add to real-time stream. Stream calls a strategy Class's .trade or any
+# callable, so hand it the instance's #execute method.
+stream = SQA::Stream.new(ticker: 'AAPL', strategies: [kbs.method(:execute)])
+stream.on_signal { |signal, data| execute_trade(signal, data) }  # your own method
 
 # Feed live data
 stream.update(price: 150.25, volume: 1_000_000)
@@ -403,24 +412,29 @@ patterns = generator.discover_patterns
 ### Combining Pattern Context + Sector Analysis
 
 ```ruby
-# Discover sector-wide patterns with context
+# Discover sector-wide patterns
 analyzer = SQA::SectorAnalyzer.new
 tech_stocks = ['AAPL', 'MSFT', 'GOOGL'].map { |t| SQA::Stock.new(ticker: t) }
 
-tech_stocks.each { |stock| analyzer.add_stock(stock.ticker, sector: :technology) }
+tech_stocks.each { |stock| analyzer.add_stock(stock, sector: :technology) }
 
-# Find patterns that work across the sector
-patterns = analyzer.discover_sector_patterns(
+# Find patterns that work across the sector (extra keywords go to
+# SQA::StrategyGenerator.new)
+sector_patterns = analyzer.discover_sector_patterns(
   :technology,
   tech_stocks,
-  analyze_regime: true,
-  analyze_seasonal: true
+  min_gain_percent: 5.0,
+  fpop: 10
 )
+sector_patterns.first  # => { conditions: {...}, stocks: ["aapl", "msft"], avg_frequency: ..., avg_gain: ... }
 
-# Patterns have full context metadata
+# Add context per stock: regime, seasonality, sector
+generator = SQA::StrategyGenerator.new(stock: tech_stocks.first, min_gain_percent: 5.0)
+patterns = generator.discover_context_aware_patterns(sector: :technology)
+
 patterns.first.context.market_regime   # => :bull
 patterns.first.context.sector          # => :technology
-patterns.first.context.valid_months    # => [10, 11, 12]
+patterns.first.context.valid_months    # => [10, 11, 12] (empty without a seasonal pattern)
 ```
 
 ### Full Pipeline: Generate → Optimize → Validate → Stream
@@ -441,13 +455,14 @@ validated = generator.walk_forward_validate(
   step_size: 30
 )
 
-# 3. Generate strategy from best validated pattern
+# 3. Generate strategy from the best pattern (a lambda taking a vector)
 discovered_strategy = generator.generate_strategy(pattern_index: 0)
 
 # 4. Optimize with GP
 gp = SQA::GeneticProgram.new(stock: stock)
-# ... optimize discovered strategy parameters ...
-optimized_strategy = gp.evolve
+# ... define_genes and fitness for the discovered strategy's parameters ...
+best = gp.evolve                                 # best.genes holds the parameters
+optimized_strategy = build_strategy(best.genes)  # your own builder: a Class with .trade or a callable
 
 # 5. Deploy to real-time stream with runtime validation
 stream = SQA::Stream.new(ticker: 'AAPL', strategies: [optimized_strategy])
@@ -468,8 +483,8 @@ end
 
 None: every example reads the example database described above.
 
-Examples 6 and 7 have extra sections that run only when
-`RUN_INTEGRATION_TESTS=1` is set; they also use the example database.
+Example 6 has extra sections, and example 7 all of its sections, that run
+only when `RUN_INTEGRATION_TESTS=1` is set; they also use the example database.
 
 ## Output Files
 

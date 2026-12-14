@@ -11,7 +11,7 @@
 #
 # @example Looking up ticker info
 #   info = SQA::Ticker.lookup('AAPL')
-#   info[:name]      # => "Apple Inc"
+#   info[:name]      # => "Apple Inc."
 #   info[:exchange]  # => "NASDAQ"
 #
 class SQA::Ticker
@@ -101,7 +101,7 @@ class SQA::Ticker
     # @return [Hash, nil] Hash with :name and :exchange keys, or nil if not found
     #
     # @example
-    #   SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc", exchange: "NASDAQ" }
+    #   SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc.", exchange: "NASDAQ" }
     #   SQA::Ticker.lookup('FAKE')  # => nil
     #
     def lookup(ticker)

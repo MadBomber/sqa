@@ -30,6 +30,8 @@ module SQA
       # @param bars [Bars]
       # @param signal [#call] (bars) -> positions
       # @param warmup [Integer] leading bars ignored in the comparison
+      # @param cuts [Integer] most truncations to try (always includes dropping the last bar)
+      # @param seed [Integer] seeds the random cut lengths
       # @return [Result]
       def check(bars, signal:, warmup: 0, cuts: CUTS, seed: 42)
         full   = Pnl.fill_forward(signal.call(bars))

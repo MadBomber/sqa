@@ -9,9 +9,9 @@
 #   strategy.add(SQA::Strategy::MACD)
 #   signals = strategy.execute(vector)  # => [:buy, :hold]
 #
-# @example Auto-loading strategies
+# @example Auto-loading strategies (requires the files; register with #add)
 #   strategy = SQA::Strategy.new
-#   strategy.auto_load(except: [:random])
+#   strategy.auto_load(except: [:common, :random])
 #
 class SQA::Strategy
   # @!attribute [rw] strategies
@@ -54,9 +54,11 @@ class SQA::Strategy
     @strategies.map { |signal| signal.call(v) }
   end
 
-  # Auto-loads strategy files from the strategy directory.
+  # Auto-loads strategy files from the strategy directory. This only loads
+  # the classes; it does not #add them to this instance.
   #
-  # @param except [Array<Symbol>] Strategy names to exclude (default: [:common])
+  # @param except [Array<Symbol>] Strategy names to exclude (default: [:common];
+  #   passing a list replaces the default, so include :common to keep skipping it)
   # @param only [Array<Symbol>] If provided, only load these strategies
   # @return [nil]
   #

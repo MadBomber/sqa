@@ -13,19 +13,28 @@ MACD consists of three components:
 
 ## Trading Signals
 
+The strategy compares the last two bars of the MACD and signal lines, so a signal fires only on the bar where the crossover happens.
+
 ### Buy Signal (Bullish Crossover)
-MACD line crosses **above** the signal line.
+MACD line crosses **above** the signal line (previous MACD <= previous signal, current MACD > current signal).
 
 ```ruby
 SQA::Strategy::MACD.trade(vector)  # => :buy
 ```
 
 ### Sell Signal (Bearish Crossover)
-MACD line crosses **below** the signal line.
+MACD line crosses **below** the signal line (previous MACD >= previous signal, current MACD < current signal).
 
 ```ruby
 SQA::Strategy::MACD.trade(vector)  # => :sell
 ```
+
+### Hold Signal
+No crossover on the latest bar, fewer than 35 prices, or an indicator error.
+
+## Vector Fields
+
+The strategy reads only `vector.prices` (oldest first, at least 35 values) and computes MACD(12, 26, 9) itself with `SQAI.macd`. A `macd` field on the vector is ignored.
 
 ## Usage Example
 
@@ -33,19 +42,18 @@ SQA::Strategy::MACD.trade(vector)  # => :sell
 stock = SQA::Stock.new(ticker: 'AAPL')
 prices = stock.df["adj_close_price"].to_a
 
-# Calculate MACD
+vector = OpenStruct.new(prices: prices)
+
+signal = SQA::Strategy::MACD.trade(vector)
+# => :buy, :sell, or :hold
+
+# To inspect the lines yourself (each is an Array, oldest first)
 macd_line, signal_line, histogram = SQAI.macd(
   prices,
   fast_period: 12,
   slow_period: 26,
   signal_period: 9
 )
-
-vector = OpenStruct.new(
-  macd: [macd_line, signal_line, histogram]
-)
-
-signal = SQA::Strategy::MACD.trade(vector)
 ```
 
 ## Parameters
@@ -55,6 +63,8 @@ signal = SQA::Strategy::MACD.trade(vector)
 | Fast Period | 12 | Fast EMA period |
 | Slow Period | 26 | Slow EMA period |
 | Signal Period | 9 | Signal line EMA period |
+
+These periods are fixed in the strategy; they are not configurable through the vector.
 
 ## Characteristics
 

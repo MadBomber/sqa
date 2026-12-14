@@ -26,6 +26,11 @@ So what is it that I want to do?
 * using gem csv_importer to bring in data to load into the various tables
 * using sqlite3 because I have limited resources for rdbms
 
+> **Status:** persistence landed as plain `sqlite3` rather than ActiveRecord:
+> `SQA::Store.market` (`sqa.db`: stocks, prices, tickers) and
+> `SQA::Store.portfolio` (`portfolio.db`: portfolios, trades, positions,
+> valuations). Legacy CSV/JSON files are brought in by `SQA::Store::Importer`.
+
 ## finance.yahoo.com API
 
 v7 is used to download historical data as CSV.  It requires a cookie.
@@ -34,6 +39,10 @@ v8 gets some company info and stock prices in JSON. It might require a cookie as
 
 Most reliable way of getting data is the scrape the website.  The gem financial_data_pull attempts to do it but it is too old.
 
+> **Status:** the scraper is gone. `SQA::DataFrame::YahooFinance` now calls
+> Yahoo's undocumented `chart` JSON API (cookie/crumb handshake) and serves as
+> the fallback behind the default FMP source.
+
 
 ## Extract Indicators
 
@@ -41,20 +50,26 @@ After sleeping on it, I think the original plan with the fin_tech gem is a bette
 
 The indicators in lib/sqa/indicator are stand-alone class methods; but, its so handy to have them in this repo.  I will keep them here for a while
 
+> **Status:** the indicators have moved out. They now live in the
+> [sqa-tai](https://github.com/MadBomber/sqa-tai) gem (a TA-Lib wrapper) and
+> are reached from SQA as `SQAI` / `SQA::TAI`.
+
 ## Configuration
 
-SQA::Config is managed by the gem "mixlib-config"  See the gem for full documentation.
+SQA::Config is managed by the gem "myway_config" (an extension of anyway_config).  See the gem for full documentation.
 
 The TL;DR is:
 
 ```ruby
 require 'sqa'
-# read a configuration file in yaml, toml, json, ruby
-# or just accept the defaults
-SQA::Config.from_file(path_to_file)
 
-# Initialize the environment
+# Initialize the environment; defaults come from lib/sqa/config/defaults.yml,
+# ~/.config/sqa/sqa.yml, ./config/sqa.yml and SQA_* environment variables
 SQA.init
+
+# optionally read an explicit configuration file in yaml, toml or json
+SQA.config.config_file = path_to_file
+SQA.config.from_file
 ```
 
 ## Strategy Framework

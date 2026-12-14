@@ -60,6 +60,7 @@ module SQA
 
         attr_reader :directory, :audit
 
+        # @param directory [String] where the HALT file lives
         # @param audit [Audit] defaults to audit.jsonl in `directory`
         def initialize(directory, audit: Audit.new(File.join(directory, 'audit.jsonl')))
           @directory = directory

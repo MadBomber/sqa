@@ -2,37 +2,51 @@
 
 ## Overview
 
-Aggregates signals from multiple strategies and makes trading decisions based on majority vote. Reduces risk of acting on single false signals.
+Makes trading decisions based on a majority vote, which reduces the risk of acting on a single false signal.
+
+> **Note:** `SQA::Strategy::Consensus` is currently a skeleton of the voting pattern. Its five votes are internal placeholders, four of them random `:buy`/`:sell` votes and one fixed `:hold`, and the vector is ignored, so its output is effectively random. To vote across real strategies, use `SQA::Strategy#execute` and tally the results (below) or [`SQA::Ensemble`](../advanced/ensemble.md).
 
 ## How It Works
 
-Executes 5 independent strategies and counts votes:
+Collects 5 votes and counts them:
 - **Majority Buy**: More buy signals than sell → Buy
 - **Majority Sell**: More sell signals than buy → Sell
-- **Tie or No Consensus**: Hold
+- **Tie**: Hold
+
+`:hold` votes are not counted toward either side.
 
 ## Trading Signals
 
 ```ruby
-strategies = [Strategy1, Strategy2, Strategy3, Strategy4, Strategy5]
-votes = strategies.map { |s| s.trade(vector) }
-# votes = [:buy, :buy, :sell, :hold, :buy]
+votes = [:buy, :buy, :sell, :hold, :buy]
 
-# Count: buy=3, sell=1, hold=1
-# Result: :buy (majority)
+# Count: buy=3, sell=1 (hold ignored)
+# Result: :buy (more buys than sells)
 ```
 
 ## Usage Example
 
 ```ruby
+# The built-in class (placeholder votes; the vector is ignored)
+signal = SQA::Strategy::Consensus.trade(OpenStruct.new)
+# => :buy, :sell, or :hold
+
+# A real consensus across built-in strategies
 vector = OpenStruct.new(
-  rsi: rsi_data,
-  macd: macd_data,
+  rsi: SQAI.rsi(prices, period: 14).last,
   prices: prices
 )
 
-signal = SQA::Strategy::Consensus.trade(vector)
-# Returns :buy, :sell, or :hold based on majority
+strategy = SQA::Strategy.new
+strategy.add SQA::Strategy::RSI
+strategy.add SQA::Strategy::MACD
+strategy.add SQA::Strategy::BollingerBands
+
+votes = strategy.execute(vector)
+signal = if votes.count(:buy) > votes.count(:sell) then :buy
+         elsif votes.count(:sell) > votes.count(:buy) then :sell
+         else :hold
+         end
 ```
 
 ## Characteristics

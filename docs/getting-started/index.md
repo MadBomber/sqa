@@ -16,9 +16,9 @@ In this section, you'll learn how to:
 
 Before you begin, make sure you have:
 
-- **Ruby 3.2+** installed on your system
+- **Ruby 4.0+** installed on your system
 - **TA-Lib C library** (for technical indicators)
-- **(Optional) Alpha Vantage API key** for live data access
+- **(Optional) FMP API key** for the default price source (Yahoo Finance is used as a keyless fallback)
 
 ## Quick Navigation
 
@@ -71,20 +71,24 @@ If you run into issues:
 
 **Ruby Version Too Old**
 ```bash
-ruby --version  # Should be 3.2 or higher
-rbenv install 3.3.6  # Or rvm install ruby-3.3.6
+ruby --version  # Should be 4.0 or higher
+rbenv install 4.0.0  # Or: rvm install ruby-4.0.0
 ```
 
 **TA-Lib Not Found**
 ```bash
 # See the Installation guide for TA-Lib setup
-# Quick check:
-ls /usr/local/lib/libta_lib.*
+# Quick check (macOS / Homebrew):
+ls $(brew --prefix)/lib/libta-lib.*
+# Quick check (Linux):
+ls /usr/local/lib/libta*
 ```
 
 **API Key Issues**
 ```bash
-# Set your Alpha Vantage API key
+# Set your FMP API key (default price source)
+export FMP_API_KEY="your_key_here"
+# Optional: Alpha Vantage key, used only as a last-resort fallback
 export AV_API_KEY="your_key_here"
 # Or add to ~/.bashrc for persistence
 ```

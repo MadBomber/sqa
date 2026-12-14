@@ -28,7 +28,7 @@ Returns the value of attribute stock.
 
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:24`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L24)
+    [`lib/sqa/multi_timeframe.rb:187`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L187)
 
 ---
 
@@ -40,7 +40,7 @@ Returns the value of attribute timeframes.
 
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:24`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L24)
+    [`lib/sqa/multi_timeframe.rb:187`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L187)
 
 ---
 
@@ -62,7 +62,7 @@ Initialize multi-timeframe analyzer
     a new instance of MultiTimeframe
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:31`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L31)
+    [`lib/sqa/multi_timeframe.rb:194`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L194)
 
 ---
 
@@ -74,7 +74,7 @@ Convert daily data to weekly and monthly
 
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:42`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L42)
+    [`lib/sqa/multi_timeframe.rb:205`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L205)
 
 ---
 
@@ -93,10 +93,11 @@ Check trend alignment across timeframes
 
     
 
-    Trend direction for each timeframe
+    Trend direction (:up, :down, :sideways) for each timeframe,
+plus aligned: [Boolean] and direction: (:bullish, :bearish or :mixed)
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:56`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L56)
+    [`lib/sqa/multi_timeframe.rb:220`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L220)
 
 ---
 
@@ -122,7 +123,7 @@ Uses higher timeframe for trend, lower for timing.
     :buy, :sell, or :hold
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:102`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L102)
+    [`lib/sqa/multi_timeframe.rb:234`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L234)
 
 ---
 
@@ -146,11 +147,11 @@ Levels that appear on multiple timeframes are stronger.
     Support and resistance levels
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:138`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L138)
+    [`lib/sqa/multi_timeframe.rb:250`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L250)
 
 ---
 
-### `#indicators(indicator:, **options)`
+### `#indicators(indicator:)`
 
 Calculate indicators for each timeframe
 
@@ -166,10 +167,11 @@ Calculate indicators for each timeframe
 
     
 
-    Indicator values for each timeframe
+    Indicator values for each timeframe (nil values for an
+unknown indicator; timeframes too short for the period are left out)
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:167`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L167)
+    [`lib/sqa/multi_timeframe.rb:269`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L269)
 
 ---
 
@@ -189,7 +191,7 @@ Divergence occurs when price and indicator move in opposite directions.
     Divergence information
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:197`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L197)
+    [`lib/sqa/multi_timeframe.rb:287`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L287)
 
 ---
 
@@ -211,7 +213,7 @@ Check if timeframes confirm each other
     Confirmation status
 
 ??? info "Source Location"
-    [`lib/sqa/multi_timeframe.rb:228`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L228)
+    [`lib/sqa/multi_timeframe.rb:300`](https://github.com/madbomber/sqa/blob/main/lib/sqa/multi_timeframe.rb#L300)
 
 ---
 

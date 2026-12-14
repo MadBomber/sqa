@@ -15,6 +15,8 @@ module SQA
 
       # @param returns [Array<Float>] strategy return per bar
       # @param bars [Bars] the bars those returns were earned on
+      # @param trend_window [Integer] moving-average bars for the trend split
+      # @param vol_window [Integer] bars of the rolling volatility for the high/low volatility split
       # @return [Array<Bucket>] buckets with fewer than 2 bars are omitted
       def analyze(returns, bars, trend_window: TREND_WINDOW, vol_window: VOL_WINDOW)
         ppy   = Stats.periods_per_year(bars.dates)

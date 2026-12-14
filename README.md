@@ -24,7 +24,8 @@
 - **DataFrames** - Pure-Ruby columnar data structures for time series financial data
 - **150+ Technical Indicators** - Via the separate [`sqa-tai`](https://github.com/MadBomber/sqa-tai) gem (TA-Lib wrapper)
 - **Trading Strategies** - Framework for building and testing trading strategies
-- **Multiple Data Sources** - FMP (default), Yahoo Finance (fallback), and Alpha Vantage adapters
+- **Multiple Data Sources** - FMP (default), with automatic fallback to Yahoo Finance and then Alpha Vantage
+- **SQLite Persistence** - Price history and stock metadata in `sqa.db`, portfolios and trades in `portfolio.db`
 - **Stock Management** - Track stocks with historical prices and company metadata
 - **Statistical Analysis** - Comprehensive statistics on price data
 - **Ticker Validation** - Validate stock symbols against market exchanges
@@ -44,6 +45,12 @@
 - **Sector Analysis** - Multi-stock pattern discovery with KBS blackboards per sector
 - **Walk-Forward Validation** - Time-series cross-validation to prevent pattern overfitting
 - **Pattern Context System** - Context-aware patterns that know when/where they're valid
+- **Strategy Lab** - Validated backtests (look-ahead check, permutation test, parameter plateau, walk-forward) with a PASS/CAUTION/FAIL verdict
+- **Risk Management** - VaR, CVaR, position sizing, Sharpe/Sortino/Calmar ratios, Monte Carlo simulation
+- **Portfolio Optimization** - Maximum Sharpe, minimum variance, risk parity, efficient frontier, rebalancing
+- **Ensemble Strategies** - Combine strategies by voting, weighting, or rotation
+- **Multi-Timeframe Analysis** - Daily/weekly/monthly trend alignment and support/resistance
+- **Pattern Matching** - Similar-pattern search, forecasting, and chart pattern detection
 
 </td>
 </tr>
@@ -76,6 +83,13 @@
 <!-- Tocer[finish]: Auto-generated, don't remove. -->
 ## Installation
 
+SQA requires Ruby 4.0 or newer and the [TA-Lib](https://ta-lib.org/) C library,
+which the `sqa-tai` indicator gem wraps:
+
+```bash
+brew install ta-lib   # macOS; see ta-lib.org for other platforms
+```
+
 Install the gem:
 
 ```bash
@@ -106,7 +120,13 @@ gem install sqa-cli
 
 ### Data Directory
 
-SQA stores historical price data and metadata in a data directory. By default, it uses `~/sqa_data/`:
+SQA keeps its data in two SQLite databases inside a data directory (`~/sqa_data/` by default):
+
+- **`sqa.db`** - stock metadata, daily price history, and the ticker list. All of it
+  can be re-fetched, so the file is disposable: delete it and the next run refills it.
+- **`portfolio.db`** - portfolios, trades, and positions you choose to save.
+
+The directory and both databases are created automatically on first use.
 
 ```ruby
 require 'sqa'
@@ -118,16 +138,18 @@ SQA.init
 SQA.config.data_dir = File.expand_path('~/Documents/my_stock_data')
 ```
 
-Create your data directory:
+Settings can also come from `~/.config/sqa/sqa.yml`, `./config/sqa.yml`, or
+`SQA_*` environment variables (e.g. `SQA_DATA_DIR`). Later sources win:
+bundled defaults < user config < project config < environment < values set in code.
 
-```bash
-mkdir ~/sqa_data
-```
+Set `SQA.config.lazy_update = true` to work only from stored prices and never
+ask a data source for newer bars of a ticker that is already in `sqa.db`.
 
 ### API Keys
 
 By default SQA fetches price data from **FMP (Financial Modeling Prep)** and
-automatically falls back to **Yahoo Finance** (no key required) if FMP fails.
+automatically falls back to **Yahoo Finance** (no key required), then **Alpha
+Vantage**, if FMP fails.
 Alpha Vantage is still supported but is no longer the default because of its
 restrictive free-tier quota.
 
@@ -165,7 +187,9 @@ require 'sqa'
 # Initialize SQA
 SQA.init
 
-# Create or load a stock (default source is FMP, with Yahoo Finance fallback)
+# Create or load a stock. Prices already in sqa.db are read from there;
+# otherwise they are fetched (FMP by default, falling back to Yahoo Finance,
+# then Alpha Vantage) and stored.
 aapl = SQA::Stock.new(ticker: 'AAPL')
 #=> aapl with 1207 data points from 2019-01-02 to 2023-10-17
 
@@ -226,7 +250,7 @@ df.data        # SQA::DataFrame::Table
 
 ### Technical Indicators
 
-All technical indicators are provided by the separate [`sqa-tai`](https://github.com/MadBomber/sqa-tai) gem, which wraps the industry-standard TA-Lib library. The `sqa-tai` gem must be installed separately but is automatically included as a dependency of `sqa`.
+All technical indicators are provided by the separate [`sqa-tai`](https://github.com/MadBomber/sqa-tai) gem, which wraps the industry-standard TA-Lib library. `sqa-tai` is installed automatically as a dependency of `sqa`; the TA-Lib C library itself must be installed separately (see [Installation](#installation)). Price arrays must be oldest-first, which is the order `df["col"].to_a` returns.
 
 ```ruby
 require 'sqa'
@@ -248,7 +272,8 @@ ema = SQAI.ema(prices, period: 5)
 # Bollinger Bands (returns upper, middle, lower)
 upper, middle, lower = SQAI.bbands(prices, period: 5)
 
-# MACD
+# MACD (needs at least slow_period + signal_period - 1 = 34 prices;
+# with the 10 prices above it returns empty arrays)
 macd, signal, histogram = SQAI.macd(prices, fast_period: 12, slow_period: 26, signal_period: 9)
 
 # Many more indicators available!
@@ -265,11 +290,12 @@ Build and test trading strategies:
 require 'sqa'
 require 'ostruct'
 
-# Load strategies
-strategies = SQA::Strategy.new
-strategies.auto_load  # Loads all built-in strategies
+SQA.init
+aapl = SQA::Stock.new(ticker: 'AAPL')
 
-# Add specific strategies
+# Every built-in strategy class is loaded by `require 'sqa'`.
+# A Strategy holds the ones you add (it starts empty).
+strategies = SQA::Strategy.new
 strategies.add SQA::Strategy::RSI
 strategies.add SQA::Strategy::SMA
 strategies.add SQA::Strategy::EMA
@@ -364,6 +390,17 @@ portfolio.save_trades_to_csv('my_trades.csv')
 portfolio = SQA::Portfolio.load_from_csv('my_portfolio.csv')
 ```
 
+A `SQA::Portfolio` lives in memory only. To keep one (cash, positions, and trade
+history), save it to `portfolio.db` explicitly:
+
+```ruby
+SQA.init
+SQA::Store.portfolio.save_portfolio(portfolio, as: 'Paper Trading')
+# (pass replace: true to overwrite an existing portfolio of that name)
+
+portfolio = SQA::Store.portfolio.load_portfolio('Paper Trading')
+```
+
 ### Backtesting
 
 Simulate trading strategies against historical data:
@@ -424,6 +461,7 @@ generator.print_patterns(max_patterns: 10)
 #=>   Frequency: 15 occurrences
 #=>   Average Gain: 12.5%
 #=>   Average Holding: 8.3 days
+#=>   Success Rate: 75.0%
 #=>   Conditions:
 #=>     - rsi: oversold
 #=>     - macd_crossover: bullish
@@ -467,8 +505,17 @@ gp.define_genes(
 
 # Define fitness function (backtest performance)
 gp.fitness do |genes|
-  # Create strategy with these genes
-  strategy = create_rsi_strategy(genes)
+  period = genes[:rsi_period]
+
+  # A lambda strategy: Backtest calls it with the price history up to each day
+  strategy = lambda do |prices|
+    rsi = SQAI.rsi(prices.last(period * 3), period: period).last if prices.size > period
+    if rsi.nil?                       then :hold
+    elsif rsi < genes[:buy_threshold]  then :buy
+    elsif rsi > genes[:sell_threshold] then :sell
+    else :hold
+    end
+  end
 
   # Backtest and return total return as fitness
   backtest = SQA::Backtest.new(stock: stock, strategy: strategy)
@@ -496,6 +543,11 @@ Build sophisticated rule-based systems with RETE forward chaining:
 
 ```ruby
 require 'sqa'
+require 'ostruct'
+
+SQA.init
+stock  = SQA::Stock.new(ticker: 'AAPL')
+prices = stock.df["adj_close_price"].to_a
 
 # Create KBS strategy
 strategy = SQA::Strategy::KBS.new(load_defaults: false)
@@ -523,14 +575,22 @@ strategy.add_rule :golden_opportunity do
   end
 end
 
+# Facts are asserted from the vector's fields: rsi, macd, prices (trend),
+# volume/volumes, stoch_k + stoch_d, sma_short + sma_long, bb_upper + bb_lower
+vector = OpenStruct.new(
+  prices: prices,
+  rsi:    SQAI.rsi(prices, period: 14),
+  macd:   SQAI.macd(prices)
+)
+
 # Execute strategy
 signal = strategy.execute(vector)
 #=> :buy or :sell or :hold
 
-# Use with backtesting
+# Use with backtesting: the class (default rules) or your own instance
 backtest = SQA::Backtest.new(
   stock: stock,
-  strategy: SQA::Strategy::KBS,
+  strategy: SQA::Strategy::KBS,   # or: strategy
   initial_capital: 10_000.0
 )
 results = backtest.run
@@ -554,13 +614,14 @@ stream = SQA::Stream.new(
   ]
 )
 
-# Register signal callback
+# Register signal callback. Strategies run once the window holds 30 prices,
+# and the callback fires only when the consensus signal changes.
 stream.on_signal do |signal, data|
   puts "🔔 SIGNAL: #{signal.upcase}"
   puts "   Price: $#{data[:price]}"
   puts "   Consensus: #{data[:strategies_vote]}"
 
-  # Execute trade, send alert, etc.
+  # Execute trade, send alert, etc. (execute_trade is your own method)
   execute_trade(signal, data) if signal != :hold
 end
 
@@ -592,6 +653,7 @@ Analyze potential future price movements with risk metrics:
 ```ruby
 require 'sqa'
 
+SQA.init
 stock = SQA::Stock.new(ticker: 'AAPL')
 
 # Calculate FPL for 14-day future period
@@ -715,6 +777,7 @@ context = SQA::SeasonalAnalyzer.context_for_date(Date.new(2024, 12, 15))
 #  month_name: "December",
 #  quarter_name: "Q4",
 #  is_year_end: true,
+#  is_year_start: false,
 #  is_holiday_season: true,
 #  is_earnings_season: false
 #}
@@ -725,6 +788,7 @@ patterns = generator.discover_context_aware_patterns(
   analyze_seasonal: true
 )
 
+# valid_months stays empty unless a significant seasonal pattern was found
 patterns.each do |pattern|
   puts pattern.context.valid_months  # [10, 11, 12] for Q4 patterns
 end
@@ -741,7 +805,8 @@ end
 Analyze patterns across related stocks using KBS blackboards:
 
 ```ruby
-# Create sector analyzer (separate blackboard per sector)
+# Create sector analyzer (separate blackboard per sector, persisted in
+# <data_dir>/sectors/<sector>.db)
 analyzer = SQA::SectorAnalyzer.new
 
 # Add stocks to technology sector
@@ -772,7 +837,7 @@ sector_patterns = analyzer.discover_sector_patterns(
   fpop: 10
 )
 
-# Patterns that work for MULTIPLE stocks in sector
+# Patterns that work for MULTIPLE stocks in sector (tickers are lowercase)
 sector_patterns.each do |sp|
   puts "Pattern found in: #{sp[:stocks].join(', ')}"
   puts "Avg gain: #{sp[:avg_gain].round(2)}%"
@@ -874,6 +939,8 @@ valid = pattern.context.valid_for?(
 
 if valid
   # Execute strategy - context matches current conditions
+  # (vector: an OpenStruct of current indicator values, e.g. rsi:)
+  strategy = generator.generate_strategy(pattern_index: 0, strategy_type: :class)
   signal = strategy.trade(vector)
 else
   # Skip - pattern not valid in current context
@@ -882,7 +949,7 @@ end
 
 # Pattern summary includes context
 puts pattern.to_s
-#=> "Pattern(conditions=3, freq=12, gain=11.5%, success=75.0%) [bull months:10,11,12 technology]"
+#=> "Pattern(conditions=3, freq=12, gain=11.5%, success=75.0% [bull months:10,11,12 Q4,1 technology])"
 ```
 
 **Context Metadata:**
@@ -890,8 +957,7 @@ puts pattern.to_s
 - **Seasonality**: Valid months/quarters
 - **Sector**: Industry classification
 - **Volatility regime**: Low/medium/high
-- **Discovery period**: When pattern was found
-- **Stability score**: Consistency over time
+- **Discovery period**: Date range the pattern was found in
 
 **Key Benefits:**
 - Patterns aren't universal - they're context-specific
@@ -921,12 +987,18 @@ sma = SQAI.sma(prices, period: 20)
 
 ## Examples
 
-The `examples/` directory contains comprehensive demonstrations of advanced features:
+The `examples/` directory contains numbered demonstrations, from the basics to the advanced features:
 
+- **`01_basic_usage.rb`** - Setup, indicators, portfolio, DataFrame, and a backtest
+- **`02_strategy_generator.rb`** - Mine profitable patterns from history
 - **`03_genetic_programming.rb`** - Evolve RSI parameters through natural selection
 - **`04_kbs_strategy.rb`** - Build rule-based trading systems with RETE
 - **`05_realtime_stream.rb`** - Process live price streams with callbacks
-- **`02_strategy_generator.rb`** - Mine profitable patterns from history
+- **`06_fpop_analysis.rb`** - Future Period Loss/Profit analysis
+- **`07_pattern_context.rb`** - Regime, seasonal, and sector context for patterns
+- **`08_advanced_features.rb`** - Risk management, optimization, ensembles, multi-timeframe, pattern matching
+- **`09_dividend_quality_screener.rb`** - Rank dividend stocks by quality, risk, and yield
+- **`10_strategy_lab.rb`** - Validate a backtest with `SQA::Lab`
 
 Run examples:
 ```bash
@@ -951,6 +1023,7 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 - **`SQA::Ticker`** - Stock symbol validation and lookup
 - **`SQA::Strategy`** - Trading strategy execution framework
 - **`SQA::Config`** - Configuration management
+- **`SQA::Store`** - SQLite persistence: `SQA::Store.market` (`sqa.db`) and `SQA::Store.portfolio` (`portfolio.db`)
 - **`SQAI`** - Alias for `SQA::TAI` (technical indicators from sqa-tai gem)
 
 **Advanced Components:**
@@ -961,12 +1034,15 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 - **`SQA::GeneticProgram`** - Evolutionary algorithm for parameter optimization
 - **`SQA::Strategy::KBS`** - RETE-based forward-chaining inference engine
 - **`SQA::Stream`** - Real-time price stream processor with event callbacks
+- **`SQA::FPOP`**, **`SQA::MarketRegime`**, **`SQA::SeasonalAnalyzer`**, **`SQA::SectorAnalyzer`** - Pattern context analysis
+- **`SQA::RiskManager`**, **`SQA::PortfolioOptimizer`**, **`SQA::Ensemble`**, **`SQA::MultiTimeframe`**, **`SQA::PatternMatcher`** - Advanced analysis
+- **`SQA::Lab`** - Strategy laboratory that validates a weight-based backtest
 
 **Data Flow:**
 
 1. Create `SQA::Stock` with ticker symbol
-2. Stock fetches data from FMP (default), Yahoo Finance (fallback), or Alpha Vantage
-3. Data stored in `SQA::DataFrame`
+2. Stock reads its prices from `sqa.db`, fetching any missing or newer bars from FMP (default), Yahoo Finance, or Alpha Vantage and storing them
+3. Prices loaded into a `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI`
 5. Execute trading strategies to generate signals
 6. Analyze results with statistical functions
@@ -976,13 +1052,19 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 - Plugin architecture for indicators and strategies
 - Data source abstraction (FMP, Yahoo Finance, Alpha Vantage)
 - Delegation to `SQA::DataFrame::Table` for DataFrame operations
-- Configuration hierarchy: defaults < environment variables < config file
+- Configuration hierarchy: bundled defaults < `~/.config/sqa/sqa.yml` < `./config/sqa.yml` < `SQA_*` environment variables < values set in code
 
 ## Data Sources
 
-`SQA::Stock` defaults to **FMP** and automatically falls back to **Yahoo
-Finance** if the FMP fetch fails. All adapters share the same
+`SQA::Stock` defaults to **FMP**. When a ticker's first fetch fails it tries
+**Yahoo Finance** and then **Alpha Vantage**, and records whichever source
+answered as that ticker's source. All adapters share the same
 `self.recent(ticker, full:, from_date:)` interface.
+
+Once a ticker is in `sqa.db`, SQA asks its source only for bars newer than the
+last one stored, and only when a newer completed trading session exists, at
+most once every `price_recheck_minutes` (default 30). `lazy_update: true` turns
+these refreshes off.
 
 ### FMP (Financial Modeling Prep) — default
 
@@ -1001,7 +1083,8 @@ stock = SQA::Stock.new(ticker: 'GOOGL')          # source: :fmp is the default
 
 - **URL:** [https://finance.yahoo.com/](https://finance.yahoo.com/)
 - **Rate limiting:** Yahoo may IP-rate-limit the crumb endpoint; set
-  `YF_COOKIE` / `YF_CRUMB` from a browser session to bypass the handshake
+  `YF_COOKIE` / `YF_CRUMB` from a browser session to bypass the handshake.
+  After a rate-limit response SQA stops calling Yahoo for 15 minutes.
 - Unofficial API, so it can break if Yahoo changes their site
 
 ```ruby
@@ -1025,11 +1108,16 @@ stooq.com now serves a JavaScript proof-of-work bot challenge on its CSV
 endpoint, so `source: :stooq` cannot be reached by a plain HTTP client. The
 adapter remains in the codebase in case that challenge is lifted.
 
-### CSV files
+### Legacy CSV files
 
-Any source can be short-circuited by placing a cached `ticker.csv` (lowercase)
-in `SQA.data_dir` — SQA loads it directly and only hits the network to append
-newer rows.
+Prices now live in `sqa.db`, not in per-ticker CSV files. If a ticker is not in
+the database but a pre-SQLite `ticker.csv` (lowercase) exists in `SQA.data_dir`,
+`SQA::Stock` imports it into `sqa.db` instead of fetching that history again (the
+CSV file is left untouched). To migrate a whole legacy data directory at once:
+
+```ruby
+puts SQA::Store::Importer.new(data_dir: '~/sqa_data').run
+```
 
 ## Contributing
 

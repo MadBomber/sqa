@@ -56,7 +56,7 @@ class SQA::DataFrame
     def alias(new_name) = self.class.new(new_name, @values)
 
     # A same-named series holding the result of the block for every value.
-    # Nils stay nil without reaching the block, as in Polars.
+    # Nils stay nil without reaching the block.
     #
     # @yield [Object] each non-nil value
     # @return [Series]

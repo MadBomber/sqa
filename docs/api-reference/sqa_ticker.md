@@ -4,18 +4,52 @@
     sqa/lib/sqa/ticker.rb
     
     Stock ticker symbol validation and lookup using the dumbstockapi.com service.
-    Downloads and caches a CSV file containing ticker symbols, company names, and exchanges.
+    The ticker universe is downloaded once and kept in the market store's
+    `tickers` table, replacing the old scan for `dumbstockapi-*.csv` files in the
+    data directory.
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/ticker.rb:15`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L15)
+    **Defined in:** [`lib/sqa/ticker.rb:17`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L17)
     
     **Inherits from:** `Object`
 
 ## 🏭 Class Methods
 
+### `.store()`
+
+
+!!! success "Returns"
+
+    **Type:** `SQA::Store::Market`
+
+    
+
+    The store holding the ticker universe
+
+??? info "Source Location"
+    [`lib/sqa/ticker.rb:30`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L30)
+
+---
+
+### `.store=(value)`
+
+Overrides the backing store. Chiefly for tests.
+
+!!! info "Parameters"
+
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `value` | `SQA::Store::Market, nil` |  |
+
+
+??? info "Source Location"
+    [`lib/sqa/ticker.rb:35`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L35)
+
+---
+
 ### `.download(country = "US")`
 
-Downloads ticker data from dumbstockapi.com and saves to data directory.
+Downloads the ticker universe and replaces the stored snapshot.
 
 !!! info "Parameters"
 
@@ -35,54 +69,60 @@ Downloads ticker data from dumbstockapi.com and saves to data directory.
     SQA::Ticker.download("US")  # => 200
     ```
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:31`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L31)
+    [`lib/sqa/ticker.rb:45`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L45)
 
 ---
 
 ### `.load()`
 
-Loads ticker data from cached CSV or downloads if not available.
-Retries download up to 3 times if no cached file exists.
+Ensures the universe is present, downloading it if the store is empty.
+
+The download is attempted at most once per process: a machine with no
+network should answer lookups as "unknown" quickly rather than retrying
+on every single validation.
 
 
 !!! success "Returns"
 
-    **Type:** `Hash{String => Hash}`
+    **Type:** `Integer`
 
     
 
-    Hash mapping ticker symbols to info hashes
+    Number of symbols available
 
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:47`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L47)
+    [`lib/sqa/ticker.rb:62`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L62)
 
 ---
 
 ### `.load_from_csv(csv_path)`
 
-Loads ticker data from a specific CSV file.
+Loads ticker data from a CSV file into the store.
 
 !!! info "Parameters"
 
     | Name | Type | Description |
     |------|------|-------------|
-    | `csv_path` | `Pathname, String` | Path to CSV file |
+    | `csv_path` | `Pathname, String` | Path to a dumbstockapi-format CSV |
 !!! success "Returns"
 
-    **Type:** `Hash{String => Hash}`
+    **Type:** `Integer`
 
     
 
-    Hash mapping ticker symbols to info hashes
+    Number of symbols written
 
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:77`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L77)
+    [`lib/sqa/ticker.rb:82`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L82)
 
 ---
 
 ### `.data()`
 
-Returns the cached ticker data, loading it if necessary.
+The whole ticker universe as a Hash, for backward compatibility.
+
+Materializes every symbol; {#lookup} and {#valid?} query the store
+directly and should be preferred.
 
 
 !!! success "Returns"
@@ -91,7 +131,7 @@ Returns the cached ticker data, loading it if necessary.
 
     
 
-    Hash mapping ticker symbols to info hashes
+    Symbol to `{ name:, exchange: }`
 
 ??? info "Source Location"
     [`lib/sqa/ticker.rb:92`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L92)
@@ -117,17 +157,17 @@ Looks up information for a specific ticker symbol.
 !!! example "Usage Examples"
 
     ```ruby
-    SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc", exchange: "NASDAQ" }
+    SQA::Ticker.lookup('AAPL')  # => { name: "Apple Inc.", exchange: "NASDAQ" }
     SQA::Ticker.lookup('FAKE')  # => nil
     ```
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:106`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L106)
+    [`lib/sqa/ticker.rb:107`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L107)
 
 ---
 
 ### `.valid?(ticker)`
 
-Checks if a ticker symbol is valid (exists in the data).
+Checks if a ticker symbol is valid (exists in the universe).
 
 !!! info "Parameters"
 
@@ -148,28 +188,28 @@ Checks if a ticker symbol is valid (exists in the data).
     SQA::Ticker.valid?(nil)     # => false
     ```
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:120`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L120)
+    [`lib/sqa/ticker.rb:126`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L126)
 
 ---
 
 ### `.reset!()`
 
-Resets the cached ticker data.
+Clears the memoized store handle and re-arms the download attempt.
 Useful for testing to force a fresh load.
 
 
 !!! success "Returns"
 
-    **Type:** `Hash`
+    **Type:** `nil`
 
     
 
-    Empty hash
-
 ??? info "Source Location"
-    [`lib/sqa/ticker.rb:129`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L129)
+    [`lib/sqa/ticker.rb:137`](https://github.com/madbomber/sqa/blob/main/lib/sqa/ticker.rb#L137)
 
 ---
 
 ## 📝 Attributes
+
+### 🔄 `store` <small>read/write</small>
 

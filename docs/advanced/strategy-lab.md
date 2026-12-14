@@ -48,6 +48,11 @@ puts evaluation.to_markdown   # the full report
 evaluation.to_h               # headline numbers for JSON
 ```
 
+The scan and walk-forward need several years of bars, far more than the
+slowest window (200 here); with too little history walk-forward is skipped and
+flagged. `examples/10_strategy_lab.rb` runs this evaluation offline on
+synthetic bars. `fee:`, `warmup:`, `mcpt_n:` and `seed:` are optional.
+
 ## The model
 
 ### Signals are target positions

@@ -24,7 +24,8 @@ module SQA
     # Initializes the SQA library.
     # Should be called once at application startup.
     #
-    # @param argv [Array<String>, String] Command line arguments (default: ARGV)
+    # @param argv [Array<String>, String] Command line arguments (default: ARGV).
+    #   Currently ignored: nothing parses it.
     # @return [SQA::Config] The configuration instance
     #
     # @example

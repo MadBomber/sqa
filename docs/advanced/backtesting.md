@@ -125,30 +125,50 @@ results = backtest.run
 
 ### Parameter Optimization
 
+A strategy can also be any callable that takes the price history (oldest
+first, up to the current bar) and returns `:buy`, `:sell`, or `:hold`. That
+makes parameter sweeps easy:
+
 ```ruby
 # Test different RSI thresholds
 (20..40).step(5).each do |oversold|
-  results = test_strategy_with_params(oversold)
+  strategy = lambda do |prices|
+    next :hold if prices.size < 15
+
+    rsi = SQAI.rsi(prices, period: 14).last
+    if rsi < oversold then :buy
+    elsif rsi > 100 - oversold then :sell
+    else :hold
+    end
+  end
+
+  results = SQA::Backtest.new(stock: stock, strategy: strategy).run
   puts "RSI #{oversold}: Return = #{(results.total_return * 100).round(2)}%"
 end
 ```
 
 ### Walk-Forward Testing
 
+`SQA::Backtest` has no train/test split of its own; use the date range to
+run the in-sample and out-of-sample periods separately. (For a full
+walk-forward with costs and validation checks, see the
+[Strategy Lab](strategy-lab.md).)
+
 ```ruby
 # Train on first 70%, test on last 30%
-train_end = (stock.df.height * 0.7).to_i
-train_stock = stock.df[0...train_end]
-test_stock = stock.df[train_end..-1]
+timestamps = stock.df["timestamp"].to_a
+split_date = timestamps[(timestamps.size * 0.7).to_i]
 
-# Optimize on training data
-best_params = optimize_on(train_stock)
+# Pick parameters using the training period only...
+train = SQA::Backtest.new(stock: stock, strategy: strategy, end_date: split_date).run
 
-# Validate on test data
-results = backtest_with_params(test_stock, best_params)
+# ...then validate them on the later, unseen period
+test = SQA::Backtest.new(stock: stock, strategy: strategy, start_date: split_date).run
 ```
 
 ## Visualization
+
+`gruff` is not a dependency of `sqa`; install it separately to run this.
 
 ```ruby
 # Plot equity curve

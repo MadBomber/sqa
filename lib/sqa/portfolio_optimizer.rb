@@ -19,8 +19,8 @@ module SQA
   #     [0.02, 0.01, -0.01],   # Stock 2 returns
   #     [-0.01, 0.03, 0.02]    # Stock 3 returns
   #   ]
-  #   weights = SQA::PortfolioOptimizer.maximum_sharpe(returns_matrix)
-  #   # => [0.4, 0.3, 0.3]
+  #   result = SQA::PortfolioOptimizer.maximum_sharpe(returns_matrix)
+  #   result[:weights]  # => [0.3, 0.37, 0.33] (random search; varies run to run)
   #
   class PortfolioOptimizer
     # Pure portfolio arithmetic behind the optimizers.
@@ -271,6 +271,7 @@ module SQA
       # @param current_values [Hash] Current holdings { ticker => value }
       # @param target_weights [Hash] Target weights { ticker => weight }
       # @param total_value [Float] Total portfolio value
+      # @param prices [Hash] Current prices { ticker => price }
       # @return [Hash] Rebalancing trades { ticker => { action: :buy/:sell, shares: N, value: $ } }
       #
       def rebalance(current_values:, target_weights:, total_value:, prices:)

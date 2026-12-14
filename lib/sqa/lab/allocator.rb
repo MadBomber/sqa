@@ -37,6 +37,7 @@ module SQA
 
       # @param method [Symbol, #call] a BUILTIN name or a custom allocator
       # @param returns [Hash{String => Array<Float>}] fitting window
+      # @param lookback [Integer, nil] passed to a custom allocator only
       # @return [Hash{String => Float}] clean weights summing to exactly 1
       def allocate(method, returns, lookback: nil)
         raw = method.respond_to?(:call) ? method.call(returns, lookback) : public_send(builtin!(method), returns)

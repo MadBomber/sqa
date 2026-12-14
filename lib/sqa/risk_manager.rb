@@ -15,7 +15,7 @@ module SQA
   # @example Basic VaR calculation
   #   returns = stock.df["adj_close_price"].to_a.each_cons(2).map { |a, b| (b - a) / a }
   #   var_95 = SQA::RiskManager.var(returns, confidence: 0.95)
-  #   puts "95% VaR: #{var_95}%"
+  #   puts "95% VaR: #{(var_95 * 100).round(2)}%"
   #
   # @example Position sizing with Kelly Criterion
   #   position = SQA::RiskManager.kelly_criterion(
@@ -160,7 +160,8 @@ module SQA
       # @param confidence [Float] Confidence level (default: 0.95 for 95%)
       # @param method [Symbol] Method to use (:historical, :parametric, :monte_carlo)
       # @param simulations [Integer] Number of Monte Carlo simulations (if method is :monte_carlo)
-      # @return [Float] Value at Risk as a percentage
+      # @return [Float, nil] Value at Risk as a period return (-0.02 = a 2% loss),
+      #   or nil when returns is empty
       #
       # @example
       #   returns = [0.01, -0.02, 0.015, -0.01, 0.005]
@@ -190,11 +191,13 @@ module SQA
       #
       # @param returns [Array<Float>] Array of period returns
       # @param confidence [Float] Confidence level (default: 0.95)
-      # @return [Float] CVaR as a percentage
+      # @return [Float, nil] CVaR as a period return (mean of the returns at or
+      #   below the VaR), or nil when returns is empty
       #
       # @example
-      #   cvar = SQA::RiskManager.cvar(returns, confidence: 0.95)
-      #   # => -0.025 (2.5% expected loss in worst 5% of cases)
+      #   returns = [0.01, -0.02, 0.015, -0.03, 0.005]
+      #   cvar = SQA::RiskManager.cvar(returns, confidence: 0.75)
+      #   # => -0.025 (average of the worst 25% of returns: -0.02 and -0.03)
       #
       def cvar(returns, confidence: 0.95)
         unless_empty(returns, nil) do
@@ -219,11 +222,11 @@ module SQA
       #   b = win/loss ratio (avg_win / avg_loss)
       #
       # @param win_rate [Float] Win rate (0.0 to 1.0)
-      # @param avg_win [Float] Average win size (as percentage)
-      # @param avg_loss [Float] Average loss size (as percentage)
+      # @param avg_win [Float] Average win size (fraction, e.g. 0.10 for 10%)
+      # @param avg_loss [Float] Average loss size (fraction, same units as avg_win)
       # @param capital [Float] Total capital available
       # @param max_fraction [Float] Maximum fraction to risk (default: 0.25 for 25%)
-      # @return [Float] Dollar amount to risk
+      # @return [Float] Dollar amount to allocate (0.0 when the edge is negative)
       #
       # @example
       #   position = SQA::RiskManager.kelly_criterion(
@@ -233,6 +236,7 @@ module SQA
       #     capital: 10_000,
       #     max_fraction: 0.25
       #   )
+      #   # => 2500.0 (Kelly says 0.4, capped at max_fraction)
       #
       def kelly_criterion(win_rate:, avg_win:, avg_loss:, capital:, max_fraction: 0.25)
         return 0.0 if avg_loss.zero? || win_rate >= 1.0 || win_rate <= 0.0
@@ -321,11 +325,13 @@ module SQA
       # Drawdown is the peak-to-trough decline in portfolio value.
       #
       # @param prices [Array<Float>] Array of prices or portfolio values
-      # @return [Hash] { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer }
+      # @return [Hash] { max_drawdown: Float, peak_idx: Integer, trough_idx: Integer,
+      #   peak_value: Float, trough_value: Float } (fewer than 2 prices: only the
+      #   first three keys, all zero)
       #
       # @example
       #   dd = SQA::RiskManager.max_drawdown([100, 110, 105, 95, 100])
-      #   # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3 }
+      #   # => { max_drawdown: -0.136, peak_idx: 1, trough_idx: 3, peak_value: 110, trough_value: 95 }
       #
       def max_drawdown(prices)
         return { max_drawdown: 0.0, peak_idx: 0, trough_idx: 0 } if prices.size < 2

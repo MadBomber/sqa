@@ -5,6 +5,26 @@
     
     **Inherits from:** `Object`
 
+## 🏭 Class Methods
+
+### `.default_db_dir()`
+
+Where the per-sector KBS blackboard databases live unless a caller says
+otherwise: a `sectors/` directory beside sqa.db and portfolio.db, so they
+follow SQA_DATA_DIR like every other SQA database.
+
+
+!!! success "Returns"
+
+    **Type:** `String`
+
+    
+
+??? info "Source Location"
+    [`lib/sqa/sector_analyzer.rb:103`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L103)
+
+---
+
 ## 🔨 Instance Methods
 
 ### `#blackboards()`
@@ -15,7 +35,7 @@ Returns the value of attribute blackboards.
 
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L40)
+    [`lib/sqa/sector_analyzer.rb:96`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L96)
 
 ---
 
@@ -27,13 +47,17 @@ Returns the value of attribute stocks_by_sector.
 
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L40)
+    [`lib/sqa/sector_analyzer.rb:96`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L96)
 
 ---
 
-### `#initialize(db_dir: = '/tmp/sqa_sectors')`
+### `#initialize(db_dir: = self.class.default_db_dir)`
 
+!!! info "Parameters"
 
+    | Name | Type | Description |
+    |------|------|-------------|
+    | `db_dir` | `String, Pathname` | Directory for the `<sector>.db` files |
 !!! success "Returns"
 
     **Type:** `SectorAnalyzer`
@@ -43,7 +67,7 @@ Returns the value of attribute stocks_by_sector.
     a new instance of SectorAnalyzer
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:42`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L42)
+    [`lib/sqa/sector_analyzer.rb:106`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L106)
 
 ---
 
@@ -60,11 +84,11 @@ Add a stock to sector analysis
 
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:62`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L62)
+    [`lib/sqa/sector_analyzer.rb:126`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L126)
 
 ---
 
-### `#discover_sector_patterns(sector, stocks, **options)`
+### `#discover_sector_patterns(sector, stocks)`
 
 Discover patterns for an entire sector
 
@@ -84,7 +108,7 @@ Discover patterns for an entire sector
     Sector-wide patterns
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:86`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L86)
+    [`lib/sqa/sector_analyzer.rb:150`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L150)
 
 ---
 
@@ -107,7 +131,7 @@ Detect sector regime
     Sector regime information
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:146`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L146)
+    [`lib/sqa/sector_analyzer.rb:171`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L171)
 
 ---
 
@@ -131,7 +155,7 @@ Query sector blackboard
     Matching facts
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:190`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L190)
+    [`lib/sqa/sector_analyzer.rb:197`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L197)
 
 ---
 
@@ -147,7 +171,7 @@ Print sector summary
 
 
 ??? info "Source Location"
-    [`lib/sqa/sector_analyzer.rb:202`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L202)
+    [`lib/sqa/sector_analyzer.rb:206`](https://github.com/madbomber/sqa/blob/main/lib/sqa/sector_analyzer.rb#L206)
 
 ---
 

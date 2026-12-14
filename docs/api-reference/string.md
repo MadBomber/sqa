@@ -5,7 +5,7 @@
      Desc:  Monkey to the String class.
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/patches/string.rb:10`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L10)
+    **Defined in:** [`lib/patches/string.rb:9`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L9)
     
     **Inherits from:** `Object`
 
@@ -19,7 +19,7 @@ Convert CamelCase to camel_case
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:14`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L14)
+    [`lib/patches/string.rb:12`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L12)
 
 ---
 
@@ -31,7 +31,7 @@ Convert CamelCase to camel_case
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:21`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L21)
+    [`lib/patches/string.rb:19`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L19)
 
 ---
 
@@ -43,7 +43,7 @@ Convert CamelCase to camel_case
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:22`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L22)
+    [`lib/patches/string.rb:20`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L20)
 
 ---
 
@@ -55,7 +55,7 @@ Convert CamelCase to camel_case
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:23`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L23)
+    [`lib/patches/string.rb:21`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L21)
 
 ---
 
@@ -67,7 +67,7 @@ Convert CamelCase to camel_case
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:24`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L24)
+    [`lib/patches/string.rb:22`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L22)
 
 ---
 
@@ -79,7 +79,7 @@ Convert camel_case to CamelCase
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:29`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L29)
+    [`lib/patches/string.rb:26`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L26)
 
 ---
 
@@ -91,7 +91,7 @@ Convert camel_case to CamelCase
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:34`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L34)
+    [`lib/patches/string.rb:31`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L31)
 
 ---
 
@@ -103,7 +103,7 @@ Convert camel_case to CamelCase
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:35`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L35)
+    [`lib/patches/string.rb:32`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L32)
 
 ---
 
@@ -115,7 +115,7 @@ Convert "CamelCase" into CamelCase
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L40)
+    [`lib/patches/string.rb:36`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L36)
 
 ---
 
@@ -127,7 +127,7 @@ Convert "CamelCase" into CamelCase
 
 
 ??? info "Source Location"
-    [`lib/patches/string.rb:55`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L55)
+    [`lib/patches/string.rb:40`](https://github.com/madbomber/sqa/blob/main/lib/patches/string.rb#L40)
 
 ---
 

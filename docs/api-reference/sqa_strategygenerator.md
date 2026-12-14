@@ -1,9 +1,23 @@
 # 📦 SQA::StrategyGenerator
 
 !!! abstract "Source Information"
-    **Defined in:** [`lib/sqa/strategy_generator.rb:36`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L36)
+    **Defined in:** [`lib/sqa/strategy_generator.rb:34`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L34)
     
     **Inherits from:** `Object`
+
+## 🏭 Class Methods
+
+### `.dates_of(stock)`
+
+Date (or timestamp) column values of a stock's DataFrame
+
+
+
+
+??? info "Source Location"
+    [`lib/sqa/strategy_generator.rb:938`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L938)
+
+---
 
 ## 🔨 Instance Methods
 
@@ -15,7 +29,7 @@ Returns the value of attribute stock.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
+    [`lib/sqa/strategy_generator.rb:932`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L932)
 
 ---
 
@@ -27,7 +41,7 @@ Returns the value of attribute profitable_points.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
+    [`lib/sqa/strategy_generator.rb:932`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L932)
 
 ---
 
@@ -39,43 +53,7 @@ Returns the value of attribute patterns.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#min_gain_percent()`
-
-Returns the value of attribute min_gain_percent.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#fpop()`
-
-Returns the value of attribute fpop.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#min_loss_percent()`
-
-Returns the value of attribute min_loss_percent.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
+    [`lib/sqa/strategy_generator.rb:932`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L932)
 
 ---
 
@@ -87,43 +65,7 @@ Returns the value of attribute indicators_config.
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#inflection_window()`
-
-Returns the value of attribute inflection_window.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#max_fpl_risk()`
-
-Returns the value of attribute max_fpl_risk.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
-
----
-
-### `#required_fpl_directions()`
-
-Returns the value of attribute required_fpl_directions.
-
-
-
-
-??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:140`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L140)
+    [`lib/sqa/strategy_generator.rb:932`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L932)
 
 ---
 
@@ -139,7 +81,7 @@ Returns the value of attribute required_fpl_directions.
     a new instance of StrategyGenerator
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:144`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L144)
+    [`lib/sqa/strategy_generator.rb:943`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L943)
 
 ---
 
@@ -151,7 +93,7 @@ Main entry point: Discover patterns in historical data
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:168`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L168)
+    [`lib/sqa/strategy_generator.rb:960`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L960)
 
 ---
 
@@ -163,7 +105,7 @@ Generate a trading strategy from discovered patterns
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:196`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L196)
+    [`lib/sqa/strategy_generator.rb:976`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L976)
 
 ---
 
@@ -175,7 +117,7 @@ Generate multiple strategies from top N patterns
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:214`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L214)
+    [`lib/sqa/strategy_generator.rb:983`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L983)
 
 ---
 
@@ -187,7 +129,7 @@ Print discovered patterns
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:221`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L221)
+    [`lib/sqa/strategy_generator.rb:990`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L990)
 
 ---
 
@@ -199,7 +141,7 @@ Export patterns to CSV
 
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:241`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L241)
+    [`lib/sqa/strategy_generator.rb:1004`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L1004)
 
 ---
 
@@ -226,7 +168,7 @@ to prevent overfitting. Only keeps patterns that work out-of-sample.
     Validation results with patterns and performance
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:273`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L273)
+    [`lib/sqa/strategy_generator.rb:1023`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L1023)
 
 ---
 
@@ -250,7 +192,7 @@ Discover patterns with context (regime, seasonal, sector)
     Patterns with context metadata
 
 ??? info "Source Location"
-    [`lib/sqa/strategy_generator.rb:379`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L379)
+    [`lib/sqa/strategy_generator.rb:1037`](https://github.com/madbomber/sqa/blob/main/lib/sqa/strategy_generator.rb#L1037)
 
 ---
 
@@ -268,31 +210,7 @@ Returns the value of attribute profitable_points.
 
 Returns the value of attribute patterns.
 
-### 👁️ `min_gain_percent` <small>read-only</small>
-
-Returns the value of attribute min_gain_percent.
-
-### 👁️ `fpop` <small>read-only</small>
-
-Returns the value of attribute fpop.
-
-### 👁️ `min_loss_percent` <small>read-only</small>
-
-Returns the value of attribute min_loss_percent.
-
 ### 👁️ `indicators_config` <small>read-only</small>
 
 Returns the value of attribute indicators_config.
-
-### 👁️ `inflection_window` <small>read-only</small>
-
-Returns the value of attribute inflection_window.
-
-### 👁️ `max_fpl_risk` <small>read-only</small>
-
-Returns the value of attribute max_fpl_risk.
-
-### 👁️ `required_fpl_directions` <small>read-only</small>
-
-Returns the value of attribute required_fpl_directions.
 

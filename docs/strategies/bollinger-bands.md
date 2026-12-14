@@ -34,7 +34,7 @@ current_price >= upper_band  # => :sell
 Price remains between the bands.
 
 ```ruby
-lower_band < current_price < upper_band  # => :hold
+current_price > lower_band && current_price < upper_band  # => :hold
 ```
 
 ## Parameters
@@ -43,6 +43,12 @@ lower_band < current_price < upper_band  # => :hold
 |-----------|-------|-------------|
 | Period | 20 | Number of periods for SMA calculation |
 | Std Dev | 2.0 | Number of standard deviations for bands |
+
+Both are constants (`SQA::Strategy::BollingerBands::PERIOD` and `STD_DEV`), not arguments.
+
+## Vector Fields
+
+The strategy reads only `vector.prices` (oldest first). It returns `:hold` with fewer than 20 prices or if the indicator raises an error.
 
 ## Usage Example
 
@@ -108,7 +114,7 @@ puts "Win Rate: #{(results.win_rate * 100).round(2)}%"
 
 1. **Combine with Trend Indicators**: Use with RSI or MACD to filter false signals
 2. **Watch for Band Squeezes**: Narrow bands often precede big moves
-3. **Adjust Parameters**: Consider wider bands (3 std dev) for less frequent signals
+3. **Adjust Parameters**: Consider wider bands (3 std dev) for less frequent signals (requires a custom strategy; the built-in parameters are fixed)
 4. **Volume Confirmation**: Look for high volume on band touches for stronger signals
 5. **Avoid in Trends**: Strategy works best in sideways markets
 
@@ -118,17 +124,18 @@ The strategy is implemented in `lib/sqa/strategy/bollinger_bands.rb` and uses TA
 
 ```ruby
 class SQA::Strategy::BollingerBands
-  def self.trade(vector)
-    # Calculate Bollinger Bands
-    upper, middle, lower = SQAI.bbands(
-      prices,
-      period: 20,
-      nbdev_up: 2.0,
-      nbdev_down: 2.0
-    )
+  PERIOD  = 20
+  STD_DEV = 2.0
 
-    # Compare current price to bands
-    # ... (see source for full implementation)
+  def self.trade(vector)
+    prices = prices_with_at_least(vector, PERIOD)
+    return :hold unless prices
+
+    # Calculate Bollinger Bands (three Arrays, oldest first)
+    upper, _middle, lower = SQAI.bbands(prices, period: PERIOD, nbdev_up: STD_DEV, nbdev_down: STD_DEV)
+
+    # Compare the latest price to the latest band values
+    band_signal(prices.last, upper.last, lower.last)
   end
 end
 ```

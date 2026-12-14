@@ -18,7 +18,7 @@ module SQA
   # @example Multi-timeframe trend alignment
   #   mta = SQA::MultiTimeframe.new(stock: stock)
   #   alignment = mta.trend_alignment
-  #   # => { daily: :up, weekly: :up, monthly: :up, aligned: true }
+  #   # => { daily: :up, weekly: :up, monthly: :up, aligned: true, direction: :bullish }
   #
   class MultiTimeframe
     # Pure price-series analysis behind the timeframe comparisons.
@@ -214,7 +214,8 @@ module SQA
     # Check trend alignment across timeframes
     #
     # @param lookback [Integer] Periods to look back for trend
-    # @return [Hash] Trend direction for each timeframe
+    # @return [Hash] Trend direction (:up, :down, :sideways) for each timeframe,
+    #   plus aligned: [Boolean] and direction: (:bullish, :bearish or :mixed)
     #
     def trend_alignment(lookback: 20)
       Analysis.with_alignment(prices_by_timeframe.transform_values { |prices| Analysis.trend_direction(prices, lookback) })
