@@ -25,6 +25,9 @@
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. Do not make real financial decisions with it.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 require 'date'
 

@@ -22,6 +22,9 @@
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. A backtest describes the past.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 # A random walk with a slowly drifting trend: enough structure for a trend

@@ -7,6 +7,9 @@
 # potential future price movements and filter trading opportunities by
 # risk and directional bias.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 SQA.init

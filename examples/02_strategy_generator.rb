@@ -13,6 +13,9 @@
 # FPOP (Future Period of Performance): The number of days to look ahead
 # from an inflection point to measure if price change exceeds threshold.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 SQA.init

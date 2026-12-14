@@ -22,6 +22,9 @@
 # NOTE: SQA is an educational tool for learning technical analysis, NOT
 # production trading software. Do not make real financial decisions with it.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 # ---------------------------------------------------------------------------
@@ -148,12 +151,13 @@ DF
 heading('5. Real market data + a backtest')
 
 begin
-  # Loads ~/sqa_data/aapl.{csv,json} if cached, else fetches it.
+  # Reads AAPL's daily bars from the example database.
   stock = SQA::Stock.new(ticker: 'AAPL')
   closes = stock.df['adj_close_price'].to_a
+  dates  = stock.df['timestamp'].to_a
 
   puts <<~STOCK
-    Loaded #{stock.ticker.upcase}: #{stock.df.data.height} rows,
+    Loaded #{stock.ticker.upcase}: #{stock.df.data.height} rows, #{dates.first} to #{dates.last}
     columns: #{stock.df.data.columns.join(', ')}
     price range: $#{closes.min.round(2)} – $#{closes.max.round(2)}
   STOCK
@@ -162,33 +166,34 @@ begin
   # a lambda: it receives the price history up to "today" and returns one of
   # :buy, :sell, or :hold. (You can also write a class with a `trade(vector)`
   # method — see the other examples in this directory.)
-  rsi_strategy = lambda do |history|
-    next :hold if history.length < 15
+  #
+  # This one is a moving-average crossover: hold the stock while its 5-day
+  # average is above its 20-day average (the short-term trend is up), and
+  # get out when it falls below.
+  crossover_strategy = lambda do |history|
+    next :hold if history.length < 20
 
-    rsi = SQAI.rsi(history, period: 14).last
-    if    rsi < 30 then :buy    # oversold  -> enter
-    elsif rsi > 70 then :sell   # overbought -> exit
-    else  :hold
-    end
+    fast = SQAI.sma(history, period: 5).last
+    slow = SQAI.sma(history, period: 20).last
+    fast > slow ? :buy : :sell
   end
 
+  # With no start_date / end_date, Backtest runs over every bar the stock has.
   results = SQA::Backtest.new(
     stock: stock,
-    strategy: rsi_strategy,
+    strategy: crossover_strategy,
     initial_capital: 10_000.0,
-    commission: 1.0,
-    start_date: '2020-01-01',
-    end_date: '2023-12-31'
+    commission: 1.0
   ).run
 
   puts "\n#{results.summary}"
 rescue StandardError => e
   puts <<~MISS
-    Could not load market data (#{e.class}: #{e.message}).
+    Could not run this section (#{e.class}: #{e.message}).
 
-    To run this section, either:
-      • place cached data at #{SQA.data_dir}/aapl.csv and aapl.json, or
-      • set AV_API_KEY to a valid Alpha Vantage key and re-run.
+    It reads AAPL from #{SQA::Store.market_path},
+    the example database that ships with this repository. Check that the
+    file is present.
   MISS
 end
 

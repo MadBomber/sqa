@@ -14,9 +14,14 @@ bundle install
 bundle exec ruby examples/01_basic_usage.rb
 ```
 
-Always launch them with `bundle exec` (from the repository root or from
-`examples/`). That loads this clone's `lib/` rather than any `sqa` gem
-installed on your system.
+Each example puts this clone's `lib/` first on Ruby's load path, so it runs
+against the code beside it rather than any `sqa` gem installed on your
+system. After `bundle install` you can launch one either way:
+
+```bash
+bundle exec ruby examples/01_basic_usage.rb   # from the repository root
+cd examples && ./01_basic_usage.rb            # or directly
+```
 
 ## The Example Database
 

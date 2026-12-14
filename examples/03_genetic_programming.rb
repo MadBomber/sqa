@@ -6,6 +6,9 @@
 # This example shows how to use SQA::GeneticProgram to automatically
 # find optimal parameters for a trading strategy through evolution.
 
+# Load this checkout's lib/ ahead of any installed sqa gem, so the example
+# runs against the code beside it however it is launched.
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'sqa'
 
 SQA.init
