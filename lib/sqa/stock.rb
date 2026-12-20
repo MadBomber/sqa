@@ -37,7 +37,7 @@ class SQA::Stock
                               exchange fiscal_year_end industry latest_quarter name sector symbol].freeze
 
   # Data sources accepted by .new, each naming an SQA::DataFrame adapter.
-  SOURCES = %i[alpha_vantage fmp stooq yahoo_finance].freeze
+  SOURCES = %i[alpaca alpha_vantage fmp stooq yahoo_finance].freeze
 
   # Default Alpha Vantage API URL
   # @return [String] The base URL for Alpha Vantage API
@@ -233,17 +233,25 @@ class SQA::Stock
       !current?(now) && !checked_recently?(now)
     end
 
-    # Whether the source needs an API key that is not configured. Yahoo
+    # Whether the source needs a credential that is not configured. Yahoo
     # Finance needs none.
     #
     # @return [Boolean]
     def missing_api_key?
-      return false unless %i[alpha_vantage fmp].include?(@source)
-
-      @source == :alpha_vantage ? SQA.av_api_key : SQA.fmp_api_key
+      credential_readers.each { |reader| SQA.public_send(reader) }
       false
     rescue SQA::ConfigurationError
       true
+    end
+
+    # The SQA readers of this stock's source's credentials; each raises
+    # SQA::ConfigurationError when its environment variable is unset.
+    #
+    # @return [Array<Symbol>] empty for a source that needs none
+    def credential_readers
+      { alpaca:        %i[alpaca_key_id alpaca_secret_key],
+        alpha_vantage: %i[av_api_key],
+        fmp:           %i[fmp_api_key] }.fetch(@source, [])
     end
 
     # Whether the newest stored bar is the last completed trading session's

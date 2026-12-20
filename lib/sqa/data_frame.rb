@@ -11,6 +11,7 @@ require_relative 'data_frame/yahoo_finance'
 require_relative 'data_frame/alpha_vantage'
 require_relative 'data_frame/stooq'
 require_relative 'data_frame/fmp'
+require_relative 'data_frame/alpaca'
 
 # Column-oriented container for time series data, with convenience methods
 # for stock market data. The columns live in a pure-Ruby

@@ -1,6 +1,13 @@
 ## [Unreleased]
 
 ### Added
+- `SQA::DataFrame::Alpaca`, a price source for Alpaca's Market Data API
+  (`source: :alpaca`). The free Basic plan gives full-market daily bars
+  back to 2016 up to the last close. Credentials come from
+  `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (`SQA.alpaca_key_id`,
+  `SQA.alpaca_secret_key`). `Alpaca.recent_many(tickers, from_date:)`
+  fetches up to 100 tickers per request. Bars are split-adjusted; HTTP 429
+  raises `RateLimitError`.
 - Fewer requests to price sources, so Yahoo Finance rate-limits less:
   - `SQA::Stock` asks for new bars only when the store lacks the last
     completed trading session (`SQA::MarketCalendar.last_completed_session`:

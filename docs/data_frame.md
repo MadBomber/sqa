@@ -316,6 +316,29 @@ SQA::DataFrame::YahooFinance.recent('AAPL', full: true)
   handshake if Yahoo IP-rate-limits the crumb endpoint (429)
 - Unofficial API, so it can break if Yahoo changes their site
 
+### Alpaca
+
+**Location**: `lib/sqa/data_frame/alpaca.rb` (class `SQA::DataFrame::Alpaca`)
+
+```ruby
+SQA::DataFrame::Alpaca.recent('AAPL', full: true)
+SQA::DataFrame::Alpaca.recent_many(%w[AAPL MSFT BRK-B], from_date: Date.new(2026, 12, 1))
+# => { "AAPL" => #<SQA::DataFrame>, "MSFT" => ..., "BRK-B" => ... }
+```
+
+**Requirements / notes**:
+- Environment variables: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (free Basic plan)
+- Full-market (SIP) daily bars back to 2016; the free plan refuses only the
+  last 15 minutes, so each request ends 16 minutes ago
+- `recent_many` names up to 100 tickers per request and follows Alpaca's
+  page tokens, so a whole store updates in a few requests; tickers with no
+  bars are left out of the result
+- Bars are split-adjusted, not dividend-adjusted; `:adj_close_price`
+  duplicates `:close_price`. Class shares are sent as `BRK.B` and keyed
+  back as `BRK-B`
+- HTTP 429 raises `RateLimitError`; other refusals raise `ApiError` with
+  Alpaca's message
+
 ### Alpha Vantage
 
 **Location**: `lib/sqa/data_frame/alpha_vantage.rb`

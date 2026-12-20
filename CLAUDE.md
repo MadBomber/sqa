@@ -207,6 +207,12 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 - **Alpha Vantage** — still supported (`AV_API_KEY`/`ALPHAVANTAGE_API_KEY`)
   but only 25 req/day; `full: true` is premium-only, so free keys fall back
   to compact (~100 trading days).
+- **Alpaca** — `source: :alpaca`, not in the fallback chain. Free Basic plan
+  (`APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`): SIP daily bars back to 2016,
+  each request ends 16 minutes ago (the free plan refuses the last 15),
+  split-adjusted. `Alpaca.recent_many` batches 100 tickers per request;
+  class shares go out as `BRK.B`, come back keyed `BRK-B`. 429 →
+  `RateLimitError`.
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
@@ -229,6 +235,7 @@ Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
 - Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`), plus:
   - `FMP_API_KEY` - FMP key (default price source)
   - `AV_API_KEY` or `ALPHAVANTAGE_API_KEY` - Alpha Vantage key (optional)
+  - `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` - Alpaca keys (optional)
   - Custom config via `SQA::Config.new(data_dir: '...')`
 
 ### DataFrame Implementation
@@ -364,6 +371,7 @@ lib/
     │   └── defaults.yml            # Bundled config schema + defaults
     ├── data_frame.rb               # DataFrame (wraps data_frame/table.rb, a pure-Ruby columnar table)
     ├── data_frame/
+    │   ├── alpaca.rb               # Alpaca Market Data adapter (batch-capable)
     │   ├── alpha_vantage.rb        # Alpha Vantage data adapter
     │   ├── daily_price_source.rb   # Shared .recent template mixin (Fmp/Stooq)
     │   ├── data.rb                 # Stock metadata storage class (93 lines)

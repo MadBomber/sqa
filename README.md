@@ -1091,6 +1091,18 @@ stock = SQA::Stock.new(ticker: 'GOOGL')          # source: :fmp is the default
 stock = SQA::Stock.new(ticker: 'AAPL', source: :yahoo_finance)
 ```
 
+### Alpaca
+
+- **URL:** [https://alpaca.markets/](https://alpaca.markets/) (Market Data API)
+- **API Key:** Required (free Basic plan) — `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`
+- **Free tier:** full-market (SIP) daily bars back to 2016, as long as a
+  request ends at least 15 minutes in the past; split-adjusted
+- One request can cover many tickers: `SQA::DataFrame::Alpaca.recent_many`
+
+```ruby
+stock = SQA::Stock.new(ticker: 'NVDA', source: :alpaca)
+```
+
 ### Alpha Vantage
 
 - **URL:** [https://www.alphavantage.co/](https://www.alphavantage.co/)
