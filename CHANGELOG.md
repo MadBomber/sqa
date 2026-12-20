@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.0.40] - 2026-12-20
+
 ### Added
 - `SQA::DataFrame::Alpaca`, a price source for Alpaca's Market Data API
   (`source: :alpaca`). The free Basic plan gives full-market daily bars
