@@ -130,6 +130,44 @@ module SQA
       Array(records).map { |div| underscore_keys(div) }.sort_by { |d| d["date"].to_s }
     end
 
+    # Annual (or quarterly) financial statement endpoints, by statement name.
+    STATEMENT_PATHS = {
+      income:  "/stable/income-statement",
+      balance: "/stable/balance-sheet-statement",
+      cash:    "/stable/cash-flow-statement"
+    }.freeze
+
+    # GET /stable/income-statement -- see .statement.
+    def self.income_statement(ticker, **) = statement(:income, ticker, **)
+
+    # GET /stable/balance-sheet-statement -- see .statement.
+    def self.balance_sheet(ticker, **) = statement(:balance, ticker, **)
+
+    # GET /stable/cash-flow-statement -- see .statement.
+    def self.cash_flow(ticker, **) = statement(:cash, ticker, **)
+
+    # One financial statement's periods, exactly as FMP names the fields
+    # (camelCase; callers normalize). Newest first, as FMP returns them.
+    # One API call.
+    #
+    # @param kind [Symbol] :income, :balance or :cash (STATEMENT_PATHS)
+    # @param ticker [String]
+    # @param limit [Integer] most periods to return
+    # @param period [String] "annual" or "quarter"
+    # @return [Array<Hash>] empty for an unknown symbol
+    def self.statement(kind, ticker, limit: 10, period: "annual")
+      path = STATEMENT_PATHS.fetch(kind)
+      Array(get_json(path, symbol: ticker, limit: limit, period: period)).grep(Hash)
+    end
+
+    # GET /stable/treasury-rates -- daily US Treasury yields, newest first:
+    # {"date", "month1", ..., "year10", "year30"} in percent. One API call.
+    #
+    # @return [Array<Hash>]
+    def self.treasury_rates(**params)
+      Array(get_json("/stable/treasury-rates", **params)).grep(Hash)
+    end
+
     ################################################################
 
     # Perform a GET against the FMP stable API and parse the JSON body.

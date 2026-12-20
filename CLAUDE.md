@@ -218,6 +218,18 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
+- **Finviz** (`SQA::Finviz`, `lib/sqa/finviz.rb` + `finviz/parser.rb`, `finviz/quote.rb`) — not a
+  price source: a scraper of Finviz's public quote page (`/stock?t=TICKER&p=d`; `/quote` answers 301
+  to it), parsed with nokogiri into a `Finviz::Quote` (snapshot figures as shown, keyed by
+  snake-cased label; categories; peers; analyst ratings; insider trades; news). It fills what the free
+  APIs lack: short interest, ownership, analyst consensus and target, earnings date, peers. Finviz has
+  no free API (exports are its paid Elite plan) and no terms page could be found (2026-12-20);
+  robots.txt allows quote pages. A short User-Agent gets HTTP 403, hence the browser UA in `HEADERS`.
+  Cached an hour per ticker in memory, paced 1 s apart, 15 min cooldown after 403/429. Selectors all
+  live in `Parser::SELECTORS`: when Finviz redesigns, fix them there. Finviz nests layout tables, so
+  the ratings table is the innermost one with a "Rating Change" header; "EPS next Y" appears twice
+  (second becomes `:eps_next_y_growth`). Tests use `test/fixtures/finviz_quote.html`, a made-up
+  company in Finviz's structure; `RUN_INTEGRATION_TESTS=1` reads a live page.
 
 **When `SQA::Stock` asks for new bars** (`should_update?`): not under
 `lazy_update`, not without the source's API key, not when the newest stored bar

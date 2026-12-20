@@ -169,4 +169,43 @@ class FmpTest < Minitest::Test
     ENV["FMP_API_KEY"] = saved_env if saved_env
     SQA.instance_variable_set(:@fmp_api_key, prev)
   end
+  # -- statements -------------------------------------------------------------
+
+  def test_statement_passes_symbol_limit_and_period_to_its_path
+    seen = nil
+    probe = lambda do |path, **params|
+      seen = [path, params]
+      [{ "fiscalYear" => "2025", "revenue" => 1 }, "junk"]
+    end
+    rows = SQA::FMP.stub(:get_json, probe) { SQA::FMP.income_statement("AAPL", limit: 7) }
+
+    assert_equal ["/stable/income-statement", { symbol: "AAPL", limit: 7, period: "annual" }], seen
+    assert_equal [{ "fiscalYear" => "2025", "revenue" => 1 }], rows
+  end
+
+  def test_balance_sheet_and_cash_flow_use_their_own_paths
+    paths = []
+    probe = lambda do |path, **_params|
+      paths << path
+      nil
+    end
+    SQA::FMP.stub(:get_json, probe) do
+      assert_empty SQA::FMP.balance_sheet("AAPL")
+      assert_empty SQA::FMP.cash_flow("AAPL", period: "quarter")
+    end
+
+    assert_equal ["/stable/balance-sheet-statement", "/stable/cash-flow-statement"], paths
+  end
+
+  def test_statement_rejects_an_unknown_kind
+    assert_raises(KeyError) { SQA::FMP.statement(:nope, "AAPL") }
+  end
+
+  def test_treasury_rates_returns_the_rows
+    rows = SQA::FMP.stub(:get_json, ->(_path, **) { [{ "date" => "2026-12-18", "year10" => 4.98 }] }) do
+      SQA::FMP.treasury_rates
+    end
+
+    assert_equal 4.98, rows.first["year10"]
+  end
 end

@@ -1,8 +1,27 @@
 ## [Unreleased]
 
+### Added
+- `SQA::Finviz`, a reader for Finviz's public quote page
+  (`finviz.com/stock?t=TICKER&p=d`). `SQA::Finviz.quote(ticker)` returns a
+  `Finviz::Quote` with company name, sector, industry, country, cap and
+  exchange, description, about 80 snapshot figures as Finviz shows them
+  (short float and interest, insider and institutional ownership, analyst
+  recommendation and target price, forward P/E, EPS estimates, earnings
+  date, beta, ...; `Quote#number(key)` reads one as a Float), peers, ETFs
+  holding the stock, analyst rating changes, insider transactions and news
+  headlines. No key. Finviz has no free API, so this parses HTML
+  (`Finviz::Parser` names every selector it depends on) and raises
+  `ApiError` when the page layout is not one it knows. One request per
+  ticker an hour (`max_age:` overrides), at least a second between
+  requests, and a 15-minute pause after HTTP 403/429 (`RateLimitError`).
+  Adds a runtime dependency on `nokogiri`.
+
 ## [0.0.40] - 2026-12-20
 
 ### Added
+- `SQA::FMP` statement and rate endpoints for `sqa-fv`: `income_statement`,
+  `balance_sheet` and `cash_flow` (`statement(kind, ticker, limit:, period:)`,
+  annual by default, newest first), and `treasury_rates`.
 - `SQA::DataFrame::Alpaca`, a price source for Alpaca's Market Data API
   (`source: :alpaca`). The free Basic plan gives full-market daily bars
   back to 2016 up to the last close. Credentials come from
