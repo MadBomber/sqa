@@ -1090,10 +1090,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fmp-financial-modeling-prep-default" class="md-nav__link">
+  <a href="#alpaca-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FMP (Financial Modeling Prep) — default
+        Alpaca — default
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fmp-financial-modeling-prep-fallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FMP (Financial Modeling Prep) — fallback
       
     </span>
   </a>
@@ -1105,17 +1116,6 @@
     <span class="md-ellipsis">
       
         Yahoo Finance — fallback
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#alpaca" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Alpaca
       
     </span>
   </a>
@@ -3534,10 +3534,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#fmp-financial-modeling-prep-default" class="md-nav__link">
+  <a href="#alpaca-default" class="md-nav__link">
     <span class="md-ellipsis">
       
-        FMP (Financial Modeling Prep) — default
+        Alpaca — default
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fmp-financial-modeling-prep-fallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FMP (Financial Modeling Prep) — fallback
       
     </span>
   </a>
@@ -3549,17 +3560,6 @@
     <span class="md-ellipsis">
       
         Yahoo Finance — fallback
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#alpaca" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Alpaca
       
     </span>
   </a>
@@ -3766,7 +3766,7 @@
 - <code>ticker</code> - Stock symbol (e.g., 'AAPL', 'MSFT')
 - <code>name</code> - Company name
 - <code>exchange</code> - Exchange symbol (NASDAQ, NYSE, etc.)
-- <code>source</code> - Data source (<code>:fmp</code>, <code>:yahoo_finance</code>, <code>:alpha_vantage</code>, <code>:stooq</code>); <code>Data.new</code> defaults to <code>:alpha_vantage</code>, while <code>SQA::Stock</code> passes its own source (<code>:fmp</code> by default)
+- <code>source</code> - Data source (<code>:alpaca</code>, <code>:fmp</code>, <code>:yahoo_finance</code>, <code>:alpha_vantage</code>, <code>:stooq</code>); <code>Data.new</code> defaults to <code>:alpha_vantage</code>, while <code>SQA::Stock</code> passes its own source (<code>:alpaca</code> by default)
 - <code>indicators</code> - Technical indicators configuration hash
 - <code>overview</code> - Company overview data (from FMP and/or Alpha Vantage)</p>
 <p><strong>Key Features</strong>:
@@ -3776,7 +3776,7 @@
 - All attributes are read/write accessible</p>
 <h2 id="creating-dataframes">Creating DataFrames<a class="headerlink" href="#creating-dataframes" title="Permanent link">&para;</a></h2>
 <h3 id="from-data-sources">From Data Sources<a class="headerlink" href="#from-data-sources" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using the default source (FMP), with automatic fallback to Yahoo Finance, then Alpha Vantage</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Using the default source (Alpaca), with automatic fallback to FMP, Yahoo Finance, then Alpha Vantage</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Stock</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">ticker</span><span class="p">:</span><span class="w"> </span><span class="s1">'AAPL'</span><span class="p">)</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="o">.</span><span class="n">df</span><span class="w">  </span><span class="c1"># SQA::DataFrame instance</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
@@ -3961,37 +3961,16 @@ not to a JSON file. For your own use, <code>Data</code> round-trips through JSON
 </li>
 </ol>
 <h2 id="data-sources">Data Sources<a class="headerlink" href="#data-sources" title="Permanent link">&para;</a></h2>
-<p><code>SQA::Stock</code> defaults to <strong>FMP</strong> and automatically falls back to <strong>Yahoo
-Finance</strong>, then <strong>Alpha Vantage</strong>, if the FMP fetch fails (rate limit, missing key, network). Each
+<p><code>SQA::Stock</code> defaults to <strong>Alpaca</strong> and automatically falls back to <strong>FMP</strong>,
+then <strong>Yahoo Finance</strong>, then <strong>Alpha Vantage</strong>, if the Alpaca fetch fails (rate limit, missing key, network). Each
 adapter exposes the same <code>self.recent(ticker, full:, from_date:)</code> interface
 and returns an <code>SQA::DataFrame</code> sorted <strong>ascending</strong> (oldest-first) as TA-Lib
 requires.</p>
-<h3 id="fmp-financial-modeling-prep-default">FMP (Financial Modeling Prep) — default<a class="headerlink" href="#fmp-financial-modeling-prep-default" title="Permanent link">&para;</a></h3>
-<p><strong>Location</strong>: <code>lib/sqa/data_frame/fmp.rb</code> (class <code>SQA::DataFrame::Fmp</code>)</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Fmp</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
-</span></code></pre></div>
-<p><strong>Requirements / notes</strong>:
-- Environment variable: <code>FMP_API_KEY</code>
-- Free tier: ~250 requests/day, up to ~5 years of daily history
-- Chosen as the default because Alpha Vantage's free tier is only 25
-  requests/day (and its full history is now a premium-only feature)
-- No split/dividend-adjusted close; <code>:adj_close_price</code> is derived by
-  duplicating <code>:close_price</code></p>
-<h3 id="yahoo-finance-fallback">Yahoo Finance — fallback<a class="headerlink" href="#yahoo-finance-fallback" title="Permanent link">&para;</a></h3>
-<p><strong>Location</strong>: <code>lib/sqa/data_frame/yahoo_finance.rb</code> (class <code>SQA::DataFrame::YahooFinance</code>)</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">YahooFinance</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
-</span></code></pre></div>
-<p><strong>Features / notes</strong>:
-- No API key required — calls Yahoo's undocumented <code>chart</code> JSON API (the
-  same endpoints finance.yahoo.com uses), via a curl cookie/crumb handshake
-- Set <code>YF_COOKIE</code> / <code>YF_CRUMB</code> (from a real browser session) to bypass the
-  handshake if Yahoo IP-rate-limits the crumb endpoint (429)
-- Unofficial API, so it can break if Yahoo changes their site</p>
-<h3 id="alpaca">Alpaca<a class="headerlink" href="#alpaca" title="Permanent link">&para;</a></h3>
+<h3 id="alpaca-default">Alpaca — default<a class="headerlink" href="#alpaca-default" title="Permanent link">&para;</a></h3>
 <p><strong>Location</strong>: <code>lib/sqa/data_frame/alpaca.rb</code> (class <code>SQA::DataFrame::Alpaca</code>)</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Alpaca</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Alpaca</span><span class="o">.</span><span class="n">recent_many</span><span class="p">(</span><span class="sx">%w[AAPL MSFT BRK-B]</span><span class="p">,</span><span class="w"> </span><span class="ss">from_date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># =&gt; { "AAPL" =&gt; #&lt;SQA::DataFrame&gt;, "MSFT" =&gt; ..., "BRK-B" =&gt; ... }</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Alpaca</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Alpaca</span><span class="o">.</span><span class="n">recent_many</span><span class="p">(</span><span class="sx">%w[AAPL MSFT BRK-B]</span><span class="p">,</span><span class="w"> </span><span class="ss">from_date</span><span class="p">:</span><span class="w"> </span><span class="no">Date</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># =&gt; { "AAPL" =&gt; #&lt;SQA::DataFrame&gt;, "MSFT" =&gt; ..., "BRK-B" =&gt; ... }</span>
 </span></code></pre></div>
 <p><strong>Requirements / notes</strong>:
 - Environment variables: <code>APCA_API_KEY_ID</code> and <code>APCA_API_SECRET_KEY</code> (free Basic plan)
@@ -4005,6 +3984,27 @@ requires.</p>
   back as <code>BRK-B</code>
 - HTTP 429 raises <code>RateLimitError</code>; other refusals raise <code>ApiError</code> with
   Alpaca's message</p>
+<h3 id="fmp-financial-modeling-prep-fallback">FMP (Financial Modeling Prep) — fallback<a class="headerlink" href="#fmp-financial-modeling-prep-fallback" title="Permanent link">&para;</a></h3>
+<p><strong>Location</strong>: <code>lib/sqa/data_frame/fmp.rb</code> (class <code>SQA::DataFrame::Fmp</code>)</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">Fmp</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
+</span></code></pre></div>
+<p><strong>Requirements / notes</strong>:
+- Environment variable: <code>FMP_API_KEY</code>
+- Free tier: ~250 requests/day, up to ~5 years of daily history
+- The default until Alpaca replaced it; now the first fallback. Its free
+  plan refuses many symbols (HTTP 402)
+- No split/dividend-adjusted close; <code>:adj_close_price</code> is derived by
+  duplicating <code>:close_price</code></p>
+<h3 id="yahoo-finance-fallback">Yahoo Finance — fallback<a class="headerlink" href="#yahoo-finance-fallback" title="Permanent link">&para;</a></h3>
+<p><strong>Location</strong>: <code>lib/sqa/data_frame/yahoo_finance.rb</code> (class <code>SQA::DataFrame::YahooFinance</code>)</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">YahooFinance</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
+</span></code></pre></div>
+<p><strong>Features / notes</strong>:
+- No API key required — calls Yahoo's undocumented <code>chart</code> JSON API (the
+  same endpoints finance.yahoo.com uses), via a curl cookie/crumb handshake
+- Set <code>YF_COOKIE</code> / <code>YF_CRUMB</code> (from a real browser session) to bypass the
+  handshake if Yahoo IP-rate-limits the crumb endpoint (429)
+- Unofficial API, so it can break if Yahoo changes their site</p>
 <h3 id="alpha-vantage">Alpha Vantage<a class="headerlink" href="#alpha-vantage" title="Permanent link">&para;</a></h3>
 <p><strong>Location</strong>: <code>lib/sqa/data_frame/alpha_vantage.rb</code></p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">::</span><span class="no">AlphaVantage</span><span class="o">.</span><span class="n">recent</span><span class="p">(</span><span class="s1">'AAPL'</span><span class="p">,</span><span class="w"> </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>

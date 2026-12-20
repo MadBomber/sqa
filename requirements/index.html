@@ -3059,7 +3059,7 @@ valuations). Legacy CSV/JSON files are brought in by <code>SQA::Store::Importer<
 <blockquote>
 <p><strong>Status:</strong> the scraper is gone. <code>SQA::DataFrame::YahooFinance</code> now calls
 Yahoo's undocumented <code>chart</code> JSON API (cookie/crumb handshake) and serves as
-the fallback behind the default FMP source.</p>
+a fallback behind the default Alpaca source and FMP.</p>
 </blockquote>
 <h2 id="extract-indicators">Extract Indicators<a class="headerlink" href="#extract-indicators" title="Permanent link">&para;</a></h2>
 <p>After sleeping on it, I think the original plan with the fin_tech gem is a better idea for how to package the indicators.  I'm going to keep the name FinTech for now while I think of something better.  These are indicators; but I want them to be class-level methods with established contracts in their API.</p>

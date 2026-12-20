@@ -4034,7 +4034,7 @@
 <p><strong>Returns:</strong> <code>String</code>
 <strong>Raises:</strong> <code>SQA::ConfigurationError</code> if not set</p>
 <h4 id="sqafmp_api_key"><code>SQA.fmp_api_key</code><a class="headerlink" href="#sqafmp_api_key" title="Permanent link">&para;</a></h4>
-<p>Returns the Financial Modeling Prep API key from the <code>FMP_API_KEY</code> environment variable (needed by the default <code>:fmp</code> price source and by <code>SQA::FMP</code>). <code>SQA.fmp_api_key = key</code> sets it programmatically.</p>
+<p>Returns the Financial Modeling Prep API key from the <code>FMP_API_KEY</code> environment variable (needed by the <code>:fmp</code> price source, the first fallback, and by <code>SQA::FMP</code>). <code>SQA.fmp_api_key = key</code> sets it programmatically.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">.</span><span class="n">fmp_api_key</span>
 </span></code></pre></div>
 <p><strong>Returns:</strong> <code>String</code>

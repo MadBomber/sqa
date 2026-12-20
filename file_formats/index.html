@@ -3334,7 +3334,7 @@ imported:</p>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">df</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">DataFrame</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="ss">source</span><span class="p">:</span><span class="w"> </span><span class="s1">'aapl_export.csv'</span><span class="p">)</span>
 </span></code></pre></div>
 <p><strong>Notes:</strong>
-- Data is automatically fetched from FMP (default), with Yahoo Finance and then Alpha Vantage as fallbacks, on first load
+- Data is automatically fetched from Alpaca (default), with FMP, Yahoo Finance and then Alpha Vantage as fallbacks, on first load
 - Later updates fetch only newer bars; the <code>(ticker, timestamp)</code> primary key absorbs any overlap
 - FMP has no adjusted close, so for FMP-sourced data <code>adj_close_price</code> equals <code>close_price</code>
 - Use <code>adj_close_price</code> for calculations that need to account for corporate actions</p>
