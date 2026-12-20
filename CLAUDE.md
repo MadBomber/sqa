@@ -70,7 +70,7 @@ sqa-console        # Launch IRB with SQA library loaded
 
 **Basic Flow:**
 1. Create `SQA::Stock` with ticker symbol
-2. Stock fetches data from FMP (default), falling back to Yahoo Finance, then Alpha Vantage
+2. Stock fetches data from Alpaca (default), falling back to FMP, Yahoo Finance, then Alpha Vantage
 3. Data stored in `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI` (from sqa-tai gem)
 5. Execute trading strategies to generate buy/sell/hold signals
@@ -178,24 +178,32 @@ sqa-console        # Launch IRB with SQA library loaded
 
 ### Key Design Patterns
 - **Plugin Architecture**: Strategies are pluggable modules
-- **Data Source Abstraction**: Multiple data providers (FMP, Yahoo Finance, Alpha Vantage) sharing a common `recent(ticker, full:, from_date:)` interface
+- **Data Source Abstraction**: Multiple data providers (Alpaca, FMP, Yahoo Finance, Alpha Vantage) sharing a common `recent(ticker, full:, from_date:)` interface
 - **Delegation Pattern**: DataFrame delegates unknown methods to its underlying `Table`
 - **Configuration Hierarchy** (via `myway_config`): bundled defaults < XDG user config < project config < environment variables < programmatic overrides
 
 ## Important Implementation Notes
 
 ### Data Sources
-`SQA::Stock`'s default source is `:fmp`; when the primary fresh fetch fails
-it tries `SQA::Stock::FALLBACK_SOURCES` in order (`:yahoo_finance`, then
-`:alpha_vantage`) and records whichever answered as the ticker's source. The
+`SQA::Stock`'s default source is `:alpaca` (a literal in `#initialize`; there
+is no DEFAULT_SOURCE constant because Stock is at Reek's constant limit); when
+the primary fresh fetch fails it tries `SQA::Stock::FALLBACK_SOURCES` in order
+(`:fmp`, `:yahoo_finance`, then `:alpha_vantage`) and records whichever answered as the ticker's source. The
 `stocks` row is written only once prices are stored, and a row without prices
 is treated as a new ticker. All adapters live in `lib/sqa/data_frame/` and expose
 `self.recent(ticker, full:, from_date:)`; plain daily-OHLCV sources with no
-adjusted close (`Fmp`, `Stooq`) `extend SQA::DataFrame::DailyPriceSource` for
+adjusted close (`Alpaca`, `Fmp`, `Stooq`) `extend SQA::DataFrame::DailyPriceSource` for
 a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 `.fetch_dataframe`).
-- **FMP (Financial Modeling Prep)** — default. `FMP_API_KEY` env var, ~250
-  req/day, ~5yr history. Note the class is `SQA::DataFrame::Fmp` (camelized
+- **Alpaca** — default (`source: :alpaca`). Without its keys a new ticker goes
+  straight to the fallbacks. Free Basic plan
+  (`APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`): SIP daily bars back to 2016,
+  each request ends 16 minutes ago (the free plan refuses the last 15),
+  split-adjusted. `Alpaca.recent_many` batches 100 tickers per request;
+  class shares go out as `BRK.B`, come back keyed `BRK-B`. 429 →
+  `RateLimitError`.
+- **FMP (Financial Modeling Prep)** — first fallback. `FMP_API_KEY` env var, ~250
+  req/day, ~5yr history, but the free plan refuses many symbols (HTTP 402). Note the class is `SQA::DataFrame::Fmp` (camelized
   from `:fmp`), distinct from the fundamentals client `SQA::FMP` in
   `lib/sqa/fmp.rb`.
 - **Yahoo Finance** — fallback, no key. Calls Yahoo's undocumented `chart`
@@ -207,12 +215,6 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 - **Alpha Vantage** — still supported (`AV_API_KEY`/`ALPHAVANTAGE_API_KEY`)
   but only 25 req/day; `full: true` is premium-only, so free keys fall back
   to compact (~100 trading days).
-- **Alpaca** — `source: :alpaca`, not in the fallback chain. Free Basic plan
-  (`APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`): SIP daily bars back to 2016,
-  each request ends 16 minutes ago (the free plan refuses the last 15),
-  split-adjusted. `Alpaca.recent_many` batches 100 tickers per request;
-  class shares go out as `BRK.B`, come back keyed `BRK-B`. 429 →
-  `RateLimitError`.
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
@@ -233,9 +235,9 @@ Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
   `config_file=` + `#from_file`; `#dump_file` writes it back out
 - Data directory: `~/sqa_data/` (default, configurable)
 - Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`), plus:
-  - `FMP_API_KEY` - FMP key (default price source)
+  - `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` - Alpaca keys (default price source)
+  - `FMP_API_KEY` - FMP key (first fallback; also `SQA::FMP` fundamentals)
   - `AV_API_KEY` or `ALPHAVANTAGE_API_KEY` - Alpha Vantage key (optional)
-  - `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` - Alpaca keys (optional)
   - Custom config via `SQA::Config.new(data_dir: '...')`
 
 ### DataFrame Implementation
@@ -371,11 +373,11 @@ lib/
     │   └── defaults.yml            # Bundled config schema + defaults
     ├── data_frame.rb               # DataFrame (wraps data_frame/table.rb, a pure-Ruby columnar table)
     ├── data_frame/
-    │   ├── alpaca.rb               # Alpaca Market Data adapter (batch-capable)
+    │   ├── alpaca.rb               # Alpaca Market Data adapter (default source, batch-capable)
     │   ├── alpha_vantage.rb        # Alpha Vantage data adapter
     │   ├── daily_price_source.rb   # Shared .recent template mixin (Fmp/Stooq)
     │   ├── data.rb                 # Stock metadata storage class (93 lines)
-    │   ├── fmp.rb                  # FMP price adapter (default source)
+    │   ├── fmp.rb                  # FMP price adapter (first fallback)
     │   ├── stooq.rb                # Stooq adapter (blocked by JS bot challenge)
     │   └── yahoo_finance.rb        # Yahoo Finance chart-JSON adapter (fallback)
     ├── errors.rb                   # Error classes
@@ -477,7 +479,7 @@ test/
 5. **API key format changed**: Use `AV_API_KEY` not `AV_API_KEYS` (singular)
 6. **Strategies need OpenStruct**: Pass data to strategies as OpenStruct with named fields
 7. **Two FMP classes**: `SQA::DataFrame::Fmp` (price history, camelized from `:fmp`) vs `SQA::FMP` (company fundamentals) — different files, different purposes
-8. **Default source is `:fmp`**: needs `FMP_API_KEY`; falls back to Yahoo Finance (no key), then Alpha Vantage, automatically on failure
+8. **Default source is `:alpaca`**: needs `APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`; falls back to FMP, Yahoo Finance (no key), then Alpha Vantage, automatically on failure
 
 ## Advanced Features Quick Reference
 

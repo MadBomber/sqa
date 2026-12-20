@@ -11,8 +11,8 @@
 # website uses, proven out in examples/09_dividend_quality_screener.rb.
 #
 # No API key and no official daily quota, which makes this a good fallback
-# for SQA::Stock when the default FMP source (lib/sqa/data_frame/fmp.rb)
-# fails or its ~250/day free-tier quota is exhausted. The tradeoff: it's an
+# for SQA::Stock when the default Alpaca source and the FMP fallback
+# (lib/sqa/data_frame/alpaca.rb, fmp.rb) fail or run out of quota. The tradeoff: it's an
 # unauthenticated scrape of Yahoo's internal API, so it can break if Yahoo
 # changes their site, and Yahoo does its own IP-based rate limiting on the
 # crumb endpoint (429 "Too Many Requests") if hit too often from one

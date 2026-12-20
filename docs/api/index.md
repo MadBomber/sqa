@@ -73,7 +73,7 @@ key = SQA.av_api_key
 
 #### `SQA.fmp_api_key`
 
-Returns the Financial Modeling Prep API key from the `FMP_API_KEY` environment variable (needed by the default `:fmp` price source and by `SQA::FMP`). `SQA.fmp_api_key = key` sets it programmatically.
+Returns the Financial Modeling Prep API key from the `FMP_API_KEY` environment variable (needed by the `:fmp` price source, the first fallback, and by `SQA::FMP`). `SQA.fmp_api_key = key` sets it programmatically.
 
 ```ruby
 key = SQA.fmp_api_key

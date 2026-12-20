@@ -221,7 +221,9 @@ lazy_update: false
 
 **Environment Variables:**
 ```bash
-export FMP_API_KEY="your_fmp_key"          # default price source
+export APCA_API_KEY_ID="your_key_id"       # Alpaca, the default price source
+export APCA_API_SECRET_KEY="your_secret"
+export FMP_API_KEY="your_fmp_key"          # optional fallback
 export AV_API_KEY="your_alpha_vantage_key" # optional
 export SQA_DATA_DIR="~/my_data"
 export SQA_DEBUG=true
@@ -261,7 +263,8 @@ SQA
 ├── DataFrame             # Time series data wrapper
 │   ├── Table             # Pure-Ruby columnar table
 │   ├── Data              # Stock metadata class
-│   ├── Fmp               # FMP adapter (default)
+│   ├── Alpaca            # Alpaca adapter (default)
+│   ├── Fmp               # FMP adapter (fallback)
 │   ├── YahooFinance      # Yahoo Finance adapter (fallback)
 │   ├── AlphaVantage      # Alpha Vantage adapter (fallback)
 │   └── Stooq             # Stooq adapter (currently unreachable)

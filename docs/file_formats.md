@@ -167,7 +167,7 @@ df = SQA::DataFrame.load(source: 'aapl_export.csv')
 ```
 
 **Notes:**
-- Data is automatically fetched from FMP (default), with Yahoo Finance and then Alpha Vantage as fallbacks, on first load
+- Data is automatically fetched from Alpaca (default), with FMP, Yahoo Finance and then Alpha Vantage as fallbacks, on first load
 - Later updates fetch only newer bars; the `(ticker, timestamp)` primary key absorbs any overlap
 - FMP has no adjusted close, so for FMP-sourced data `adj_close_price` equals `close_price`
 - Use `adj_close_price` for calculations that need to account for corporate actions

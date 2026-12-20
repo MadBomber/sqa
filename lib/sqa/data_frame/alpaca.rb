@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 #
-# Alpaca Markets price-history adapter (Market Data API v2, daily bars).
+# Alpaca Markets price-history adapter (Market Data API v2, daily bars), and
+# SQA::Stock's default price source.
 #
 # Alpaca's free Basic plan serves full-market (SIP) history back to 2016 as
 # long as a request ends at least 15 minutes in the past, so daily bars up to

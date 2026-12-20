@@ -24,6 +24,15 @@
     `RateLimitError` (an `ApiError`) at once, so `SQA::Stock` uses its
     stored bars or moves to the next source.
 
+### Changed
+- `SQA::Stock`'s default source is now `:alpaca` instead of `:fmp`, and
+  `FALLBACK_SOURCES` is `%i[fmp yahoo_finance alpha_vantage]`: a new ticker
+  is downloaded from Alpaca, then FMP, Yahoo Finance and Alpha Vantage in
+  turn. Without Alpaca keys the download moves straight on to FMP.
+  Existing tickers are updated from the source passed to `.new` (now
+  Alpaca by default); without Alpaca keys pass `source: :fmp` to keep
+  updating from FMP. `FALLBACK_SOURCE` (deprecated) is now `:fmp`.
+
 ### Fixed
 - `SQA::Stock`: when a new ticker's requested source failed and the Yahoo
   fallback succeeded, the ticker was still recorded under the failed
