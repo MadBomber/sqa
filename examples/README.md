@@ -466,6 +466,27 @@ one after another, with no clearing or centering.
 bundle exec ruby examples/17_maintenance_mode.rb
 ```
 
+### 18. Named Screens (`18_named_screens.rb`)
+
+Runs the stock screens saved by name in `screens.yml`
+(`~/.config/sqa/screens.yml`, or `$XDG_CONFIG_HOME/sqa/`) through
+`SQA::Screener.named` and shows how each one works: its description, its SQL
+condition and ordering, the columns the screener computes for it (prices and
+TA-Lib indicators named in the condition), and the tickers in your market
+store that match, with those columns. `all` runs every screen and ends with a
+summary of matches and times. With no arguments it prints its usage.
+
+It reads your configured `sqa.db` and never writes to it, so it needs no
+network and no API key; the screens file must exist (see the "Saved screens"
+section of `docs/advanced/screener.md` for its format).
+
+```bash
+bundle exec ruby examples/18_named_screens.rb --list
+bundle exec ruby examples/18_named_screens.rb all
+bundle exec ruby examples/18_named_screens.rb golden_cross top_gainers --rows 10
+bundle exec ruby examples/18_named_screens.rb oversold --as-of 2026-12-01
+```
+
 ---
 
 ## Running All Examples
