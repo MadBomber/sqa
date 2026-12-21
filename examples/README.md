@@ -344,6 +344,109 @@ bundle exec ruby examples/10_strategy_lab.rb AAPL     # bars from the example da
 
 ---
 
+### 11. WallStreetZen (`11_wall_street_zen.rb`)
+
+**Everything `SQA::WallStreetZen` can find out about one stock**
+
+Reads wallstreetzen.com's public pages for a ticker (no API key) and prints
+each part:
+
+- Company, Zen Rating and its component grades, scores against the industry
+- Valuation: price against WallStreetZen's fair value, P/E, P/B, P/S, PEG against industry and market
+- 64 days of prices with fair value; quarterly and yearly fundamentals
+- The site's pass/fail checks behind the Zen Score
+- Analyst consensus, every analyst rating (the newest few are locked for signed-out readers), and the track records (rank, win rate, average return, Sharpe) of the analysts behind them
+- Consensus EPS and revenue forecasts, with growth against industry and market
+- Ownership split, top shareholders and a year of insider trades
+- Dividends, earnings, yearly revenue history, company statistics, news, industry peers, and the site-wide analyst ranking
+
+**Run it:**
+```bash
+bundle exec ruby examples/11_wall_street_zen.rb NVDA
+bundle exec ruby examples/11_wall_street_zen.rb BRK.B --rows 0      # every row of the long tables
+bundle exec ruby examples/11_wall_street_zen.rb AAPL --analysts 10  # more track records
+bundle exec ruby examples/11_wall_street_zen.rb KO --raw > ko.json  # every page's full data as JSON
+bundle exec ruby examples/11_wall_street_zen.rb --help
+```
+
+About 15 requests a second apart, so a run takes 15-20 seconds. Needs network
+access. WallStreetZen's fair value and Zen Rating are its own models, and
+analyst ratings are opinions: not investment advice.
+
+---
+
+### Data source demos (12-16)
+
+Examples 11 through 16 each show everything one of SQA's data sources can
+find out about a ticker given on the command line. Each prints a usage
+statement with no arguments or `-h`/`--help`, takes `--rows N` (rows in long
+tables; `0` for all), runs straight from the checkout, and reports a source
+that fails or refuses instead of stopping. They share `support/demo_app.rb`
+(command line and formatting) and, for the price sources,
+`support/price_report.rb`. They call the sources directly, so none of them
+writes to `sqa.db`.
+
+| Example | Source | Needs |
+|---------|--------|-------|
+| `11_wall_street_zen.rb` | `SQA::WallStreetZen` | nothing |
+| `12_finviz.rb` | `SQA::Finviz` | nothing |
+| `13_fmp.rb` | `SQA::FMP` (fundamentals) | `FMP_API_KEY` |
+| `14_alpaca_prices.rb` | `SQA::DataFrame::Alpaca` | `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` |
+| `15_fmp_prices.rb` | `SQA::DataFrame::Fmp` | `FMP_API_KEY` |
+| `16_yahoo_prices.rb` | `SQA::DataFrame::YahooFinance` | nothing (rate-limited) |
+
+#### 12. Finviz (`12_finviz.rb`)
+
+One request to Finviz's quote page: company, sector, industry, country, size
+and description; all ~84 snapshot figures grouped into valuation, income and
+margins, EPS and growth, dividend, balance sheet, ownership and short
+interest, performance, technicals, trading and analysts; analyst rating
+changes; insider transactions with their SEC filing links; news; peers; and
+the ETFs that hold the stock.
+
+```bash
+bundle exec ruby examples/12_finviz.rb AAPL
+```
+
+#### 13. Financial Modeling Prep fundamentals (`13_fmp.rb`)
+
+The company profile, trailing-twelve-month ratios, key executives, dividend
+history, the income statement, balance sheet and cash-flow statement (every
+field, one column per year), the US Treasury yield curve, and the overview
+Hash `SQA::Stock` stores. Spends 10 of the free plan's ~250 daily calls.
+
+```bash
+bundle exec ruby examples/13_fmp.rb AAPL
+bundle exec ruby examples/13_fmp.rb KO --years 3 --quarterly   # quarters may need a paid plan
+```
+
+#### 14-16. Daily prices from Alpaca, FMP and Yahoo Finance
+
+Each fetches the ticker's whole daily history from one source and reports it
+with `support/price_report.rb`: span, latest bars, returns from a week to ten
+years, 52-week and all-time ranges, volume, volatility, the largest drawdown,
+the biggest daily moves, and tables by year and by month. Each adds what only
+its source gives:
+
+- `14_alpaca_prices.rb`: history from 2016 (SIP feed, split-adjusted), fetched
+  with SPY (or `--benchmark SYMBOL`) in one `recent_many` batch request, for
+  beta, correlation and returns side by side.
+- `15_fmp_prices.rb`: about five years of bars in one call (close only, no
+  dividend adjustment).
+- `16_yahoo_prices.rb`: history back to the first trading day, plus what
+  Yahoo's adjusted close adds: every ex-dividend date with the dividend's
+  size, and the total return with dividends against the price return. Yahoo
+  rate-limits hard; after HTTP 429 wait 15 minutes, or set `YF_COOKIE` and
+  `YF_CRUMB`.
+
+```bash
+bundle exec ruby examples/14_alpaca_prices.rb AAPL --benchmark QQQ
+bundle exec ruby examples/15_fmp_prices.rb MSFT
+bundle exec ruby examples/16_yahoo_prices.rb KO --rows 0
+```
+
+---
+
 ## Running All Examples
 
 To run all examples in sequence:
