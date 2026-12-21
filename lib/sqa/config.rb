@@ -68,6 +68,9 @@ module SQA
   #   @return [Boolean] Skip API updates if cached data exists
   # @!attribute [rw] price_recheck_minutes
   #   @return [Integer] Minutes before re-asking a price source about a ticker (default: 30; 0 disables)
+  # @!attribute [rw] screens_file
+  #   @return [String, nil] Named screens file for SQA::Screener.named (env SQA_SCREENS_FILE;
+  #     nil means screens.yml in SQA's XDG config directory)
   #
   class Config < MywayConfig::Base
     config_name :sqa
@@ -89,7 +92,8 @@ module SQA
                 :verbose,
                 :plotting_library,
                 :lazy_update,
-                :price_recheck_minutes
+                :price_recheck_minutes,
+                :screens_file
 
     # Legacy/short config keys accepted for backward compatibility, mapped to
     # their canonical attribute names. Applies to both Hash construction and
@@ -124,7 +128,8 @@ module SQA
       price_recheck_minutes: ->(value) { value.nil? ? value : Integer(value) },
       log_level:        SYMBOL_COERCION,
       plotting_library: SYMBOL_COERCION,
-      data_dir:         HOME_COERCION
+      data_dir:         HOME_COERCION,
+      screens_file:     HOME_COERCION
     )
 
     ########################################################

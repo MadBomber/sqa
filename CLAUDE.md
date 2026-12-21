@@ -263,7 +263,9 @@ Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
 - Explicit config file (any of YAML/TOML/JSON) still loadable via
   `config_file=` + `#from_file`; `#dump_file` writes it back out
 - Data directory: `~/sqa_data/` (default, configurable)
-- Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`), plus:
+- Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`; `SQA_SCREENS_FILE`
+  is the `screens_file` setting, the named screens file `SQA::Screener.named`
+  reads, nil meaning `screens.yml` in the XDG config dir), plus:
   - `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` - Alpaca keys (default price source)
   - `FMP_API_KEY` - FMP key (first fallback; also `SQA::FMP` fundamentals)
   - `AV_API_KEY` or `ALPHAVANTAGE_API_KEY` - Alpha Vantage key (optional)

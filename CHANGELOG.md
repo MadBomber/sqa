@@ -22,6 +22,10 @@
   `SQA::Screener::Library` reads the file (`#names`, `#fetch` returning a
   `Screen`), raising `ArgumentError` on a missing file or an unknown key and
   `KeyError` on an unknown name.
+- `SQA.config.screens_file` (`SQA_SCREENS_FILE`, or `screens_file:` in
+  `sqa.yml`; a leading `~` is expanded) points `SQA::Screener.named` and
+  `SQA::Screener::Library` at a screens file outside the XDG config
+  directory. Unset by default, which keeps `screens.yml` there.
 - `SQA::Store::Market#prices` takes `limit:`, keeping only the newest rows
   (still returned oldest first).
 - `SQA::Finviz`, a reader for Finviz's public quote page

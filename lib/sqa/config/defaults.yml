@@ -36,6 +36,11 @@ defaults:
   # already checked. Stops repeated calls (and separate programs sharing
   # sqa.db) from re-asking for a bar that is not published yet. 0 disables.
   price_recheck_minutes: 30
+  # The YAML file of named stock screens SQA::Screener.named reads. Empty
+  # means screens.yml in SQA's XDG config directory
+  # ($XDG_CONFIG_HOME/sqa/screens.yml, else ~/.config/sqa/screens.yml).
+  # Set SQA_SCREENS_FILE to point elsewhere.
+  screens_file:
 
 development:
 

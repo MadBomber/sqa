@@ -108,7 +108,15 @@ their period to settle, so 500 bars covers a 200-day EMA with room to spare.
 Screens used again and again can be kept by name in a YAML file,
 `screens.yml` in SQA's config directory: `$XDG_CONFIG_HOME/sqa/screens.yml`
 when `XDG_CONFIG_HOME` is set, otherwise `~/.config/sqa/screens.yml` (beside
-`sqa.yml`). Each top-level key names a screen. Its value holds a
+`sqa.yml`). To keep it somewhere else, set the `SQA_SCREENS_FILE`
+environment variable, or `screens_file:` in `sqa.yml` (a leading `~` is
+expanded):
+
+```bash
+export SQA_SCREENS_FILE=~/trading/screens.yml
+```
+
+Each top-level key names a screen. Its value holds a
 `description` and any of the screener's keywords: `where`, `order`, `limit`,
 `columns`.
 

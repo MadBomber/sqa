@@ -111,8 +111,34 @@ class ScreenerLibraryTest < Minitest::Test
     assert_empty library('').names
   end
 
+  def default_path(env = {}, configured: nil) = SQA::Screener::Library.default_path(env, configured:).to_s
+
   def test_default_path_follows_xdg
-    assert_equal '/xdg/sqa/screens.yml', SQA::Screener::Library.default_path('XDG_CONFIG_HOME' => '/xdg').to_s
-    assert_equal File.join(Dir.home, '.config/sqa/screens.yml'), SQA::Screener::Library.default_path({}).to_s
+    assert_equal '/xdg/sqa/screens.yml', default_path({ 'XDG_CONFIG_HOME' => '/xdg' })
+    assert_equal File.join(Dir.home, '.config/sqa/screens.yml'), default_path
+  end
+
+  def test_configured_screens_file_wins
+    assert_equal '/mine/screens.yml', default_path({ 'XDG_CONFIG_HOME' => '/xdg' }, configured: '/mine/screens.yml')
+    assert_equal File.join(Dir.home, 'my.yml'), default_path(configured: '~/my.yml')
+  end
+
+  def test_empty_configured_screens_file_falls_back
+    assert_equal '/xdg/sqa/screens.yml', default_path({ 'XDG_CONFIG_HOME' => '/xdg' }, configured: '')
+  end
+
+  def test_sqa_screens_file_env_sets_the_config
+    saved = ENV.fetch('SQA_SCREENS_FILE', nil)
+    ENV['SQA_SCREENS_FILE'] = '~/from_env.yml'
+
+    assert_equal File.join(Dir.home, 'from_env.yml'), SQA::Config.new.screens_file
+  ensure
+    saved ? ENV['SQA_SCREENS_FILE'] = saved : ENV.delete('SQA_SCREENS_FILE')
+  end
+
+  def test_screens_file_is_unset_by_default
+    skip 'SQA_SCREENS_FILE is set in this environment' if ENV.key?('SQA_SCREENS_FILE')
+
+    assert_nil SQA::Config.new.screens_file
   end
 end

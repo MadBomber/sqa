@@ -42,13 +42,18 @@ module SQA
       # @return [Hash{String => Screen}] the screens, by name
       attr_reader :screens
 
-      # `$XDG_CONFIG_HOME/sqa/screens.yml` when XDG_CONFIG_HOME is set,
-      # otherwise `~/.config/sqa/screens.yml`: where SQA's own `sqa.yml` is
-      # looked for.
+      # The screens file SQA is configured to use: `SQA.config.screens_file`
+      # (the SQA_SCREENS_FILE environment variable, or `screens_file:` in
+      # sqa.yml) when set; otherwise `$XDG_CONFIG_HOME/sqa/screens.yml` when
+      # XDG_CONFIG_HOME is set, else `~/.config/sqa/screens.yml`: where SQA's
+      # own `sqa.yml` is looked for.
       #
       # @param env [Hash] the environment to read XDG_CONFIG_HOME from
+      # @param configured [String, nil] the configured screens file
       # @return [Pathname]
-      def self.default_path(env = ENV)
+      def self.default_path(env = ENV, configured: SQA.config&.screens_file)
+        return Pathname.new(configured.to_s).expand_path unless configured.to_s.empty?
+
         home = env['XDG_CONFIG_HOME'].to_s
         base = home.empty? ? File.join(Dir.home, '.config') : home
         Pathname.new(base).join('sqa', FILENAME)
