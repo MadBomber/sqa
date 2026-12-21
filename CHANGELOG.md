@@ -1,6 +1,22 @@
 ## [Unreleased]
 
 ### Added
+- `SQA::Refresh` brings daily prices in the market store up to date and
+  prints nothing: `run` returns (and yields) one `SQA::Refresh::Outcome` per
+  ticker. By default stale tickers are fetched from Alpaca in batches (one
+  `.recent_many` call per newest-stored date, up to 100 tickers a request);
+  `SQA::Refresh::Rotating` deals tickers one at a time to the sources in
+  turn (`sources:`), dropping a source after a rate limit or used-up quota
+  (`on_drop:` hears about it). Tickers already holding the last completed
+  session are skipped; tickers with no prices are downloaded in full.
+  `tickers:` defaults to every stored stock. Moved here from `sqa-cli`'s
+  `sqa refresh`, so other programs (sqa-advisor) can refresh the store too.
+- `SQA::Correlation`: Pearson correlation of daily close-to-close returns
+  read from the market store, on the dates both tickers traded.
+  `.between(a, b, days:)` compares two tickers; `.against(ticker, tickers:, days:)`
+  compares one with every other stored stock (or those named), least
+  correlated first, leaving out any that share fewer than 80% of the `days`
+  (default 120).
 - `SQA::Screener`, a stock screener over the market store.
   `SQA::Screener.run('rsi_14 < 30 AND close > sma_200', order: 'rsi_14')`
   returns one Hash per ticker whose latest bar meets the condition. The
