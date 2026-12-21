@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.0.41] - 2026-12-21
+
 ### Added
 - `SQA::Refresh` brings daily prices in the market store up to date and
   prints nothing: `run` returns (and yields) one `SQA::Refresh::Outcome` per
