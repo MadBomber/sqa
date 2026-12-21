@@ -1905,6 +1905,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Saved screens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saving-a-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saving a screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2953,6 +2970,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Saved screens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saving-a-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saving a screen
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3235,9 +3269,37 @@ file order, and <code>#fetch(name)</code> returns a <code>Screen</code> with its
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">library</span><span class="o">.</span><span class="n">names</span><span class="w">                          </span><span class="c1"># =&gt; ["top_gainers", "top_losers", ...]</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">library</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="ss">:golden_cross</span><span class="p">)</span><span class="o">.</span><span class="n">description</span>
 </span></code></pre></div>
-<p>A missing file, a screen that is not a mapping, or a key other than those five
-raises <code>ArgumentError</code>. An unknown name raises <code>KeyError</code>, listing the names
+<p>A missing file, a file that is not valid YAML, a screen that is not a
+mapping, or a key other than those five raises <code>ArgumentError</code>.
+An unknown name raises <code>KeyError</code>, listing the names
 the file has.</p>
+<h3 id="saving-a-screen">Saving a screen<a class="headerlink" href="#saving-a-screen" title="Permanent link">&para;</a></h3>
+<p><code>SQA::Screener#save</code> adds a screener to the screens file under a name, so
+<code>named</code> can run it again. It saves the condition, order, limit and the
+columns asked for with <code>columns:</code>; the universe (<code>tickers:</code>, <code>as_of:</code>, ...)
+is not part of a screen.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s1">'rsi_14 &lt; 35 AND close &gt; sma_50'</span><span class="p">,</span><span class="w"> </span><span class="ss">order</span><span class="p">:</span><span class="w"> </span><span class="s1">'rsi_14'</span><span class="p">,</span><span class="w"> </span><span class="ss">limit</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="ss">columns</span><span class="p">:</span><span class="w"> </span><span class="s1">'macd_hist'</span><span class="p">)</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">             </span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="ss">:dip_in_uptrend</span><span class="p">,</span><span class="w"> </span><span class="ss">description</span><span class="p">:</span><span class="w"> </span><span class="s1">'RSI under 35 above the 50-day SMA'</span><span class="p">)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="ss">:dip_in_uptrend</span><span class="p">)</span><span class="o">.</span><span class="n">run</span>
+</span></code></pre></div>
+<p>The screen is written to SQA's configured screens file (<code>path:</code> picks
+another) as YAML text added at the end of the file, so its comments, layout
+and other screens are kept as they are:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">dip_in_uptrend</span><span class="p">:</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RSI under 35 above the 50-day SMA</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">where</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rsi_14 &lt; 35 AND close &gt; sma_50</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">order</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rsi_14</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="nt">limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nt">columns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">macd_hist</span>
+</span></code></pre></div>
+<p>A name already in the file is refused unless <code>replace: true</code> is given; then
+only that screen's lines (its name and the indented lines under it) are
+swapped for the new ones. A name is letters, digits, <code>_</code> and <code>-</code>. A missing
+file, and its directory, are created. The new text is checked by loading it
+as a screens file before it replaces the old one, so a failed save leaves the
+file as it was. <code>#to_screen(name, description:)</code> returns the <code>Screen</code> that
+<code>save</code> would write.</p>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Every bare name in <code>where:</code>, <code>order:</code> and <code>columns:</code> is parsed into a
