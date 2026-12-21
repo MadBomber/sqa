@@ -90,7 +90,7 @@ puts "Max Drawdown: #{(results.max_drawdown * 100).round(2)}%"
 ## Core Features
 
 ### Data Management
-- **Multiple Data Sources**: FMP (default), Yahoo Finance and Alpha Vantage (automatic fallbacks), legacy CSV imports
+- **Multiple Data Sources**: Alpaca (default), FMP, Yahoo Finance and Alpha Vantage (automatic fallbacks), legacy CSV imports
 - **SQLite Persistence**: Prices and metadata in `sqa.db`, portfolios in `portfolio.db`
 - **Pure-Ruby DataFrames**: Column-oriented time series data manipulation
 - **Automatic Updates**: Only bars newer than the stored ones are fetched

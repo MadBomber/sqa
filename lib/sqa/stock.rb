@@ -14,14 +14,16 @@
 class SQA::Stock
   extend Forwardable
 
-  # Sources tried, in order, after the requested :source when a fresh
-  # (uncached) fetch fails; the requested source is never tried twice.
-  # :fmp (~250 requests/day, up to ~5 years of history) is the default
-  # source. Yahoo Finance's unofficial API (no key, no official quota, but
-  # liable to IP-based rate limiting) comes next. Alpha Vantage is last: its
-  # free tier is 25 requests/day and ~100 trading days of history, which is
-  # still enough for most indicators when nothing else answers.
-  FALLBACK_SOURCES = %i[yahoo_finance alpha_vantage].freeze
+  # Sources tried, in order, after the requested :source (:alpaca unless
+  # .new is given another) when a fresh (uncached) fetch fails; the
+  # requested source is never tried twice.
+  # FMP (~250 requests/day, up to ~5 years of history, but its free plan
+  # refuses many symbols) comes first. Yahoo Finance's unofficial API (no
+  # key, no official quota, but liable to IP-based rate limiting) is next.
+  # Alpha Vantage is last: its free tier is 25 requests/day and ~100 trading
+  # days of history, which is still enough for most indicators when nothing
+  # else answers.
+  FALLBACK_SOURCES = %i[fmp yahoo_finance alpha_vantage].freeze
 
   # @deprecated Use FALLBACK_SOURCES; kept for code that reads the first fallback.
   FALLBACK_SOURCE = FALLBACK_SOURCES.first
@@ -37,7 +39,7 @@ class SQA::Stock
                               exchange fiscal_year_end industry latest_quarter name sector symbol].freeze
 
   # Data sources accepted by .new, each naming an SQA::DataFrame adapter.
-  SOURCES = %i[alpha_vantage fmp stooq yahoo_finance].freeze
+  SOURCES = %i[alpaca alpha_vantage fmp stooq yahoo_finance].freeze
 
   # Default Alpha Vantage API URL
   # @return [String] The base URL for Alpha Vantage API
@@ -233,17 +235,25 @@ class SQA::Stock
       !current?(now) && !checked_recently?(now)
     end
 
-    # Whether the source needs an API key that is not configured. Yahoo
+    # Whether the source needs a credential that is not configured. Yahoo
     # Finance needs none.
     #
     # @return [Boolean]
     def missing_api_key?
-      return false unless %i[alpha_vantage fmp].include?(@source)
-
-      @source == :alpha_vantage ? SQA.av_api_key : SQA.fmp_api_key
+      credential_readers.each { |reader| SQA.public_send(reader) }
       false
     rescue SQA::ConfigurationError
       true
+    end
+
+    # The SQA readers of this stock's source's credentials; each raises
+    # SQA::ConfigurationError when its environment variable is unset.
+    #
+    # @return [Array<Symbol>] empty for a source that needs none
+    def credential_readers
+      { alpaca:        %i[alpaca_key_id alpaca_secret_key],
+        alpha_vantage: %i[av_api_key],
+        fmp:           %i[fmp_api_key] }.fetch(@source, [])
     end
 
     # Whether the newest stored bar is the last completed trading session's
@@ -292,8 +302,10 @@ class SQA::Stock
   # Creates a new Stock instance and loads or fetches its data.
   #
   # @param ticker [String] The stock ticker symbol (e.g., 'AAPL', 'MSFT')
-  # @param source [Symbol, String] The data source to use, one of SOURCES (:fmp, :yahoo_finance, or
-  #   :alpha_vantage; :stooq also exists but stooq.com now requires solving
+  # @param source [Symbol, String] The data source to use, one of SOURCES (:alpaca, the
+  #   default: Alpaca's free Basic plan serves full-market daily bars back to
+  #   2016, and without Alpaca keys a new ticker moves straight on to
+  #   FALLBACK_SOURCES; :fmp, :yahoo_finance or :alpha_vantage; :stooq also exists but stooq.com now requires solving
   #   a JavaScript proof-of-work challenge, so it no longer works from a
   #   plain HTTP client)
   # @raise [SQA::BadParameterError] If source is not one of SOURCES
@@ -309,7 +321,7 @@ class SQA::Stock
   # @param store [SQA::Store::Market, nil] Persistence layer; defaults to the
   #   configured `sqa.db`. Injectable so a Stock can be tested against a
   #   throwaway database.
-  def initialize(ticker:, source: :fmp, store: nil)
+  def initialize(ticker:, source: :alpaca, store: nil)
     @ticker = ticker.downcase
     @source = self.class.validate_source!(source)
     @store  = store
@@ -525,8 +537,7 @@ class SQA::Stock
   end
 
   # Fetches the full price history from @klass (the requested :source),
-  # falling back to FALLBACK_SOURCE if that fails and it isn't already the
-  # source in use. One source's failure (rate limit, missing key, network)
+  # then each of FALLBACK_SOURCES in turn, skipping the one already tried. One source's failure (rate limit, missing key, network)
   # doesn't necessarily mean the other's will too.
   #
   # @return [SQA::DataFrame]

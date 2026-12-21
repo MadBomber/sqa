@@ -66,11 +66,13 @@ sqa-console        # Launch IRB with SQA library loaded
 - **SQA::PatternMatcher**: Pattern similarity search with forecasting (567 lines)
 - **SQA::Lab**: Strategy research workflow that validates a backtest (`lib/sqa/lab/`, tests in `test/lab/`). Entry point `SQA::Lab.evaluate(bars, signal:, current:, rows:, cols:)` returns an `Evaluation` with `verdict` / `checks` / `to_markdown`. Signals are causal, UNSHIFTED target weights per bar (the engine applies the next-open lag — never lag a signal yourself); the per-side fee never defaults to 0. Separate from the share-based `SQA::Backtest`, which fills on the signal bar's close. See `docs/advanced/strategy-lab.md`.
 
+- **SQA::Screener**: Stock screener (`lib/sqa/screener.rb` + `lib/sqa/screener/`, tests in `test/screener_test.rb`). `SQA::Screener.run(where, order:, limit:, columns:, tickers:, as_of:, bars:, stale:, store:)` returns one Hash per ticker whose latest bar meets an SQLite condition. Bare names in the condition are prices or TA-Lib indicators parsed by `Column` (`<function>[_<option>...][_<output>][_<series>][_prev[N]]`); `Call` builds each TA-Lib run from `SQA::TAI::Native.function_info` (no per-indicator code), `Bars` memoizes calls per ticker, `Expression` finds names (a name followed by `(` is an SQL function), `Universe` picks tickers/bars, `Library` reads named screens from `screens.yml` in the XDG config dir (`SQA::Screener.named(name, **overrides)`; `Screener#save(name, description:, replace:)` writes one through `ScreensFile`, which appends or swaps only that screen's lines as text so the hand-edited file keeps its comments; the user keeps 50 in `~/.config/sqa/screens.yml`). Rows are evaluated in an in-memory SQLite DB; `sqa.db` is only read. `Call.param_key` mirrors sqa-tai's private `normalize_parameter_name`, and sqa-tai silently ignores unknown option keywords, so `test_options_reach_ta_lib` guards that the two stay in step. See `docs/advanced/screener.md`.
+
 ### Data Flow
 
 **Basic Flow:**
 1. Create `SQA::Stock` with ticker symbol
-2. Stock fetches data from FMP (default), falling back to Yahoo Finance, then Alpha Vantage
+2. Stock fetches data from Alpaca (default), falling back to FMP, Yahoo Finance, then Alpha Vantage
 3. Data stored in `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI` (from sqa-tai gem)
 5. Execute trading strategies to generate buy/sell/hold signals
@@ -178,24 +180,32 @@ sqa-console        # Launch IRB with SQA library loaded
 
 ### Key Design Patterns
 - **Plugin Architecture**: Strategies are pluggable modules
-- **Data Source Abstraction**: Multiple data providers (FMP, Yahoo Finance, Alpha Vantage) sharing a common `recent(ticker, full:, from_date:)` interface
+- **Data Source Abstraction**: Multiple data providers (Alpaca, FMP, Yahoo Finance, Alpha Vantage) sharing a common `recent(ticker, full:, from_date:)` interface
 - **Delegation Pattern**: DataFrame delegates unknown methods to its underlying `Table`
 - **Configuration Hierarchy** (via `myway_config`): bundled defaults < XDG user config < project config < environment variables < programmatic overrides
 
 ## Important Implementation Notes
 
 ### Data Sources
-`SQA::Stock`'s default source is `:fmp`; when the primary fresh fetch fails
-it tries `SQA::Stock::FALLBACK_SOURCES` in order (`:yahoo_finance`, then
-`:alpha_vantage`) and records whichever answered as the ticker's source. The
+`SQA::Stock`'s default source is `:alpaca` (a literal in `#initialize`; there
+is no DEFAULT_SOURCE constant because Stock is at Reek's constant limit); when
+the primary fresh fetch fails it tries `SQA::Stock::FALLBACK_SOURCES` in order
+(`:fmp`, `:yahoo_finance`, then `:alpha_vantage`) and records whichever answered as the ticker's source. The
 `stocks` row is written only once prices are stored, and a row without prices
 is treated as a new ticker. All adapters live in `lib/sqa/data_frame/` and expose
 `self.recent(ticker, full:, from_date:)`; plain daily-OHLCV sources with no
-adjusted close (`Fmp`, `Stooq`) `extend SQA::DataFrame::DailyPriceSource` for
+adjusted close (`Alpaca`, `Fmp`, `Stooq`) `extend SQA::DataFrame::DailyPriceSource` for
 a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 `.fetch_dataframe`).
-- **FMP (Financial Modeling Prep)** — default. `FMP_API_KEY` env var, ~250
-  req/day, ~5yr history. Note the class is `SQA::DataFrame::Fmp` (camelized
+- **Alpaca** — default (`source: :alpaca`). Without its keys a new ticker goes
+  straight to the fallbacks. Free Basic plan
+  (`APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`): SIP daily bars back to 2016,
+  each request ends 16 minutes ago (the free plan refuses the last 15),
+  split-adjusted. `Alpaca.recent_many` batches 100 tickers per request;
+  class shares go out as `BRK.B`, come back keyed `BRK-B`. 429 →
+  `RateLimitError`.
+- **FMP (Financial Modeling Prep)** — first fallback. `FMP_API_KEY` env var, ~250
+  req/day, ~5yr history, but the free plan refuses many symbols (HTTP 402). Note the class is `SQA::DataFrame::Fmp` (camelized
   from `:fmp`), distinct from the fundamentals client `SQA::FMP` in
   `lib/sqa/fmp.rb`.
 - **Yahoo Finance** — fallback, no key. Calls Yahoo's undocumented `chart`
@@ -210,6 +220,33 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
 - **Stooq** — adapter exists but stooq.com now serves a JS proof-of-work bot
   challenge, so it's unreachable from a plain HTTP client (not selectable).
 - CSV file imports supported for historical data (place in data directory as `ticker.csv`)
+- **Finviz** (`SQA::Finviz`, `lib/sqa/finviz.rb` + `finviz/parser.rb`, `finviz/quote.rb`) — not a
+  price source: a scraper of Finviz's public quote page (`/stock?t=TICKER&p=d`; `/quote` answers 301
+  to it), parsed with nokogiri into a `Finviz::Quote` (snapshot figures as shown, keyed by
+  snake-cased label; categories; peers; analyst ratings; insider trades; news). It fills what the free
+  APIs lack: short interest, ownership, analyst consensus and target, earnings date, peers. Finviz has
+  no free API (exports are its paid Elite plan) and no terms page could be found (2026-12-20);
+  robots.txt allows quote pages. A short User-Agent gets HTTP 403, hence the browser UA in `HEADERS`.
+  Cached an hour per ticker in memory, paced 1 s apart, 15 min cooldown after 403/429. Selectors all
+  live in `Parser::SELECTORS`: when Finviz redesigns, fix them there. Finviz nests layout tables, so
+  the ratings table is the innermost one with a "Rating Change" header; "EPS next Y" appears twice
+  (second becomes `:eps_next_y_growth`). Tests use `test/fixtures/finviz_quote.html`, a made-up
+  company in Finviz's structure; `RUN_INTEGRATION_TESTS=1` reads a live page.
+- **WallStreetZen** (`SQA::WallStreetZen`, `lib/sqa/wall_street_zen.rb` + `wall_street_zen/{parser,catalog,page}.rb`)
+  — not a price source. The site is Rails + react_on_rails, so every page embeds its whole data as JSON in
+  `<script class="js-react-on-rails-component">` (`Parser::PROPS_SCRIPT`, the one layout dependency); no
+  nokogiri. Company URLs need the exchange (`/stocks/us/nasdaq/nvda`; `/stocks/<ticker>` 302s there), so
+  `.company` resolves tickers through `/api/companies/search?q=` (exact ticker match; handles `BRK.B`) and
+  remembers them. `Catalog::PAGES`/`SECTIONS` name the pages and their parts. Signed out, all of it is
+  served except the analyst names on the newest ~5 ratings per stock (`locked: true`) and full financial
+  statements (404). `/analysts?page=N` (100 a page, ~5,600 analysts) and `/analysts/<slug>` give analyst
+  track records (win rate, average return, Sharpe, best/worst calls). robots.txt allows these paths; terms
+  not reviewed (2026-12-20). Ratios are mostly fractions but not uniformly (market dividend yield 1.09 is a
+  percentage). Tests use `test/fixtures/wall_street_zen_page.html`, made-up props; `RUN_INTEGRATION_TESTS=1`
+  reads live pages.
+- **`SQA::Polite`** (`lib/sqa/polite.rb`) — the pacing (`MIN_INTERVAL`), 403/429 cooldown
+  (`RATE_LIMIT_COOLDOWN`) and `body!` status handling both scrapers `extend`; a new scraper should too
+  (Exhale flags a copied `pace`/`read`).
 
 **When `SQA::Stock` asks for new bars** (`should_update?`): not under
 `lazy_update`, not without the source's API key, not when the newest stored bar
@@ -226,8 +263,11 @@ Built on the `myway_config` gem (`SQA::Config < MywayConfig::Base`).
 - Explicit config file (any of YAML/TOML/JSON) still loadable via
   `config_file=` + `#from_file`; `#dump_file` writes it back out
 - Data directory: `~/sqa_data/` (default, configurable)
-- Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`), plus:
-  - `FMP_API_KEY` - FMP key (default price source)
+- Environment variables (`SQA_*` prefix, e.g. `SQA_DATA_DIR`; `SQA_SCREENS_FILE`
+  is the `screens_file` setting, the named screens file `SQA::Screener.named`
+  reads, nil meaning `screens.yml` in the XDG config dir), plus:
+  - `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` - Alpaca keys (default price source)
+  - `FMP_API_KEY` - FMP key (first fallback; also `SQA::FMP` fundamentals)
   - `AV_API_KEY` or `ALPHAVANTAGE_API_KEY` - Alpha Vantage key (optional)
   - Custom config via `SQA::Config.new(data_dir: '...')`
 
@@ -364,10 +404,11 @@ lib/
     │   └── defaults.yml            # Bundled config schema + defaults
     ├── data_frame.rb               # DataFrame (wraps data_frame/table.rb, a pure-Ruby columnar table)
     ├── data_frame/
+    │   ├── alpaca.rb               # Alpaca Market Data adapter (default source, batch-capable)
     │   ├── alpha_vantage.rb        # Alpha Vantage data adapter
     │   ├── daily_price_source.rb   # Shared .recent template mixin (Fmp/Stooq)
     │   ├── data.rb                 # Stock metadata storage class (93 lines)
-    │   ├── fmp.rb                  # FMP price adapter (default source)
+    │   ├── fmp.rb                  # FMP price adapter (first fallback)
     │   ├── stooq.rb                # Stooq adapter (blocked by JS bot challenge)
     │   └── yahoo_finance.rb        # Yahoo Finance chart-JSON adapter (fallback)
     ├── errors.rb                   # Error classes
@@ -469,7 +510,7 @@ test/
 5. **API key format changed**: Use `AV_API_KEY` not `AV_API_KEYS` (singular)
 6. **Strategies need OpenStruct**: Pass data to strategies as OpenStruct with named fields
 7. **Two FMP classes**: `SQA::DataFrame::Fmp` (price history, camelized from `:fmp`) vs `SQA::FMP` (company fundamentals) — different files, different purposes
-8. **Default source is `:fmp`**: needs `FMP_API_KEY`; falls back to Yahoo Finance (no key), then Alpha Vantage, automatically on failure
+8. **Default source is `:alpaca`**: needs `APCA_API_KEY_ID` + `APCA_API_SECRET_KEY`; falls back to FMP, Yahoo Finance (no key), then Alpha Vantage, automatically on failure
 
 ## Advanced Features Quick Reference
 

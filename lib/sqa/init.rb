@@ -103,6 +103,39 @@ module SQA
       @fmp_api_key = key
     end
 
+    # Returns the Alpaca Markets API key id, read from APCA_API_KEY_ID (the
+    # name Alpaca's own SDKs use). Used by SQA::DataFrame::Alpaca.
+    #
+    # @return [String]
+    # @raise [SQA::ConfigurationError] If it is not set
+    def alpaca_key_id
+      @alpaca_key_id ||= ENV.fetch('APCA_API_KEY_ID', nil)
+      @alpaca_key_id || raise(SQA::ConfigurationError,
+                              'Alpaca API key id not set. Set APCA_API_KEY_ID environment variable.')
+    end
+
+    # @param key [String] the Alpaca API key id
+    # @return [String]
+    def alpaca_key_id=(key)
+      @alpaca_key_id = key
+    end
+
+    # Returns the Alpaca Markets API secret key, read from APCA_API_SECRET_KEY.
+    #
+    # @return [String]
+    # @raise [SQA::ConfigurationError] If it is not set
+    def alpaca_secret_key
+      @alpaca_secret_key ||= ENV.fetch('APCA_API_SECRET_KEY', nil)
+      @alpaca_secret_key || raise(SQA::ConfigurationError,
+                                  'Alpaca API secret key not set. Set APCA_API_SECRET_KEY environment variable.')
+    end
+
+    # @param key [String] the Alpaca API secret key
+    # @return [String]
+    def alpaca_secret_key=(key)
+      @alpaca_secret_key = key
+    end
+
     # Returns whether debug mode is enabled.
     # @return [Boolean] true if debug mode is on
     def debug? 						= @config&.debug?

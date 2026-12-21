@@ -18,7 +18,7 @@ Before you begin, make sure you have:
 
 - **Ruby 4.0+** installed on your system
 - **TA-Lib C library** (for technical indicators)
-- **(Optional) FMP API key** for the default price source (Yahoo Finance is used as a keyless fallback)
+- **(Optional) Alpaca API keys** (free Basic plan) for the default price source; FMP, Yahoo Finance (keyless) and Alpha Vantage are fallbacks
 
 ## Quick Navigation
 
@@ -86,7 +86,10 @@ ls /usr/local/lib/libta*
 
 **API Key Issues**
 ```bash
-# Set your FMP API key (default price source)
+# Set your Alpaca keys (default price source)
+export APCA_API_KEY_ID="your_key_id"
+export APCA_API_SECRET_KEY="your_secret_key"
+# Optional: FMP key, the first fallback
 export FMP_API_KEY="your_key_here"
 # Optional: Alpha Vantage key, used only as a last-resort fallback
 export AV_API_KEY="your_key_here"

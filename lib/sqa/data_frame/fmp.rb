@@ -9,9 +9,9 @@
 # ~100 trading days). FMP's free tier allows ~250 requests/day and returns
 # up to ~5 years of daily OHLCV with no bot-protection wall -- unlike Stooq,
 # which now requires solving a JavaScript proof-of-work challenge on every
-# request and so cannot be reached by a plain HTTP client at all. This makes
-# FMP SQA::Stock's default price source (see SQA.fmp_api_key /
-# FMP_API_KEY). SQA::FMP (lib/sqa/fmp.rb) is the separate company-
+# request and so cannot be reached by a plain HTTP client at all. It was
+# SQA::Stock's default price source until Alpaca replaced it; it is now the
+# first of SQA::Stock::FALLBACK_SOURCES (see SQA.fmp_api_key / FMP_API_KEY). SQA::FMP (lib/sqa/fmp.rb) is the separate company-
 # fundamentals client that fills the same "overview" slot Alpha Vantage's
 # OVERVIEW endpoint used to.
 #

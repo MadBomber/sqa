@@ -1,0 +1,32 @@
+# examples/screens.yml
+#
+# A small screens file for examples/18_named_screens.rb: three screens built
+# on simple moving averages. Your own screens live in
+# ~/.config/sqa/screens.yml (or $XDG_CONFIG_HOME/sqa/screens.yml), where
+# SQA::Screener.named looks by default; this file is read only when its path
+# is given, or when SQA_SCREENS_FILE points at it:
+#
+#   SQA::Screener.named(:golden_cross, path: 'examples/screens.yml').run
+#   SQA_SCREENS_FILE=examples/screens.yml bundle exec ruby my_script.rb
+#
+# Each screen has a description and the screener's keywords: where (an
+# SQLite condition), order, limit and columns. Names like sma_50 are TA-Lib's
+# SMA over 50 days; _prev reads the value one bar back. See the "Saved
+# screens" section of docs/advanced/screener.md.
+
+golden_cross:
+  description: 50-day SMA crossed above the 200-day SMA today
+  where: sma_50_prev <= sma_200_prev AND sma_50 > sma_200
+
+above_200_day_sma:
+  description: Closing above the 200-day SMA, furthest above first
+  where: close > sma_200
+  order: close / sma_200 DESC
+  limit: 10
+
+pullback_to_50_day_sma:
+  description: In an uptrend (50-day SMA above the 200-day) and within 2% of the 50-day SMA
+  where: sma_50 > sma_200 AND abs(close - sma_50) / sma_50 < 0.02
+  order: abs(close - sma_50) / sma_50
+  limit: 10
+  columns: rsi_14

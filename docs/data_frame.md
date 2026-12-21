@@ -32,7 +32,7 @@ A metadata storage class for stock information, separate from the price/volume d
 - `ticker` - Stock symbol (e.g., 'AAPL', 'MSFT')
 - `name` - Company name
 - `exchange` - Exchange symbol (NASDAQ, NYSE, etc.)
-- `source` - Data source (`:fmp`, `:yahoo_finance`, `:alpha_vantage`, `:stooq`); `Data.new` defaults to `:alpha_vantage`, while `SQA::Stock` passes its own source (`:fmp` by default)
+- `source` - Data source (`:alpaca`, `:fmp`, `:yahoo_finance`, `:alpha_vantage`, `:stooq`); `Data.new` defaults to `:alpha_vantage`, while `SQA::Stock` passes its own source (`:alpaca` by default)
 - `indicators` - Technical indicators configuration hash
 - `overview` - Company overview data (from FMP and/or Alpha Vantage)
 
@@ -47,7 +47,7 @@ A metadata storage class for stock information, separate from the price/volume d
 ### From Data Sources
 
 ```ruby
-# Using the default source (FMP), with automatic fallback to Yahoo Finance, then Alpha Vantage
+# Using the default source (Alpaca), with automatic fallback to FMP, Yahoo Finance, then Alpha Vantage
 stock = SQA::Stock.new(ticker: 'AAPL')
 df = stock.df  # SQA::DataFrame instance
 
@@ -279,13 +279,36 @@ data = SQA::DataFrame::Data.new(json_data)
 
 ## Data Sources
 
-`SQA::Stock` defaults to **FMP** and automatically falls back to **Yahoo
-Finance**, then **Alpha Vantage**, if the FMP fetch fails (rate limit, missing key, network). Each
+`SQA::Stock` defaults to **Alpaca** and automatically falls back to **FMP**,
+then **Yahoo Finance**, then **Alpha Vantage**, if the Alpaca fetch fails (rate limit, missing key, network). Each
 adapter exposes the same `self.recent(ticker, full:, from_date:)` interface
 and returns an `SQA::DataFrame` sorted **ascending** (oldest-first) as TA-Lib
 requires.
 
-### FMP (Financial Modeling Prep) — default
+### Alpaca — default
+
+**Location**: `lib/sqa/data_frame/alpaca.rb` (class `SQA::DataFrame::Alpaca`)
+
+```ruby
+SQA::DataFrame::Alpaca.recent('AAPL', full: true)
+SQA::DataFrame::Alpaca.recent_many(%w[AAPL MSFT BRK-B], from_date: Date.new(2026, 12, 1))
+# => { "AAPL" => #<SQA::DataFrame>, "MSFT" => ..., "BRK-B" => ... }
+```
+
+**Requirements / notes**:
+- Environment variables: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (free Basic plan)
+- Full-market (SIP) daily bars back to 2016; the free plan refuses only the
+  last 15 minutes, so each request ends 16 minutes ago
+- `recent_many` names up to 100 tickers per request and follows Alpaca's
+  page tokens, so a whole store updates in a few requests; tickers with no
+  bars are left out of the result
+- Bars are split-adjusted, not dividend-adjusted; `:adj_close_price`
+  duplicates `:close_price`. Class shares are sent as `BRK.B` and keyed
+  back as `BRK-B`
+- HTTP 429 raises `RateLimitError`; other refusals raise `ApiError` with
+  Alpaca's message
+
+### FMP (Financial Modeling Prep) — fallback
 
 **Location**: `lib/sqa/data_frame/fmp.rb` (class `SQA::DataFrame::Fmp`)
 
@@ -296,8 +319,8 @@ SQA::DataFrame::Fmp.recent('AAPL', full: true)
 **Requirements / notes**:
 - Environment variable: `FMP_API_KEY`
 - Free tier: ~250 requests/day, up to ~5 years of daily history
-- Chosen as the default because Alpha Vantage's free tier is only 25
-  requests/day (and its full history is now a premium-only feature)
+- The default until Alpaca replaced it; now the first fallback. Its free
+  plan refuses many symbols (HTTP 402)
 - No split/dividend-adjusted close; `:adj_close_price` is derived by
   duplicating `:close_price`
 

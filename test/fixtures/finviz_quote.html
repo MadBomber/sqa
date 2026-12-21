@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- A made-up company laid out like Finviz's quote page (finviz.com/quote?t=EXCO&p=d,
+     structure as of 2026-12): the same tables, classes and nesting the parser reads,
+     with invented numbers. Not a copy of a real page. -->
+<html><body>
+<div class="quote-header">
+  <h1 class="quote-header_ticker-wrapper_ticker">EXCO</h1>
+  <h2 class="quote-header_ticker-wrapper_company text-lg">Example   Company Inc</h2>
+  <div class="quote-header_categories">
+    <a href="/screener/stocks?v=111&amp;f=sec_technology" class="quote-header_category"> Technology </a>
+    <a href="/screener/stocks?v=111&amp;f=industry_software" class="quote-header_category"> Software - Application </a>
+    <a href="/screener/stocks?v=111&amp;f=geo_usa" class="quote-header_category"> USA </a>
+    <a href="/screener/stocks?v=111&amp;f=cap_small" class="quote-header_category"> Small </a>
+    <a href="/screener/stocks?v=111&amp;f=exch_nasd" class="quote-header_category"> NASD </a>
+  </div>
+</div>
+<table class="layout-outer"><tr><td>
+  <a href="/screener?t=EXCO,PEER,OTHR">Peers</a>
+  <a href="/screener/etf?t=VTI,IWM">Held by</a>
+  <div class="screener_snapshot-table-wrapper">
+    <table class="js-snapshot-table snapshot-table2">
+      <tr class="table-dark-row"><td class="snapshot-td2">Market Cap</td><td class="snapshot-td2"><b>1.75B</b></td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">P/E</td><td class="snapshot-td2">-</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">EPS next Y</td><td class="snapshot-td2">1.20</td></tr>
+    </table>
+    <table class="js-snapshot-table snapshot-table2">
+      <tr class="table-dark-row"><td class="snapshot-td2">EPS next Y</td><td class="snapshot-td2">11.40%</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">Short Float</td><td class="snapshot-td2">15.98%</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">52W High</td><td class="snapshot-td2">17.09 -82.50%</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">Volume</td><td class="snapshot-td2">12,686,698</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">Recom</td><td class="snapshot-td2">2.26</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">Target Price</td><td class="snapshot-td2">351.83</td></tr>
+      <tr class="table-dark-row"><td class="snapshot-td2">Change %</td><td class="snapshot-td2">4.18%</td></tr>
+    </table>
+  </div>
+  <table class="styled-table-new is-rounded is-small w-full">
+    <tr><th>Date</th><th>Action</th><th>Analyst</th><th>Rating Change</th><th>Price Target Change</th><th>Implied Upside</th></tr>
+    <tr><td>Nov 11, 2026</td><td>Upgrade</td><td><div><span class="company-ticker"><span>A</span></span>Acme Research</div></td><td>Hold → Buy</td><td>$425</td><td>+25.8%</td></tr>
+    <tr><td>Oct 20, 2026</td><td>Downgrade</td><td><div><span class="company-ticker"><span>B</span></span>Bay Capital</div></td><td>Buy → Hold</td><td>$360 → $355</td><td>-2.3%</td></tr>
+  </table>
+</td></tr></table>
+<table class="fullview-news-outer news-table">
+  <tr class="cursor-pointer has-label" data-news-row><td>Dec-18-26 09:39AM</td><td><div class="news-link-container">
+    <div class="news-link-left"><a class="tab-link-news" href="https://example.com/a">Example beats estimates</a></div>
+    <div class="news-link-right"><span>(Wire One)</span><span class="fv-label">+4.18%</span></div></div></td></tr>
+  <tr><td>10:43AM</td><td data-news-ad-slot><span>Loading…</span></td></tr>
+  <tr class="cursor-pointer has-label" data-news-row><td>08:15AM</td><td><div class="news-link-container">
+    <div class="news-link-left"><a class="tab-link-news" href="/news/1/example-files">Example files its 10-Q</a></div>
+    <div class="news-link-right"><span>(Wire Two)</span></div></div></td></tr>
+  <tr class="cursor-pointer has-label" data-news-row><td>Today 12:04PM</td><td><div class="news-link-container">
+    <div class="news-link-left"><a class="tab-link-news" href="https://example.com/c">Example names a CEO</a></div>
+    <div class="news-link-right"><span>(Wire One)</span></div></div></td></tr>
+</table>
+<div class="quote_profile-bio">Example Company Inc. makes
+  example software.</div>
+<table class="body-table styled-table-new is-rounded p-0 mt-2">
+  <tr><th>Insider Trading</th><th>Relationship</th><th>Date</th><th>Transaction</th><th>Cost</th><th>#Shares</th><th>Value ($)</th><th>#Shares Total</th><th>SEC Form 4</th></tr>
+  <tr class="fv-insider-row is-sale-1"><td><a href="/insidertrading?oc=1&amp;tc=7">Doe Jane</a></td><td>CFO</td><td>Nov 23 '26</td><td><span>Sale</span></td><td>3.98</td><td>7,791</td><td>30,997</td><td>120,000</td><td><a href="https://www.sec.gov/Archives/edgar/data/1/form4.xml">Nov 24 05:39 PM</a></td></tr>
+  <tr class="fv-insider-row is-proposedSale-1"><td><a href="/insidertrading?oc=2&amp;tc=7">Roe Rick</a></td><td>Officer</td><td>Nov 13 '26</td><td><span>Proposed Sale</span></td><td>4.66</td><td>32,177</td><td>149,890</td><td></td><td><a href="https://www.sec.gov/Archives/edgar/data/1/144.xml">Nov 13 04:06 PM</a></td></tr>
+</table>
+</body></html>

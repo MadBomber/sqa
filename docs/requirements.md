@@ -41,7 +41,7 @@ Most reliable way of getting data is the scrape the website.  The gem financial_
 
 > **Status:** the scraper is gone. `SQA::DataFrame::YahooFinance` now calls
 > Yahoo's undocumented `chart` JSON API (cookie/crumb handshake) and serves as
-> the fallback behind the default FMP source.
+> a fallback behind the default Alpaca source and FMP.
 
 
 ## Extract Indicators

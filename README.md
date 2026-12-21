@@ -24,7 +24,7 @@
 - **DataFrames** - Pure-Ruby columnar data structures for time series financial data
 - **150+ Technical Indicators** - Via the separate [`sqa-tai`](https://github.com/MadBomber/sqa-tai) gem (TA-Lib wrapper)
 - **Trading Strategies** - Framework for building and testing trading strategies
-- **Multiple Data Sources** - FMP (default), with automatic fallback to Yahoo Finance and then Alpha Vantage
+- **Multiple Data Sources** - Alpaca (default), with automatic fallback to FMP, Yahoo Finance and then Alpha Vantage
 - **SQLite Persistence** - Price history and stock metadata in `sqa.db`, portfolios and trades in `portfolio.db`
 - **Stock Management** - Track stocks with historical prices and company metadata
 - **Statistical Analysis** - Comprehensive statistics on price data
@@ -74,9 +74,10 @@
   - [Interactive Console](#interactive-console)
   - [Architecture](#architecture)
   - [Data Sources](#data-sources)
-    - [FMP (Financial Modeling Prep)](#fmp-financial-modeling-prep--default)
+    - [Alpaca](#alpaca--default)
+    - [FMP (Financial Modeling Prep)](#fmp-financial-modeling-prep--fallback)
     - [Yahoo Finance](#yahoo-finance--fallback)
-    - [Alpha Vantage](#alpha-vantage)
+    - [Alpha Vantage](#alpha-vantage--fallback)
   - [Contributing](#contributing)
   - [License](#license)
 
@@ -147,20 +148,30 @@ ask a data source for newer bars of a ticker that is already in `sqa.db`.
 
 ### API Keys
 
-By default SQA fetches price data from **FMP (Financial Modeling Prep)** and
-automatically falls back to **Yahoo Finance** (no key required), then **Alpha
-Vantage**, if FMP fails.
-Alpha Vantage is still supported but is no longer the default because of its
-restrictive free-tier quota.
+By default SQA fetches price data from **Alpaca** and automatically falls back
+to **FMP (Financial Modeling Prep)**, then **Yahoo Finance** (no key required),
+then **Alpha Vantage**, if Alpaca fails or has no keys.
 
-Get a free FMP key from [https://site.financialmodelingprep.com/](https://site.financialmodelingprep.com/)
-and set the environment variable:
+Sign up for Alpaca's free Basic plan at [https://app.alpaca.markets/signup](https://app.alpaca.markets/signup)
+(a paper-trading account is enough), generate keys from the dashboard's
+**API Keys** panel, and set:
+
+```bash
+export APCA_API_KEY_ID="your_key_id"
+export APCA_API_SECRET_KEY="your_secret_key"
+```
+
+The free plan gives full-market daily bars back to 2016 for any listed symbol.
+
+**FMP (optional fallback).** Get a free key from
+[https://site.financialmodelingprep.com/](https://site.financialmodelingprep.com/):
 
 ```bash
 export FMP_API_KEY="your_api_key_here"
 ```
 
-FMP's free tier allows ~250 requests/day and up to ~5 years of daily history.
+FMP's free tier allows ~250 requests/day and up to ~5 years of daily history,
+but refuses many symbols (HTTP 402).
 
 **Alpha Vantage (optional).** To use `source: :alpha_vantage`, get a free key
 from [https://www.alphavantage.co/](https://www.alphavantage.co/):
@@ -188,8 +199,8 @@ require 'sqa'
 SQA.init
 
 # Create or load a stock. Prices already in sqa.db are read from there;
-# otherwise they are fetched (FMP by default, falling back to Yahoo Finance,
-# then Alpha Vantage) and stored.
+# otherwise they are fetched (Alpaca by default, falling back to FMP, Yahoo
+# Finance, then Alpha Vantage) and stored.
 aapl = SQA::Stock.new(ticker: 'AAPL')
 #=> aapl with 1207 data points from 2019-01-02 to 2023-10-17
 
@@ -1041,7 +1052,7 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 **Data Flow:**
 
 1. Create `SQA::Stock` with ticker symbol
-2. Stock reads its prices from `sqa.db`, fetching any missing or newer bars from FMP (default), Yahoo Finance, or Alpha Vantage and storing them
+2. Stock reads its prices from `sqa.db`, fetching any missing or newer bars from Alpaca (default), FMP, Yahoo Finance, or Alpha Vantage and storing them
 3. Prices loaded into a `SQA::DataFrame`
 4. Apply technical indicators via `SQAI` / `SQA::TAI`
 5. Execute trading strategies to generate signals
@@ -1050,14 +1061,14 @@ For a complete web-based demonstration of SQA's capabilities, see the **[sqa_dem
 **Design Patterns:**
 
 - Plugin architecture for indicators and strategies
-- Data source abstraction (FMP, Yahoo Finance, Alpha Vantage)
+- Data source abstraction (Alpaca, FMP, Yahoo Finance, Alpha Vantage)
 - Delegation to `SQA::DataFrame::Table` for DataFrame operations
 - Configuration hierarchy: bundled defaults < `~/.config/sqa/sqa.yml` < `./config/sqa.yml` < `SQA_*` environment variables < values set in code
 
 ## Data Sources
 
-`SQA::Stock` defaults to **FMP**. When a ticker's first fetch fails it tries
-**Yahoo Finance** and then **Alpha Vantage**, and records whichever source
+`SQA::Stock` defaults to **Alpaca**. When a ticker's first fetch fails it tries
+**FMP**, then **Yahoo Finance**, then **Alpha Vantage**, and records whichever source
 answered as that ticker's source. All adapters share the same
 `self.recent(ticker, full:, from_date:)` interface.
 
@@ -1066,15 +1077,28 @@ last one stored, and only when a newer completed trading session exists, at
 most once every `price_recheck_minutes` (default 30). `lazy_update: true` turns
 these refreshes off.
 
-### FMP (Financial Modeling Prep) — default
+### Alpaca — default
+
+- **URL:** [https://alpaca.markets/](https://alpaca.markets/) (Market Data API)
+- **API Key:** Required (free Basic plan) — `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`
+- **Free tier:** full-market (SIP) daily bars back to 2016, as long as a
+  request ends at least 15 minutes in the past; split-adjusted
+- One request can cover many tickers: `SQA::DataFrame::Alpaca.recent_many`
+
+```ruby
+stock = SQA::Stock.new(ticker: 'NVDA')           # source: :alpaca is the default
+```
+
+### FMP (Financial Modeling Prep) — fallback
 
 - **URL:** [https://site.financialmodelingprep.com/](https://site.financialmodelingprep.com/)
 - **API Key:** Required (free tier available)
 - **Environment Variable:** `FMP_API_KEY`
-- **Free tier:** ~250 requests/day, up to ~5 years of daily history
+- **Free tier:** ~250 requests/day, up to ~5 years of daily history; many
+  symbols refused (HTTP 402)
 
 ```ruby
-stock = SQA::Stock.new(ticker: 'GOOGL')          # source: :fmp is the default
+stock = SQA::Stock.new(ticker: 'GOOGL', source: :fmp)
 ```
 
 ### Yahoo Finance — fallback
@@ -1091,7 +1115,7 @@ stock = SQA::Stock.new(ticker: 'GOOGL')          # source: :fmp is the default
 stock = SQA::Stock.new(ticker: 'AAPL', source: :yahoo_finance)
 ```
 
-### Alpha Vantage
+### Alpha Vantage — fallback
 
 - **URL:** [https://www.alphavantage.co/](https://www.alphavantage.co/)
 - **API Key:** Required — `AV_API_KEY` or `ALPHAVANTAGE_API_KEY`

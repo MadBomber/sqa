@@ -50,6 +50,16 @@ class StoreMarketTest < Minitest::Test
     reopened.close
   end
 
+  def dates(rows) = rows.map { it['timestamp'] }
+
+  def test_prices_limit_keeps_newest_rows_oldest_first
+    @store.save_stock(ticker: 'aapl', source: :fmp)
+    @store.save_prices('aapl', sample_rows)
+
+    assert_equal %w[2024-01-02 2024-01-03], dates(@store.prices('aapl', limit: 2))
+    assert_equal %w[2024-01-01 2024-01-02], dates(@store.prices('aapl', to: '2024-01-02', limit: 5))
+  end
+
   def test_save_stock_round_trips_json_columns
     @store.save_stock(ticker: 'AAPL', source: :fmp, name: 'Apple Inc', exchange: 'NASDAQ',
                       overview: { 'sector' => 'Technology' }, indicators: { 'rsi' => 14 })

@@ -1,6 +1,108 @@
 ## [Unreleased]
 
+## [0.0.41] - 2026-12-21
+
 ### Added
+- `SQA::Refresh` brings daily prices in the market store up to date and
+  prints nothing: `run` returns (and yields) one `SQA::Refresh::Outcome` per
+  ticker. By default stale tickers are fetched from Alpaca in batches (one
+  `.recent_many` call per newest-stored date, up to 100 tickers a request);
+  `SQA::Refresh::Rotating` deals tickers one at a time to the sources in
+  turn (`sources:`), dropping a source after a rate limit or used-up quota
+  (`on_drop:` hears about it). Tickers already holding the last completed
+  session are skipped; tickers with no prices are downloaded in full.
+  `tickers:` defaults to every stored stock. Moved here from `sqa-cli`'s
+  `sqa refresh`, so other programs (sqa-advisor) can refresh the store too.
+- `SQA::Correlation`: Pearson correlation of daily close-to-close returns
+  read from the market store, on the dates both tickers traded.
+  `.between(a, b, days:)` compares two tickers; `.against(ticker, tickers:, days:)`
+  compares one with every other stored stock (or those named), least
+  correlated first, leaving out any that share fewer than 80% of the `days`
+  (default 120).
+- `SQA::Screener`, a stock screener over the market store.
+  `SQA::Screener.run('rsi_14 < 30 AND close > sma_200', order: 'rsi_14')`
+  returns one Hash per ticker whose latest bar meets the condition. The
+  condition and order are SQLite expressions; their bare names are prices
+  or TA-Lib indicators (`<function>[_<option>...][_<output>][_<series>][_prev[N]]`,
+  e.g. `macd_12_26_9_hist`, `sma_20_volume`, `max_252_high`, `sma_50_prev`),
+  resolved through TA-Lib's own function descriptions so any single-series
+  or OHLCV function works with no code of its own. Each distinct TA-Lib
+  call runs once per ticker over its newest `bars:` (default 500); the rows
+  are evaluated in a private in-memory SQLite table, so `sqa.db` is only
+  read. Options: `limit:`, `columns:`, `tickers:`, `as_of:`, `stale:`
+  (`:skip` drops tickers with an older latest bar), `store:`. See
+  `docs/advanced/screener.md`.
+- `SQA::Screener.named(name, **overrides)` builds a screener from a screen
+  saved by name in `screens.yml` (`$XDG_CONFIG_HOME/sqa/` or
+  `~/.config/sqa/`, beside `sqa.yml`; `path:` reads another file). A screen
+  holds a `description` and the screener's `where`, `order`, `limit` and
+  `columns`; keywords given to `named` replace them or choose the universe.
+  `SQA::Screener::Library` reads the file (`#names`, `#fetch` returning a
+  `Screen`), raising `ArgumentError` on a missing file or an unknown key and
+  `KeyError` on an unknown name.
+- `SQA::Screener#save(name, description:, path:, replace:)` saves a screener
+  (condition, order, limit and the columns asked for) as a named screen in
+  the screens file. It is added as text at the end, so the file's comments
+  and other screens are kept; `replace: true` swaps only that screen's lines.
+  The result is checked by loading it before it replaces the file, a missing
+  file is created, and `#to_screen` returns the `Screen` without writing.
+  `SQA::Screener::ScreensFile` does the writing. `Library` now reports a
+  file that is not valid YAML as an `ArgumentError`.
+- `SQA.config.screens_file` (`SQA_SCREENS_FILE`, or `screens_file:` in
+  `sqa.yml`; a leading `~` is expanded) points `SQA::Screener.named` and
+  `SQA::Screener::Library` at a screens file outside the XDG config
+  directory. Unset by default, which keeps `screens.yml` there.
+- `SQA::Store::Market#prices` takes `limit:`, keeping only the newest rows
+  (still returned oldest first).
+- `SQA::Finviz`, a reader for Finviz's public quote page
+  (`finviz.com/stock?t=TICKER&p=d`). `SQA::Finviz.quote(ticker)` returns a
+  `Finviz::Quote` with company name, sector, industry, country, cap and
+  exchange, description, about 80 snapshot figures as Finviz shows them
+  (short float and interest, insider and institutional ownership, analyst
+  recommendation and target price, forward P/E, EPS estimates, earnings
+  date, beta, ...; `Quote#number(key)` reads one as a Float), peers, ETFs
+  holding the stock, analyst rating changes, insider transactions and news
+  headlines. No key. Finviz has no free API, so this parses HTML
+  (`Finviz::Parser` names every selector it depends on) and raises
+  `ApiError` when the page layout is not one it knows. One request per
+  ticker an hour (`max_age:` overrides), at least a second between
+  requests, and a 15-minute pause after HTTP 403/429 (`RateLimitError`).
+  Adds a runtime dependency on `nokogiri`.
+- `SQA::WallStreetZen`, a reader for wallstreetzen.com's public pages. No
+  key, and no HTML parsing: each page carries its data as react_on_rails
+  props JSON, which `WallStreetZen::Parser` extracts and normalizes
+  (snake_case Symbol keys, number strings as Integers or Floats, ISO dates as Dates,
+  epoch-millisecond timestamps as UTC Times). `company(ticker)` resolves a
+  ticker (share classes such as `BRK.B` included) through the site's search
+  API; `page(ticker, name)` reads the overview, forecast, ownership,
+  dividends, earnings, revenue or statistics page; `section(ticker, name)`
+  one named part of them (analyst ratings, insider trades, top shareholders,
+  EPS and revenue forecasts, weekly prices with fair value, ...);
+  `zen_rating(ticker)` the Zen Rating as a recommendation (`:strong_buy`
+  through `:strong_sell`, in place of its A-F letter), its A-F component
+  grades, and the Zen Score with its five 0-100 category scores;
+  `analyst(slug)` one analyst's ranking, best and worst calls and coverage;
+  `analysts(page)` the ranking of about 5,600 analysts. Signed out, the
+  newest few analyst ratings per stock arrive `locked: true` without names.
+  Same manners as Finviz: one request per page an hour, a second between
+  requests, a 15-minute pause after HTTP 403/429.
+- `SQA::Polite`, the request pacing, refusal cooldown and status handling
+  that `SQA::Finviz` and `SQA::WallStreetZen` share (`Finviz::STATUSES` gave
+  way to `Finviz::REDIRECTS`; Finviz's behaviour and messages are unchanged).
+
+## [0.0.40] - 2026-12-20
+
+### Added
+- `SQA::FMP` statement and rate endpoints for `sqa-fv`: `income_statement`,
+  `balance_sheet` and `cash_flow` (`statement(kind, ticker, limit:, period:)`,
+  annual by default, newest first), and `treasury_rates`.
+- `SQA::DataFrame::Alpaca`, a price source for Alpaca's Market Data API
+  (`source: :alpaca`). The free Basic plan gives full-market daily bars
+  back to 2016 up to the last close. Credentials come from
+  `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (`SQA.alpaca_key_id`,
+  `SQA.alpaca_secret_key`). `Alpaca.recent_many(tickers, from_date:)`
+  fetches up to 100 tickers per request. Bars are split-adjusted; HTTP 429
+  raises `RateLimitError`.
 - Fewer requests to price sources, so Yahoo Finance rate-limits less:
   - `SQA::Stock` asks for new bars only when the store lacks the last
     completed trading session (`SQA::MarketCalendar.last_completed_session`:
@@ -16,6 +118,15 @@
     included) for 15 minutes (`RATE_LIMIT_COOLDOWN`) and raises the new
     `RateLimitError` (an `ApiError`) at once, so `SQA::Stock` uses its
     stored bars or moves to the next source.
+
+### Changed
+- `SQA::Stock`'s default source is now `:alpaca` instead of `:fmp`, and
+  `FALLBACK_SOURCES` is `%i[fmp yahoo_finance alpha_vantage]`: a new ticker
+  is downloaded from Alpaca, then FMP, Yahoo Finance and Alpha Vantage in
+  turn. Without Alpaca keys the download moves straight on to FMP.
+  Existing tickers are updated from the source passed to `.new` (now
+  Alpaca by default); without Alpaca keys pass `source: :fmp` to keep
+  updating from FMP. `FALLBACK_SOURCE` (deprecated) is now `:fmp`.
 
 ### Fixed
 - `SQA::Stock`: when a new ticker's requested source failed and the Yahoo

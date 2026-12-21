@@ -344,12 +344,164 @@ bundle exec ruby examples/10_strategy_lab.rb AAPL     # bars from the example da
 
 ---
 
+### 11. WallStreetZen (`11_wall_street_zen.rb`)
+
+**Everything `SQA::WallStreetZen` can find out about one stock**
+
+Reads wallstreetzen.com's public pages for a ticker (no API key) and prints
+each part:
+
+- Company, Zen Rating and its component grades, scores against the industry
+- Valuation: price against WallStreetZen's fair value, P/E, P/B, P/S, PEG against industry and market
+- 64 days of prices with fair value; quarterly and yearly fundamentals
+- The site's pass/fail checks behind the Zen Score
+- Analyst consensus, every analyst rating (the newest few are locked for signed-out readers), and the track records (rank, win rate, average return, Sharpe) of the analysts behind them
+- Consensus EPS and revenue forecasts, with growth against industry and market
+- Ownership split, top shareholders and a year of insider trades
+- Dividends, earnings, yearly revenue history, company statistics, news, industry peers, and the site-wide analyst ranking
+
+**Run it:**
+```bash
+bundle exec ruby examples/11_wall_street_zen.rb NVDA
+bundle exec ruby examples/11_wall_street_zen.rb BRK.B --rows 0      # every row of the long tables
+bundle exec ruby examples/11_wall_street_zen.rb AAPL --analysts 10  # more track records
+bundle exec ruby examples/11_wall_street_zen.rb KO --raw > ko.json  # every page's full data as JSON
+bundle exec ruby examples/11_wall_street_zen.rb --help
+```
+
+About 15 requests a second apart, so a run takes 15-20 seconds. Needs network
+access. WallStreetZen's fair value and Zen Rating are its own models, and
+analyst ratings are opinions: not investment advice.
+
+---
+
+### Data source demos (12-16)
+
+Examples 11 through 16 each show everything one of SQA's data sources can
+find out about a ticker given on the command line. Each prints a usage
+statement with no arguments or `-h`/`--help`, takes `--rows N` (rows in long
+tables; `0` for all), runs straight from the checkout, and reports a source
+that fails or refuses instead of stopping. They share `support/demo_app.rb`
+(command line and formatting) and, for the price sources,
+`support/price_report.rb`. They call the sources directly, so none of them
+writes to `sqa.db`.
+
+| Example | Source | Needs |
+|---------|--------|-------|
+| `11_wall_street_zen.rb` | `SQA::WallStreetZen` | nothing |
+| `12_finviz.rb` | `SQA::Finviz` | nothing |
+| `13_fmp.rb` | `SQA::FMP` (fundamentals) | `FMP_API_KEY` |
+| `14_alpaca_prices.rb` | `SQA::DataFrame::Alpaca` | `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` |
+| `15_fmp_prices.rb` | `SQA::DataFrame::Fmp` | `FMP_API_KEY` |
+| `16_yahoo_prices.rb` | `SQA::DataFrame::YahooFinance` | nothing (rate-limited) |
+
+#### 12. Finviz (`12_finviz.rb`)
+
+One request to Finviz's quote page: company, sector, industry, country, size
+and description; all ~84 snapshot figures grouped into valuation, income and
+margins, EPS and growth, dividend, balance sheet, ownership and short
+interest, performance, technicals, trading and analysts; analyst rating
+changes; insider transactions with their SEC filing links; news; peers; and
+the ETFs that hold the stock.
+
+```bash
+bundle exec ruby examples/12_finviz.rb AAPL
+```
+
+#### 13. Financial Modeling Prep fundamentals (`13_fmp.rb`)
+
+The company profile, trailing-twelve-month ratios, key executives, dividend
+history, the income statement, balance sheet and cash-flow statement (every
+field, one column per year), the US Treasury yield curve, and the overview
+Hash `SQA::Stock` stores. Spends 10 of the free plan's ~250 daily calls.
+
+```bash
+bundle exec ruby examples/13_fmp.rb AAPL
+bundle exec ruby examples/13_fmp.rb KO --years 3 --quarterly   # quarters may need a paid plan
+```
+
+#### 14-16. Daily prices from Alpaca, FMP and Yahoo Finance
+
+Each fetches the ticker's whole daily history from one source and reports it
+with `support/price_report.rb`: span, latest bars, returns from a week to ten
+years, 52-week and all-time ranges, volume, volatility, the largest drawdown,
+the biggest daily moves, and tables by year and by month. Each adds what only
+its source gives:
+
+- `14_alpaca_prices.rb`: history from 2016 (SIP feed, split-adjusted), fetched
+  with SPY (or `--benchmark SYMBOL`) in one `recent_many` batch request, for
+  beta, correlation and returns side by side.
+- `15_fmp_prices.rb`: about five years of bars in one call (close only, no
+  dividend adjustment).
+- `16_yahoo_prices.rb`: history back to the first trading day, plus what
+  Yahoo's adjusted close adds: every ex-dividend date with the dividend's
+  size, and the total return with dividends against the price return. Yahoo
+  rate-limits hard; after HTTP 429 wait 15 minutes, or set `YF_COOKIE` and
+  `YF_CRUMB`.
+
+```bash
+bundle exec ruby examples/14_alpaca_prices.rb AAPL --benchmark QQQ
+bundle exec ruby examples/15_fmp_prices.rb MSFT
+bundle exec ruby examples/16_yahoo_prices.rb KO --rows 0
+```
+
+### 17. Maintenance Mode (`17_maintenance_mode.rb`)
+
+Just for fun. SQA is offline for maintenance, and says so forever: every 4
+seconds a new notice gives the library a new name made from one random word
+for each of S, Q and A ("Squirrels Quantifying Acorns", "Sadly Quarterly
+Anxiety") and a new excuse. Ctrl-C stops it. It takes no arguments and needs
+nothing: no `sqa`, no network, no API key.
+
+Each notice is drawn as a framed card, sized to the terminal's width (24 to 64 columns) with the words wrapped to
+fit. On a terminal the system's `clear` command runs before each card, which
+on macOS erases the scrollback as well as the window, and the card is
+centered across and down with the cursor hidden. Ctrl-C clears the last card
+away too, so none is left in the terminal's history. Any earlier scrollback
+is erased as well. The words stay in the terminal's own text color, in
+bold; the only color is bright yellow on the frame. `NO_COLOR` drops the color; piped output gets plain cards,
+one after another, with no clearing or centering.
+
+```bash
+bundle exec ruby examples/17_maintenance_mode.rb
+```
+
+### 18. Named Screens (`18_named_screens.rb`)
+
+Runs stock screens saved by name in a screens file through
+`SQA::Screener.named` and shows how each one works: its description, its SQL
+condition and ordering, the columns the screener computes for it (prices and
+TA-Lib indicators named in the condition), and the tickers in your market
+store that match, with those columns. `all` runs every screen and ends with a
+summary of matches and times. With no arguments it prints its usage.
+
+By default it reads `examples/screens.yml`, beside the script: three screens
+built on simple moving averages (golden cross, above the 200-day SMA, and a
+pullback to the 50-day SMA in an uptrend). `--file` reads another screens
+file, such as your own `~/.config/sqa/screens.yml`, where
+`SQA::Screener.named` looks when no path is given. See the "Saved screens"
+section of `docs/advanced/screener.md` for the format.
+
+Prices come from your configured `sqa.db`, which it never writes, so it
+needs no network and no API key.
+
+```bash
+bundle exec ruby examples/18_named_screens.rb --list
+bundle exec ruby examples/18_named_screens.rb all
+bundle exec ruby examples/18_named_screens.rb golden_cross above_200_day_sma --rows 10
+bundle exec ruby examples/18_named_screens.rb pullback_to_50_day_sma --as-of 2026-12-01
+bundle exec ruby examples/18_named_screens.rb all --file ~/.config/sqa/screens.yml
+```
+
+---
+
 ## Running All Examples
 
-To run all examples in sequence:
+To run all examples in sequence (skipping 17, which never ends on its own):
 
 ```bash
 for example in examples/[0-9]*.rb; do
+  [[ $example == *17_maintenance_mode.rb ]] && continue
   echo "Running $example..."
   bundle exec ruby "$example"
   echo ""
