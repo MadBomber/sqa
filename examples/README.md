@@ -468,23 +468,29 @@ bundle exec ruby examples/17_maintenance_mode.rb
 
 ### 18. Named Screens (`18_named_screens.rb`)
 
-Runs the stock screens saved by name in `screens.yml`
-(`~/.config/sqa/screens.yml`, or `$XDG_CONFIG_HOME/sqa/`) through
+Runs stock screens saved by name in a screens file through
 `SQA::Screener.named` and shows how each one works: its description, its SQL
 condition and ordering, the columns the screener computes for it (prices and
 TA-Lib indicators named in the condition), and the tickers in your market
 store that match, with those columns. `all` runs every screen and ends with a
 summary of matches and times. With no arguments it prints its usage.
 
-It reads your configured `sqa.db` and never writes to it, so it needs no
-network and no API key; the screens file must exist (see the "Saved screens"
-section of `docs/advanced/screener.md` for its format).
+By default it reads `examples/screens.yml`, beside the script: three screens
+built on simple moving averages (golden cross, above the 200-day SMA, and a
+pullback to the 50-day SMA in an uptrend). `--file` reads another screens
+file, such as your own `~/.config/sqa/screens.yml`, where
+`SQA::Screener.named` looks when no path is given. See the "Saved screens"
+section of `docs/advanced/screener.md` for the format.
+
+Prices come from your configured `sqa.db`, which it never writes, so it
+needs no network and no API key.
 
 ```bash
 bundle exec ruby examples/18_named_screens.rb --list
 bundle exec ruby examples/18_named_screens.rb all
-bundle exec ruby examples/18_named_screens.rb golden_cross top_gainers --rows 10
-bundle exec ruby examples/18_named_screens.rb oversold --as-of 2026-12-01
+bundle exec ruby examples/18_named_screens.rb golden_cross above_200_day_sma --rows 10
+bundle exec ruby examples/18_named_screens.rb pullback_to_50_day_sma --as-of 2026-12-01
+bundle exec ruby examples/18_named_screens.rb all --file ~/.config/sqa/screens.yml
 ```
 
 ---

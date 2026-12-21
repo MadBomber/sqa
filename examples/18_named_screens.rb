@@ -3,10 +3,12 @@
 
 # 18_named_screens.rb
 #
-# SQA::Screener.named: run the stock screens saved by name in screens.yml
-# and show how each one works.
+# SQA::Screener.named: run stock screens saved by name in a screens.yml
+# file and show how each one works.
 #
-#   1. Read the screens file (~/.config/sqa/screens.yml, or $XDG_CONFIG_HOME/sqa/)
+#   1. Read the screens file: examples/screens.yml beside this script (three
+#      SMA screens), or the file given with --file, such as your own
+#      ~/.config/sqa/screens.yml
 #   2. For each screen asked for, show what it looks for: its description,
 #      its SQL condition and ordering, and the columns the screener computes
 #      for it (prices and TA-Lib indicators named in the condition)
@@ -15,7 +17,7 @@
 #
 # Run it from the repository root (or directly: it is executable):
 #   bundle exec ruby examples/18_named_screens.rb all
-#   bundle exec ruby examples/18_named_screens.rb golden_cross oversold
+#   bundle exec ruby examples/18_named_screens.rb golden_cross above_200_day_sma
 #
 # Reads prices from your configured market store (SQA.config.data_dir, the
 # sqa.db your other SQA programs use) and never writes to it, so it needs no
@@ -30,10 +32,13 @@ require_relative 'support/demo_app'
 class NamedScreensDemo
   include DemoFormat
 
+  # The demo screens file shipped beside this script.
+  SCREENS = File.join(__dir__, 'screens.yml')
+
   USAGE = <<~USAGE.freeze
     Usage: 18_named_screens.rb all | SCREEN... [options]
 
-    Runs stock screens saved by name in screens.yml and shows how each works:
+    Runs stock screens saved by name in a screens file and shows how each works:
     what it looks for, the SQL condition and ordering, the columns computed
     for it (prices and TA-Lib indicators named in the condition), and the
     tickers in your market store that match, with those columns.
@@ -46,14 +51,16 @@ class NamedScreensDemo
       -l, --list         list the screens in the file and exit
       -n, --rows N       matches to show per screen (default 5; 0 = all)
       -d, --as-of DATE   screen as of an earlier date (YYYY-MM-DD)
-      -f, --file PATH    the screens file (default #{SQA::Screener::Library.default_path})
+      -f, --file PATH    the screens file (default examples/screens.yml, three
+                         SMA screens; your own is #{SQA::Screener::Library.default_path})
       -h, --help         show this help
 
     Examples:
       bundle exec ruby examples/18_named_screens.rb all
-      bundle exec ruby examples/18_named_screens.rb golden_cross top_gainers --rows 10
-      bundle exec ruby examples/18_named_screens.rb oversold --as-of 2026-12-01
+      bundle exec ruby examples/18_named_screens.rb golden_cross above_200_day_sma --rows 10
+      bundle exec ruby examples/18_named_screens.rb pullback_to_50_day_sma --as-of 2026-12-01
       bundle exec ruby examples/18_named_screens.rb --list
+      bundle exec ruby examples/18_named_screens.rb all --file ~/.config/sqa/screens.yml
 
     Reads your configured sqa.db (never writes it); no network, no API key.
     An educational tool: none of this is investment advice.
@@ -67,7 +74,7 @@ class NamedScreensDemo
   # @param argv [Array<String>]
   # @return [Integer] exit status
   def self.run(argv)
-    options = { rows: 5, path: SQA::Screener::Library.default_path }
+    options = { rows: 5, path: SCREENS }
     names   = parser(options).parse(argv)
     return usage if options[:help] || (names.empty? && !options[:list])
 
