@@ -14,6 +14,14 @@
   read. Options: `limit:`, `columns:`, `tickers:`, `as_of:`, `stale:`
   (`:skip` drops tickers with an older latest bar), `store:`. See
   `docs/advanced/screener.md`.
+- `SQA::Screener.named(name, **overrides)` builds a screener from a screen
+  saved by name in `screens.yml` (`$XDG_CONFIG_HOME/sqa/` or
+  `~/.config/sqa/`, beside `sqa.yml`; `path:` reads another file). A screen
+  holds a `description` and the screener's `where`, `order`, `limit` and
+  `columns`; keywords given to `named` replace them or choose the universe.
+  `SQA::Screener::Library` reads the file (`#names`, `#fetch` returning a
+  `Screen`), raising `ArgumentError` on a missing file or an unknown key and
+  `KeyError` on an unknown name.
 - `SQA::Store::Market#prices` takes `limit:`, keeping only the newest rows
   (still returned oldest first).
 - `SQA::Finviz`, a reader for Finviz's public quote page

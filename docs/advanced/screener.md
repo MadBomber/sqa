@@ -103,6 +103,49 @@ more bars than that comes back as `nil` (SQL `NULL`), and a comparison with
 `NULL` matches nothing. Exponential averages (EMA, RSI, MACD) take a few times
 their period to settle, so 500 bars covers a 200-day EMA with room to spare.
 
+## Saved screens
+
+Screens used again and again can be kept by name in a YAML file,
+`screens.yml` in SQA's config directory: `$XDG_CONFIG_HOME/sqa/screens.yml`
+when `XDG_CONFIG_HOME` is set, otherwise `~/.config/sqa/screens.yml` (beside
+`sqa.yml`). Each top-level key names a screen. Its value holds a
+`description` and any of the screener's keywords: `where`, `order`, `limit`,
+`columns`.
+
+```yaml
+golden_cross:
+  description: 50-day SMA crossed above the 200-day SMA today
+  where: sma_50_prev <= sma_200_prev AND sma_50 > sma_200
+
+top_gainers:
+  description: Biggest one-day percentage gains
+  order: roc_1 DESC
+  limit: 10
+  columns: volume
+```
+
+`SQA::Screener.named` returns a screener for one of them, ready to run.
+Keywords given to it replace the saved ones or choose the universe:
+
+```ruby
+SQA::Screener.named(:golden_cross).run
+SQA::Screener.named(:top_gainers, limit: 5, as_of: '2026-12-01').run
+SQA::Screener.named(:oversold, path: 'my_screens.yml').run
+```
+
+`SQA::Screener::Library` reads the whole file: `#names` lists the screens in
+file order, and `#fetch(name)` returns a `Screen` with its `description`.
+
+```ruby
+library = SQA::Screener::Library.new
+library.names                          # => ["top_gainers", "top_losers", ...]
+library.fetch(:golden_cross).description
+```
+
+A missing file, a screen that is not a mapping, or a key other than those five
+raises `ArgumentError`. An unknown name raises `KeyError`, listing the names
+the file has.
+
 ## How it works
 
 1. Every bare name in `where:`, `order:` and `columns:` is parsed into a

@@ -52,6 +52,23 @@ module SQA
     # @return [Array<Hash>] the matching rows
     def self.run(where = nil, **) = new(where, **).run
 
+    # A screener for a screen saved in `screens.yml` (see {Library}).
+    #
+    #   SQA::Screener.named('golden_cross').run
+    #   SQA::Screener.named(:top_gainers, limit: 5, as_of: '2026-12-01').run
+    #
+    # @param name [String, Symbol] the screen's name in the file
+    # @param path [String, Pathname] the screens file; SQA's XDG config
+    #   directory by default
+    # @param overrides [Hash] keywords of {#initialize} that replace the
+    #   saved ones or choose the universe
+    # @return [Screener] not yet run
+    # @raise [KeyError] when the file has no screen by that name
+    # @raise [ArgumentError] when the file is missing or malformed
+    def self.named(name, path: Library.default_path, **overrides)
+      Library.new(path).fetch(name).screener(**overrides)
+    end
+
     # @param where [String, nil] SQLite condition each ticker's row must meet;
     #   nil keeps every row
     # @param order [String, nil] SQLite ORDER BY expression (`rsi_14`, `roc_1 DESC`)
@@ -128,3 +145,4 @@ require_relative 'screener/bars'
 require_relative 'screener/call'
 require_relative 'screener/column'
 require_relative 'screener/universe'
+require_relative 'screener/library'
