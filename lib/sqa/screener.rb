@@ -48,6 +48,10 @@ module SQA
     # @return [Universe] the tickers and bars screened
     attr_reader :universe
 
+    # @return [Array<String>] the column names asked for with `columns:`,
+    #   beyond those the condition and order use
+    attr_reader :shown
+
     # @param where [String, nil] see {#initialize}
     # @return [Array<Hash>] the matching rows
     def self.run(where = nil, **) = new(where, **).run
@@ -82,7 +86,8 @@ module SQA
       @where    = where
       @order    = order
       @limit    = limit && Integer(limit)
-      @columns  = column_names(columns).map { Column.parse(it) }
+      @shown    = requested(columns)
+      @columns  = column_names.map { Column.parse(it) }
       @universe = Universe.new(**universe)
     end
 
@@ -106,16 +111,52 @@ module SQA
       ].compact.join(' ')
     end
 
+    # This screener as a named screen: its condition, order, limit and the
+    # columns asked for. The universe (tickers, as_of, ...) is not part of it.
+    #
+    # @param name [String, Symbol]
+    # @param description [String, nil] what the screen looks for
+    # @return [Screen]
+    def to_screen(name, description: nil)
+      Screen.new(name: name.to_s, description:, where:, order:, limit:, columns: (shown.join(' ') unless shown.empty?))
+    end
+
+    # Saves this screener as a named screen in a screens file, so that
+    # {Screener.named} can run it again. The file keeps its comments and
+    # other screens: the screen is added at its end, or with `replace: true`
+    # takes the place of the screen already saved under that name. A missing
+    # file (and its directory) is created.
+    #
+    #   SQA::Screener.new('rsi_14 < 30 AND close > sma_200', order: 'rsi_14')
+    #                .save(:oversold_uptrend, description: 'Oversold above the 200-day SMA')
+    #
+    # @param name [String, Symbol] the screen's name: letters, digits, _ and -
+    # @param description [String, nil] what the screen looks for
+    # @param path [String, Pathname] the screens file; SQA's configured one
+    #   by default (see {Library.default_path})
+    # @param replace [Boolean] replace a screen already saved under the name
+    # @return [Screen] the screen saved
+    # @raise [ArgumentError] when the name is taken (and replace is false),
+    #   is not a plain name, or the file is not a screens file
+    def save(name, description: nil, path: Library.default_path, replace: false)
+      screen = to_screen(name, description:)
+      ScreensFile.new(path).save(screen, replace:)
+      screen
+    end
+
     private
 
-    # close first, then every name in the condition, the order and columns:.
-    def column_names(extra)
+    # The names in columns:, checked.
+    def requested(extra)
       wanted = Array(extra).flat_map { it.to_s.downcase.split(/[\s,]+/) }
       bad    = wanted.grep_v(NAME)
       raise ArgumentError, "not a column name: #{bad.join(', ')}" unless bad.empty?
 
-      (['close'] + Expression.names(where) + Expression.names(order) + wanted).uniq - META
+      wanted.uniq
     end
+
+    # close first, then every name in the condition, the order and columns:.
+    def column_names = (['close'] + Expression.names(where) + Expression.names(order) + shown).uniq - META
 
     def row(ticker, bars)
       { 'ticker' => ticker, 'timestamp' => bars.timestamp }.merge(columns.to_h { [it.name, it.value(bars)] })
@@ -146,3 +187,4 @@ require_relative 'screener/call'
 require_relative 'screener/column'
 require_relative 'screener/universe'
 require_relative 'screener/library'
+require_relative 'screener/screens_file'

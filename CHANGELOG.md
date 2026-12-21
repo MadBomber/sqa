@@ -22,6 +22,14 @@
   `SQA::Screener::Library` reads the file (`#names`, `#fetch` returning a
   `Screen`), raising `ArgumentError` on a missing file or an unknown key and
   `KeyError` on an unknown name.
+- `SQA::Screener#save(name, description:, path:, replace:)` saves a screener
+  (condition, order, limit and the columns asked for) as a named screen in
+  the screens file. It is added as text at the end, so the file's comments
+  and other screens are kept; `replace: true` swaps only that screen's lines.
+  The result is checked by loading it before it replaces the file, a missing
+  file is created, and `#to_screen` returns the `Screen` without writing.
+  `SQA::Screener::ScreensFile` does the writing. `Library` now reports a
+  file that is not valid YAML as an `ArgumentError`.
 - `SQA.config.screens_file` (`SQA_SCREENS_FILE`, or `screens_file:` in
   `sqa.yml`; a leading `~` is expanded) points `SQA::Screener.named` and
   `SQA::Screener::Library` at a screens file outside the XDG config

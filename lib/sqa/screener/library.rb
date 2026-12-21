@@ -66,7 +66,7 @@ module SQA
         @path = Pathname.new(path.to_s).expand_path
         raise ArgumentError, "no screens file at #{@path}" unless @path.file?
 
-        document = YAML.safe_load_file(@path) || {}
+        document = parse
         raise ArgumentError, "#{@path} must map screen names to screens" unless document.is_a?(Hash)
 
         @screens = document.to_h { |name, fields| [name.to_s, build(name.to_s, fields)] }
@@ -85,6 +85,13 @@ module SQA
       end
 
       private
+
+      # The file's YAML document, or an empty mapping for an empty file.
+      def parse
+        YAML.safe_load_file(@path) || {}
+      rescue Psych::SyntaxError => e
+        raise ArgumentError, "#{@path} is not valid YAML: #{e.problem} at line #{e.line}"
+      end
 
       def build(name, fields)
         raise ArgumentError, "screen #{name} in #{path} must be a mapping" unless fields.is_a?(Hash)

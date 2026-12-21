@@ -150,9 +150,45 @@ library.names                          # => ["top_gainers", "top_losers", ...]
 library.fetch(:golden_cross).description
 ```
 
-A missing file, a screen that is not a mapping, or a key other than those five
-raises `ArgumentError`. An unknown name raises `KeyError`, listing the names
+A missing file, a file that is not valid YAML, a screen that is not a
+mapping, or a key other than those five raises `ArgumentError`.
+An unknown name raises `KeyError`, listing the names
 the file has.
+
+### Saving a screen
+
+`SQA::Screener#save` adds a screener to the screens file under a name, so
+`named` can run it again. It saves the condition, order, limit and the
+columns asked for with `columns:`; the universe (`tickers:`, `as_of:`, ...)
+is not part of a screen.
+
+```ruby
+SQA::Screener.new('rsi_14 < 35 AND close > sma_50', order: 'rsi_14', limit: 10, columns: 'macd_hist')
+             .save(:dip_in_uptrend, description: 'RSI under 35 above the 50-day SMA')
+
+SQA::Screener.named(:dip_in_uptrend).run
+```
+
+The screen is written to SQA's configured screens file (`path:` picks
+another) as YAML text added at the end of the file, so its comments, layout
+and other screens are kept as they are:
+
+```yaml
+dip_in_uptrend:
+  description: RSI under 35 above the 50-day SMA
+  where: rsi_14 < 35 AND close > sma_50
+  order: rsi_14
+  limit: 10
+  columns: macd_hist
+```
+
+A name already in the file is refused unless `replace: true` is given; then
+only that screen's lines (its name and the indented lines under it) are
+swapped for the new ones. A name is letters, digits, `_` and `-`. A missing
+file, and its directory, are created. The new text is checked by loading it
+as a screens file before it replaces the old one, so a failed save leaves the
+file as it was. `#to_screen(name, description:)` returns the `Screen` that
+`save` would write.
 
 ## How it works
 

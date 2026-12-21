@@ -107,6 +107,12 @@ class ScreenerLibraryTest < Minitest::Test
     assert_raises(ArgumentError) { library("bad: close > 1\n") }
   end
 
+  def test_invalid_yaml_raises_argument_error
+    error = assert_raises(ArgumentError) { library("rising:\n  where: [unclosed\n") }
+
+    assert_match(/is not valid YAML/, error.message)
+  end
+
   def test_empty_file_has_no_screens
     assert_empty library('').names
   end
