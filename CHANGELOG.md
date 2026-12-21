@@ -15,6 +15,25 @@
   ticker an hour (`max_age:` overrides), at least a second between
   requests, and a 15-minute pause after HTTP 403/429 (`RateLimitError`).
   Adds a runtime dependency on `nokogiri`.
+- `SQA::WallStreetZen`, a reader for wallstreetzen.com's public pages. No
+  key, and no HTML parsing: each page carries its data as react_on_rails
+  props JSON, which `WallStreetZen::Parser` extracts and normalizes
+  (snake_case Symbol keys, number strings as Integers or Floats, ISO dates as Dates,
+  epoch-millisecond timestamps as UTC Times). `company(ticker)` resolves a
+  ticker (share classes such as `BRK.B` included) through the site's search
+  API; `page(ticker, name)` reads the overview, forecast, ownership,
+  dividends, earnings, revenue or statistics page; `section(ticker, name)`
+  one named part of them (analyst ratings, insider trades, top shareholders,
+  EPS and revenue forecasts, weekly prices with fair value, ...);
+  `zen_rating(ticker)` the Zen Score and its A-F component grades;
+  `analyst(slug)` one analyst's ranking, best and worst calls and coverage;
+  `analysts(page)` the ranking of about 5,600 analysts. Signed out, the
+  newest few analyst ratings per stock arrive `locked: true` without names.
+  Same manners as Finviz: one request per page an hour, a second between
+  requests, a 15-minute pause after HTTP 403/429.
+- `SQA::Polite`, the request pacing, refusal cooldown and status handling
+  that `SQA::Finviz` and `SQA::WallStreetZen` share (`Finviz::STATUSES` gave
+  way to `Finviz::REDIRECTS`; Finviz's behaviour and messages are unchanged).
 
 ## [0.0.40] - 2026-12-20
 

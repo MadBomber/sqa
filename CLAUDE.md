@@ -230,6 +230,21 @@ a shared `.recent` template (they only supply `COMPACT_DAYS` + a private
   the ratings table is the innermost one with a "Rating Change" header; "EPS next Y" appears twice
   (second becomes `:eps_next_y_growth`). Tests use `test/fixtures/finviz_quote.html`, a made-up
   company in Finviz's structure; `RUN_INTEGRATION_TESTS=1` reads a live page.
+- **WallStreetZen** (`SQA::WallStreetZen`, `lib/sqa/wall_street_zen.rb` + `wall_street_zen/{parser,catalog,page}.rb`)
+  — not a price source. The site is Rails + react_on_rails, so every page embeds its whole data as JSON in
+  `<script class="js-react-on-rails-component">` (`Parser::PROPS_SCRIPT`, the one layout dependency); no
+  nokogiri. Company URLs need the exchange (`/stocks/us/nasdaq/nvda`; `/stocks/<ticker>` 302s there), so
+  `.company` resolves tickers through `/api/companies/search?q=` (exact ticker match; handles `BRK.B`) and
+  remembers them. `Catalog::PAGES`/`SECTIONS` name the pages and their parts. Signed out, all of it is
+  served except the analyst names on the newest ~5 ratings per stock (`locked: true`) and full financial
+  statements (404). `/analysts?page=N` (100 a page, ~5,600 analysts) and `/analysts/<slug>` give analyst
+  track records (win rate, average return, Sharpe, best/worst calls). robots.txt allows these paths; terms
+  not reviewed (2026-12-20). Ratios are mostly fractions but not uniformly (market dividend yield 1.09 is a
+  percentage). Tests use `test/fixtures/wall_street_zen_page.html`, made-up props; `RUN_INTEGRATION_TESTS=1`
+  reads live pages.
+- **`SQA::Polite`** (`lib/sqa/polite.rb`) — the pacing (`MIN_INTERVAL`), 403/429 cooldown
+  (`RATE_LIMIT_COOLDOWN`) and `body!` status handling both scrapers `extend`; a new scraper should too
+  (Exhale flags a copied `pace`/`read`).
 
 **When `SQA::Stock` asks for new bars** (`should_update?`): not under
 `lazy_update`, not without the source's API key, not when the newest stored bar

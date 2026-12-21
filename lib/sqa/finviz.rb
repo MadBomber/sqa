@@ -20,9 +20,12 @@
 #
 require 'faraday'
 require 'nokogiri'
+require_relative 'polite'
 
 module SQA
   module Finviz
+    extend Polite
+
     BASE_URL   = 'https://finviz.com'
     QUOTE_PATH = '/stock' # /quote and /quote.ashx answer 301 to it
     CONNECTION = Faraday.new(url: BASE_URL)
@@ -35,16 +38,13 @@ module SQA
     CACHE_TTL           = 3_600 # seconds a quote is reused
     MIN_INTERVAL        = 1.0   # seconds between requests
     RATE_LIMIT_COOLDOWN = 900   # seconds without requests after a 429/403
-    # HTTP statuses read specially: a refusal starts the cooldown; a redirect is followed once.
-    STATUSES            = { refused: [403, 429].freeze, redirect: [301, 302].freeze }.freeze
+    REDIRECTS           = [301, 302].freeze # followed once
 
     @cache        = {}
     @mutex        = Mutex.new
     @last_request = nil
 
     class << self
-      attr_accessor :rate_limited_until, :last_request
-
       # The parsed quote page for a ticker, from memory when fetched recently.
       #
       # @param ticker [String]
@@ -86,22 +86,7 @@ module SQA
       # @return [String] the body of a 200 answer
       # @raise [RateLimitError] for 403/429 (starts the cooldown)
       # @raise [ApiError] for any other status
-      def read(response, symbol, now = Time.now)
-        status = response.status
-        return response.body.to_s if status == 200
-
-        if STATUSES[:refused].include?(status)
-          self.rate_limited_until = now + RATE_LIMIT_COOLDOWN
-          RateLimitError.raise("Finviz refused the request (HTTP #{status}); not calling it again for #{RATE_LIMIT_COOLDOWN}s")
-        end
-        ApiError.raise(status == 404 ? "Finviz has no quote page for #{symbol}" : "Finviz HTTP #{status} for #{symbol}")
-      end
-
-      # @raise [RateLimitError] while the cooldown runs
-      def check_rate_limit!(now = Time.now)
-        wait = rate_limited_until && (rate_limited_until - now)
-        RateLimitError.raise("Finviz rate limit: not calling it again for #{wait.ceil}s") if wait&.positive?
-      end
+      def read(response, symbol, now = Time.now) = body!(response, symbol, "Finviz has no quote page for #{symbol}", now)
 
       # A Finviz-formatted number as a Float: "1.75B" => 1.75e9,
       # "12,686,698" => 12686698.0, "15.98%" => 15.98 (percent, as shown),
@@ -117,16 +102,7 @@ module SQA
       # @return [Faraday::Response]
       def follow(response)
         location = response.headers['location']
-        STATUSES[:redirect].include?(response.status) && location ? CONNECTION.get(location, nil, HEADERS) : response
-      end
-
-      private
-
-      # Waits until MIN_INTERVAL has passed since the last request.
-      def pace(now)
-        waited = last_request && (now - last_request)
-        sleep(MIN_INTERVAL - waited) if waited && waited < MIN_INTERVAL
-        self.last_request = Time.now
+        REDIRECTS.include?(response.status) && location ? CONNECTION.get(location, nil, HEADERS) : response
       end
     end
   end
