@@ -2,958 +2,962 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://madbomber.github.io/sqa/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/ai_and_ml/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/data_frame/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/factors_that_impact_price/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/file_formats/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/finviz/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/genetic_programming/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/i_gotta_an_idea/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/identify_wave_condition/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/indicators/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/libsvm_file_format/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/mean_reversion/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/options/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/predict_next_value/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/requirements/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategy/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/tags/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/terms_of_use/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/backtesting/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/ensemble/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/fpop/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/multi-timeframe/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/pattern-matcher/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/portfolio-optimizer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/portfolio/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/risk-management/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
+    </url>
+    <url>
+         <loc>https://madbomber.github.io/sqa/advanced/screener/</loc>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/strategy-generator/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/strategy-lab/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/advanced/streaming/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api/dataframe/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/alphavantageapi/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/alphavantageapi_endpoint/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/apierror/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/notimplemented/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/ratelimiterror/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_metrics/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_parts/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_parts_quote/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_parts_sizing/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_parts_tape/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_backtest_results/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_badparametererror/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_config/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_configurationerror/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_datafetcherror/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_alphavantage/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_dailypricesource/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_data/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_fetchwindow/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_fmp/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_series/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_stooq/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_table/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_table_construction/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_dataframe_yahoofinance/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_ensemble/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_fmp/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_fpop/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_geneticprogram/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_geneticprogram_individual/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_geneticprogram_settings/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_allocator/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_allocator_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_allocator_walksettings/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_axis/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_backtest/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_backtest_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_bars/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_benchmark/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_benchmark_randomrequest/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_benchmark_randomresult/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_costs/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_error/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_evaluation/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_evaluationrequest/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_closetrigger/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_exit/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_intrabartrigger/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_rules/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_trade/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_exits_walk/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_lookahead/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_lookahead_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_mcpt/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_mcpt_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_mcpt_scorer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_mcpt_settings/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_account/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_account_fill/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_audit/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_guard/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_halted/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_rejected/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paper_ticket/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_axiskind/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_gridoptions/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_highedge/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_integerscale/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_lowedge/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_realscale/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_paramscan_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_pnl/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_pnl_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_quality/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_quality_check/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_regimes/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_regimes_bucket/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_report/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_scansetup/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_sensitivity/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_sensitivity_cell/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_sensitivity_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_signals/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_stats/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_stats_summary/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_trades/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_trades_opentrade/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_trades_step/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_trades_summary/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_trades_trade/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward_result/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward_run/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward_schedule/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward_search/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_lab_walkforward_stitched/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_marketcalendar/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_marketregime/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_multitimeframe/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_multitimeframe_analysis/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_patternmatcher/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_patternmatcher_chartpatterns/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_patternmatcher_patternmath/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_patternmatcher_searchspec/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_pluginmanager/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_portfolio/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_portfolio_position/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_portfolio_trade/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_portfoliooptimizer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_portfoliooptimizer_calc/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_riskmanager/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_riskmanager_stats/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_seasonalanalyzer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_sectoranalyzer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_sectoranalyzer_builders/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_sectoranalyzer_factquery/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stock/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stock_classmethods/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stock_conversions/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stock_pricerefresh/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_base/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_importer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_importer_legacy/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_importer_report/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_importer_tally/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_market/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_copymode/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_costbasis/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_editing/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_fill/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_holding/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_kindchange/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_newportfolio/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_rows/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_rules/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_traderequest/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_transfer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_portfolio_transfer_saveoptions/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_store_stockdocuments/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_bollingerbands/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_common/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_consensus/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_ema/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_kbs/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_kbs_factclassifier/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_macd/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_mp/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_mr/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_random/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_rsi/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_sma/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_stochastic/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategy_volumebreakout/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_contextanalysis/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_indicatorcache/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_indicatorstates/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_inflectionpoints/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_pattern/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_patterncontext/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_patternminer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_profitablepoint/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_profitscanner/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_settings/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_strategybuilder/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_walkforward/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_walkforward_plan/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_strategygenerator_walkforward_window/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stream/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stream_bar/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stream_series/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stream_status/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_stream_support/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/sqa_ticker/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/api-reference/string/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/concepts/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/contributing/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/data-sources/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/getting-started/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/getting-started/installation/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/getting-started/quick-start/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/indicators/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/bollinger-bands/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/consensus/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/custom/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/ema/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/kbs/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/macd/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/market-profile/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/mean-reversion/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/rsi/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/sma/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/stochastic/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://madbomber.github.io/sqa/strategies/volume-breakout/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
 </urlset>
