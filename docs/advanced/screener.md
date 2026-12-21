@@ -1,0 +1,120 @@
+# Stock Screener
+
+`SQA::Screener` answers one question: which tickers in the market store match
+these conditions on their latest bar?
+
+A condition is an SQLite expression. Its columns are prices and
+[TA-Lib](https://ta-lib.org) indicators, written by name. The screener reads
+the names in the condition, computes those values for every ticker, and runs
+the condition over the resulting rows, one row per ticker.
+
+```ruby
+require 'sqa'
+SQA.init
+
+SQA::Screener.run('rsi_14 < 30 AND close > sma_200', order: 'rsi_14')
+# => [{"ticker" => "...", "timestamp" => "2026-12-18", "close" => ..., "rsi_14" => ..., "sma_200" => ...}, ...]
+```
+
+!!! warning "Educational tool"
+    A screen finds tickers whose numbers match a condition. It is not advice
+    and says nothing about what a stock will do next.
+
+## Examples
+
+```ruby
+# Golden cross on the latest bar
+SQA::Screener.run('sma_50_prev < sma_200_prev AND sma_50 > sma_200')
+
+# Volume at least twice its 20-day average
+SQA::Screener.run('volume > 2 * sma_20_volume', order: 'volume / sma_20_volume DESC')
+
+# Top ten gainers and losers on the day
+SQA::Screener.run(order: 'roc_1 DESC', limit: 10)
+SQA::Screener.run(order: 'roc_1', limit: 10)
+
+# Within 2% of the 52-week high
+SQA::Screener.run('close >= 0.98 * max_252_high')
+
+# Closed below the lower Bollinger Band
+SQA::Screener.run('close < bbands_20_2_2_lower')
+
+# A bullish engulfing candle today
+SQA::Screener.run('cdlengulfing > 0')
+
+# Show more columns than the condition uses
+SQA::Screener.run('rsi_14 > 70', columns: 'macd_hist atr_14 adx_14')
+```
+
+SQLite's functions and operators work as usual: `abs(close - sma_20) / sma_20 < 0.01`,
+`ticker IN ('aapl', 'msft')`, `rsi_14 BETWEEN 40 AND 60`. A name followed by
+`(` is an SQL function, so `max(open, close)` is SQLite's `MAX`, while a bare
+`max_252` is TA-Lib's.
+
+## Column names
+
+Prices: `open`, `high`, `low`, `close`, `adj_close`, `volume`. Every row also
+has `ticker` and `timestamp` (the date of its latest bar).
+
+Indicators are TA-Lib function names, lowercase, with their parts joined by
+underscores:
+
+```
+<function>[_<option>...][_<output>][_<series>][_prev[N]]
+```
+
+| Part | Meaning | Examples |
+|------|---------|----------|
+| function | Any TA-Lib function (`SMA`, `RSI`, `MACD`, `PLUS_DI`, `CDLDOJI`, ...) | `rsi`, `plus_di`, `cdldoji` |
+| option | Option values in TA-Lib's order for that function. Those left out keep TA-Lib's defaults. Write a decimal point as `p`. | `sma_20`, `macd_12_26_9`, `sar_0p02_0p2` |
+| output | One output of a function that has several. The first output when left out. The name may drop the function's prefix or a `_band` suffix. | `macd_hist`, `macd_signal`, `bbands_upper`, `stoch_slow_d` |
+| series | The price a single-series function reads. `close` when left out. Functions that read OHLC prices themselves (ATR, ADX, STOCH, candles) take no series. | `sma_20_volume`, `max_252_high` |
+| prev | The value one bar back, or N bars back. Prices take it too. | `sma_50_prev`, `close_prev5` |
+
+To see a function's options in order, with defaults, and its outputs:
+
+```ruby
+info = SQA::TAI::Native.function_info('BBANDS')
+info.opt_inputs.map { [it.name, it.default_value] }
+# => [["optInTimePeriod", 20.0], ["optInNbDevUp", 2.0], ["optInNbDevDn", 2.0], ["optInMAType", 0.0]]
+info.outputs.map(&:name)
+# => ["outRealUpperBand", "outRealMiddleBand", "outRealLowerBand"]
+```
+
+A name the screener cannot resolve raises `ArgumentError` before anything is
+computed. Functions that compare two series (`BETA`, `CORREL`) cannot be
+screened on.
+
+## Options
+
+| Keyword | Default | Meaning |
+|---------|---------|---------|
+| `order:` | none | SQLite `ORDER BY` expression (`rsi_14`, `roc_1 DESC`) |
+| `limit:` | none | The most rows to return |
+| `columns:` | `[]` | More columns to show (`"rsi_14 sma_50"` or an Array) |
+| `tickers:` | every ticker in the store | The tickers to screen |
+| `as_of:` | the newest bar | Screen as of an earlier date |
+| `bars:` | 500 | How many of each ticker's newest bars to read |
+| `stale:` | `:skip` | `:skip` leaves out tickers whose latest bar is older than the newest one screened; `:keep` screens them on their own latest bar |
+| `store:` | `SQA::Store.market` | The market store to read |
+
+`bars:` sets how much history each indicator sees. An indicator that needs
+more bars than that comes back as `nil` (SQL `NULL`), and a comparison with
+`NULL` matches nothing. Exponential averages (EMA, RSI, MACD) take a few times
+their period to settle, so 500 bars covers a 200-day EMA with room to spare.
+
+## How it works
+
+1. Every bare name in `where:`, `order:` and `columns:` is parsed into a
+   column: a price, or a TA-Lib call with its options, output, series and
+   bar offset.
+2. For each ticker, the newest `bars:` prices are read from the market store,
+   oldest first. Each distinct TA-Lib call runs once per ticker (`macd_hist`
+   and `macd_signal_prev` share a single MACD run), and each column takes its
+   value from the latest bar or the one it names.
+3. The rows go into a private in-memory SQLite table named `screen`, and
+   `SELECT * FROM screen WHERE (...) ORDER BY ... LIMIT ...` runs over it.
+   `SQA::Screener#sql` shows that statement. The market store is only read,
+   never written.
+
+A screen over about 300 tickers takes a fraction of a second.

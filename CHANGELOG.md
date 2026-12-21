@@ -1,6 +1,21 @@
 ## [Unreleased]
 
 ### Added
+- `SQA::Screener`, a stock screener over the market store.
+  `SQA::Screener.run('rsi_14 < 30 AND close > sma_200', order: 'rsi_14')`
+  returns one Hash per ticker whose latest bar meets the condition. The
+  condition and order are SQLite expressions; their bare names are prices
+  or TA-Lib indicators (`<function>[_<option>...][_<output>][_<series>][_prev[N]]`,
+  e.g. `macd_12_26_9_hist`, `sma_20_volume`, `max_252_high`, `sma_50_prev`),
+  resolved through TA-Lib's own function descriptions so any single-series
+  or OHLCV function works with no code of its own. Each distinct TA-Lib
+  call runs once per ticker over its newest `bars:` (default 500); the rows
+  are evaluated in a private in-memory SQLite table, so `sqa.db` is only
+  read. Options: `limit:`, `columns:`, `tickers:`, `as_of:`, `stale:`
+  (`:skip` drops tickers with an older latest bar), `store:`. See
+  `docs/advanced/screener.md`.
+- `SQA::Store::Market#prices` takes `limit:`, keeping only the newest rows
+  (still returned oldest first).
 - `SQA::Finviz`, a reader for Finviz's public quote page
   (`finviz.com/stock?t=TICKER&p=d`). `SQA::Finviz.quote(ticker)` returns a
   `Finviz::Quote` with company name, sector, industry, country, cap and

@@ -193,8 +193,10 @@ module SQA
       # @param ticker [String]
       # @param from [Date, String, nil] Inclusive lower bound
       # @param to [Date, String, nil] Inclusive upper bound
+      # @param limit [Integer, nil] Keep only the newest this many rows (still
+      #   returned oldest first)
       # @return [Array<Hash>]
-      def prices(ticker, from: nil, to: nil)
+      def prices(ticker, from: nil, to: nil, limit: nil)
         sql    = +'SELECT timestamp, open_price, high_price, low_price, close_price, adj_close_price, volume FROM prices WHERE ticker = ?'
         values = [normalize(ticker)]
 
@@ -208,7 +210,9 @@ module SQA
           values << Base.iso_date(to)
         end
 
-        db.execute("#{sql} ORDER BY timestamp ASC", values)
+        return db.execute("#{sql} ORDER BY timestamp ASC", values) unless limit
+
+        db.execute("SELECT * FROM (#{sql} ORDER BY timestamp DESC LIMIT ?) ORDER BY timestamp ASC", [*values, Integer(limit)])
       end
 
       # @param ticker [String]

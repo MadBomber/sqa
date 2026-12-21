@@ -1,0 +1,130 @@
+# lib/sqa/screener.rb
+# frozen_string_literal: true
+
+require 'sqlite3'
+
+module SQA
+  # A stock screener over the market store: which tickers match these
+  # conditions on their latest bar?
+  #
+  # A condition is an SQLite expression over one row per ticker. Its columns
+  # are prices and TA-Lib indicators named as {Column} describes, and the
+  # screener works out which to compute from the condition itself, so any of
+  # TA-Lib's functions can be screened on by name:
+  #
+  #   SQA::Screener.run('rsi_14 < 30 AND close > sma_200')
+  #   SQA::Screener.run('sma_50_prev < sma_200_prev AND sma_50 > sma_200')   # golden cross
+  #   SQA::Screener.run('volume > 2 * sma_20_volume', order: 'roc_1 DESC', limit: 10)
+  #   SQA::Screener.run(order: 'roc_1 DESC', limit: 10)                      # top gainers
+  #
+  # Each row comes back as a Hash of ticker, timestamp, close and every
+  # column the condition, the order or `columns:` named. SQL functions work
+  # as usual (`abs(close - sma_20) / sma_20 < 0.01`).
+  #
+  # Prices are read from {SQA::Store::Market} (the newest `bars:` of each
+  # ticker) and never written; the condition runs in a private in-memory
+  # SQLite database holding only the computed rows.
+  #
+  # Educational tool: a screen finds tickers whose numbers match, nothing more.
+  class Screener
+    # Columns every row has that are not computed from prices.
+    META = %w[ticker timestamp].freeze
+
+    # What a name in `columns:` must look like.
+    NAME = /\A[a-z_][a-z0-9_]*\z/
+
+    # @return [String, nil] the SQL condition
+    attr_reader :where
+
+    # @return [String, nil] the SQL ORDER BY expression
+    attr_reader :order
+
+    # @return [Integer, nil] the most rows returned
+    attr_reader :limit
+
+    # @return [Array<Column>] the computed columns, in the order rows show them
+    attr_reader :columns
+
+    # @return [Universe] the tickers and bars screened
+    attr_reader :universe
+
+    # @param where [String, nil] see {#initialize}
+    # @return [Array<Hash>] the matching rows
+    def self.run(where = nil, **) = new(where, **).run
+
+    # @param where [String, nil] SQLite condition each ticker's row must meet;
+    #   nil keeps every row
+    # @param order [String, nil] SQLite ORDER BY expression (`rsi_14`, `roc_1 DESC`)
+    # @param limit [Integer, nil] the most rows to return
+    # @param columns [Array<String>, String] more columns to show, beyond
+    #   those the condition and order use (`"rsi_14 sma_50"`)
+    # @param universe [Hash] keywords of {Universe}: store:, tickers:, as_of:,
+    #   bars:, stale:
+    # @raise [ArgumentError] on a column name the screener does not know
+    def initialize(where = nil, order: nil, limit: nil, columns: [], **universe)
+      @where    = where
+      @order    = order
+      @limit    = limit && Integer(limit)
+      @columns  = column_names(columns).map { Column.parse(it) }
+      @universe = Universe.new(**universe)
+    end
+
+    # @return [Array<Hash>] one Hash per matching ticker, keyed by column name
+    # @raise [ArgumentError] when SQLite rejects the condition or order
+    def run
+      rows = universe.each_bars.map { |ticker, bars| row(ticker, bars) }
+      query(universe.current(rows))
+    end
+
+    # @return [Array<String>] the column names of each returned row, in order
+    def names = META + columns.map(&:name)
+
+    # @return [String] the SELECT run over the computed rows
+    def sql
+      [
+        'SELECT * FROM screen',
+        ("WHERE (#{where})" if where),
+        ("ORDER BY #{order}" if order),
+        ("LIMIT #{limit}" if limit)
+      ].compact.join(' ')
+    end
+
+    private
+
+    # close first, then every name in the condition, the order and columns:.
+    def column_names(extra)
+      wanted = Array(extra).flat_map { it.to_s.downcase.split(/[\s,]+/) }
+      bad    = wanted.grep_v(NAME)
+      raise ArgumentError, "not a column name: #{bad.join(', ')}" unless bad.empty?
+
+      (['close'] + Expression.names(where) + Expression.names(order) + wanted).uniq - META
+    end
+
+    def row(ticker, bars)
+      { 'ticker' => ticker, 'timestamp' => bars.timestamp }.merge(columns.to_h { [it.name, it.value(bars)] })
+    end
+
+    def query(rows)
+      db = SQLite3::Database.new(':memory:', results_as_hash: true)
+      load_rows(db, rows)
+      db.execute(sql)
+    rescue SQLite3::SQLException => e
+      raise ArgumentError, "SQLite rejected the screen (#{e.message}): #{sql}"
+    ensure
+      db&.close
+    end
+
+    def load_rows(db, rows)
+      header = names
+      db.execute("CREATE TABLE screen (#{header.map { %("#{it}") }.join(', ')})")
+      insert = "INSERT INTO screen VALUES (#{Array.new(header.size, '?').join(', ')})"
+      db.transaction { rows.each { db.execute(insert, it.values_at(*header)) } }
+    end
+  end
+end
+
+require_relative 'screener/expression'
+require_relative 'screener/bars'
+require_relative 'screener/call'
+require_relative 'screener/column'
+require_relative 'screener/universe'
