@@ -1897,6 +1897,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#saved-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2934,6 +2945,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#saved-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saved screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-it-works" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3179,6 +3201,38 @@ screened on.</p>
 more bars than that comes back as <code>nil</code> (SQL <code>NULL</code>), and a comparison with
 <code>NULL</code> matches nothing. Exponential averages (EMA, RSI, MACD) take a few times
 their period to settle, so 500 bars covers a 200-day EMA with room to spare.</p>
+<h2 id="saved-screens">Saved screens<a class="headerlink" href="#saved-screens" title="Permanent link">&para;</a></h2>
+<p>Screens used again and again can be kept by name in a YAML file,
+<code>screens.yml</code> in SQA's config directory: <code>$XDG_CONFIG_HOME/sqa/screens.yml</code>
+when <code>XDG_CONFIG_HOME</code> is set, otherwise <code>~/.config/sqa/screens.yml</code> (beside
+<code>sqa.yml</code>). Each top-level key names a screen. Its value holds a
+<code>description</code> and any of the screener's keywords: <code>where</code>, <code>order</code>, <code>limit</code>,
+<code>columns</code>.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">golden_cross</span><span class="p">:</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50-day SMA crossed above the 200-day SMA today</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">where</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sma_50_prev &lt;= sma_200_prev AND sma_50 &gt; sma_200</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">top_gainers</span><span class="p">:</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Biggest one-day percentage gains</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">order</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">roc_1 DESC</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">columns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">volume</span>
+</span></code></pre></div>
+<p><code>SQA::Screener.named</code> returns a screener for one of them, ready to run.
+Keywords given to it replace the saved ones or choose the universe:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="ss">:golden_cross</span><span class="p">)</span><span class="o">.</span><span class="n">run</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="ss">:top_gainers</span><span class="p">,</span><span class="w"> </span><span class="ss">limit</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">as_of</span><span class="p">:</span><span class="w"> </span><span class="s1">'2026-12-01'</span><span class="p">)</span><span class="o">.</span><span class="n">run</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">.</span><span class="n">named</span><span class="p">(</span><span class="ss">:oversold</span><span class="p">,</span><span class="w"> </span><span class="ss">path</span><span class="p">:</span><span class="w"> </span><span class="s1">'my_screens.yml'</span><span class="p">)</span><span class="o">.</span><span class="n">run</span>
+</span></code></pre></div>
+<p><code>SQA::Screener::Library</code> reads the whole file: <code>#names</code> lists the screens in
+file order, and <code>#fetch(name)</code> returns a <code>Screen</code> with its <code>description</code>.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">library</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SQA</span><span class="o">::</span><span class="no">Screener</span><span class="o">::</span><span class="no">Library</span><span class="o">.</span><span class="n">new</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">library</span><span class="o">.</span><span class="n">names</span><span class="w">                          </span><span class="c1"># =&gt; ["top_gainers", "top_losers", ...]</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">library</span><span class="o">.</span><span class="n">fetch</span><span class="p">(</span><span class="ss">:golden_cross</span><span class="p">)</span><span class="o">.</span><span class="n">description</span>
+</span></code></pre></div>
+<p>A missing file, a screen that is not a mapping, or a key other than those five
+raises <code>ArgumentError</code>. An unknown name raises <code>KeyError</code>, listing the names
+the file has.</p>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Every bare name in <code>where:</code>, <code>order:</code> and <code>columns:</code> is parsed into a
