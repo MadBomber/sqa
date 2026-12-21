@@ -117,9 +117,19 @@ class WallStreetZenTest < Minitest::Test
     zen = SQA::WallStreetZen
     with_site do
       assert_equal 'John Roe', zen.section('EXCO', :insider_trades, now: NOW).first[:name]
-      assert_equal({ zen_rating_grade: 'B', zen_score: 87, value_component_grade: 'B', safety_component_grade: 'D' },
+      assert_equal({ zen_rating: :buy, zen_score: 87, value_component_grade: 'B', safety_component_grade: 'D' },
                    zen.zen_rating('EXCO', now: NOW))
     end
+  end
+
+  def test_zen_rating_letters_become_recommendations
+    catalog = SQA::WallStreetZen::Catalog
+    words = %w[A B C D F].map { catalog.zen_rating(zen_rating_grade: it)[:zen_rating] }
+
+    assert_equal %i[strong_buy buy hold sell strong_sell], words
+    assert_equal({ zen_rating: 'E', zen_score: 50 }, catalog.zen_rating(zen_rating_grade: 'E', zen_score: 50, price: 1))
+    assert_equal({ zen_score: 50 }, catalog.zen_rating(zen_score: 50))
+    assert_equal({}, catalog.zen_rating(nil))
   end
 
   def test_unknown_page_or_section_names_raise

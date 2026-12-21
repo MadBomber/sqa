@@ -25,6 +25,11 @@ module SQA
         yearly_revenue: %i[revenue yearly_revenue_history], statistics: %i[statistics statistics]
       }.freeze
 
+      # Zen Rating letter => the recommendation WallStreetZen gives it. The
+      # letters are percentile bands of about 4,600 stocks: A the top 5%,
+      # B the next 15%, C the middle 60%, D the next 15%, F the bottom 5%.
+      RECOMMENDATIONS = { 'A' => :strong_buy, 'B' => :buy, 'C' => :hold, 'D' => :sell, 'F' => :strong_sell }.freeze
+
       # The overview insight fields that make up the Zen Rating.
       ZEN_RATING = %i[
         zen_rating_grade zen_rating_industry_ranking zen_score value_component_grade growth_component_grade
@@ -33,6 +38,18 @@ module SQA
       ].freeze
 
       module_function
+
+      # The Zen Rating fields of an overview insight, with the overall letter
+      # (:zen_rating_grade) replaced by its recommendation (:zen_rating).
+      # A letter not in RECOMMENDATIONS is kept as given.
+      #
+      # @param insight [Hash] overview insight, as SQA::WallStreetZen normalizes it
+      # @return [Hash{Symbol => Object}] :zen_rating first, then the other ZEN_RATING fields present
+      def zen_rating(insight)
+        fields = insight.to_h.slice(*ZEN_RATING)
+        grade  = fields.delete(:zen_rating_grade)
+        { zen_rating: RECOMMENDATIONS.fetch(grade, grade) }.compact.merge(fields)
+      end
 
       # @param name [Symbol] a key of PAGES
       # @return [String] its path suffix

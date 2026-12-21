@@ -7,7 +7,9 @@
 # WallStreetZen has no public API, but its pages are server-rendered by
 # react_on_rails: each one carries everything it shows as one JSON object in
 # a <script class="js-react-on-rails-component"> tag. Signed out, that JSON
-# holds the Zen Score and its A-F component grades, about 250 pass/fail
+# holds the Zen Rating (strong buy to strong sell) with its A-F component
+# grades, the Zen Score (now "Due Diligence Score": the average of five
+# 0-100 category scores, each the share of its checks passed), about 250 pass/fail
 # "insight" checks, weekly prices with WallStreetZen's fair value, summary
 # fundamentals beside industry and market figures, consensus EPS and revenue
 # forecasts, analyst ratings with firm, analyst name and price target (the
@@ -95,14 +97,15 @@ module SQA
         page(ticker, page_name, **fresh)[key]
       end
 
-      # The Zen Rating: overall grade and score, component grades and the
-      # category scores, picked from the overview's insight.
+      # The Zen Rating as a recommendation (:strong_buy, :buy, :hold, :sell,
+      # :strong_sell), its component grades, and the Zen Score with its
+      # category scores, from the overview's insight (see Catalog.zen_rating).
       #
       # @param ticker [String]
       # @param fresh [Hash] max_age: and now:, as for #page
       # @return [Hash{Symbol => Object}]
       def zen_rating(ticker, **fresh)
-        section(ticker, :insight, **fresh).to_h.slice(*Catalog::ZEN_RATING)
+        Catalog.zen_rating(section(ticker, :insight, **fresh))
       end
 
       # One analyst's page: :analyst_ranking (rank, percentile, average

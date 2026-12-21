@@ -25,7 +25,9 @@
   dividends, earnings, revenue or statistics page; `section(ticker, name)`
   one named part of them (analyst ratings, insider trades, top shareholders,
   EPS and revenue forecasts, weekly prices with fair value, ...);
-  `zen_rating(ticker)` the Zen Score and its A-F component grades;
+  `zen_rating(ticker)` the Zen Rating as a recommendation (`:strong_buy`
+  through `:strong_sell`, in place of its A-F letter), its A-F component
+  grades, and the Zen Score with its five 0-100 category scores;
   `analyst(slug)` one analyst's ranking, best and worst calls and coverage;
   `analysts(page)` the ranking of about 5,600 analysts. Signed out, the
   newest few analyst ratings per stock arrive `locked: true` without names.
