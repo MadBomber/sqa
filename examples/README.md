@@ -445,14 +445,36 @@ bundle exec ruby examples/15_fmp_prices.rb MSFT
 bundle exec ruby examples/16_yahoo_prices.rb KO --rows 0
 ```
 
+### 17. Maintenance Mode (`17_maintenance_mode.rb`)
+
+Just for fun. SQA is offline for maintenance, and says so forever: every 4
+seconds a new notice gives the library a new name made from one random word
+for each of S, Q and A ("Squirrels Quantifying Acorns", "Sadly Quarterly
+Anxiety") and a new excuse. Ctrl-C stops it. It takes no arguments and needs
+nothing: no `sqa`, no network, no API key.
+
+Each notice is drawn as a framed card, sized to the terminal's width (24 to 64 columns) with the words wrapped to
+fit. On a terminal the system's `clear` command runs before each card, which
+on macOS erases the scrollback as well as the window, and the card is
+centered across and down with the cursor hidden. Ctrl-C clears the last card
+away too, so none is left in the terminal's history. Any earlier scrollback
+is erased as well. The words stay in the terminal's own text color, in
+bold; the only color is bright yellow on the frame. `NO_COLOR` drops the color; piped output gets plain cards,
+one after another, with no clearing or centering.
+
+```bash
+bundle exec ruby examples/17_maintenance_mode.rb
+```
+
 ---
 
 ## Running All Examples
 
-To run all examples in sequence:
+To run all examples in sequence (skipping 17, which never ends on its own):
 
 ```bash
 for example in examples/[0-9]*.rb; do
+  [[ $example == *17_maintenance_mode.rb ]] && continue
   echo "Running $example..."
   bundle exec ruby "$example"
   echo ""
