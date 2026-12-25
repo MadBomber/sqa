@@ -51,7 +51,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'nenv'
   spec.add_dependency 'ostruct'  # Required for Ruby 3.5+; used by Strategy/Backtest/Stream vectors
   spec.add_dependency 'redis'  # Required for KBS blackboard persistence
-  spec.add_dependency 'ruby_llm', '>= 2.0'
+  spec.add_dependency 'ruby_llm', '>= 2.0', '< 2.3'
   spec.add_dependency 'shared_tools'
   spec.add_dependency 'sqa-tai', '~> 0.4'  # >= 0.4.0 replaces the unmaintained ta_lib_ffi gem, fixing a native ABI hang
   spec.add_dependency 'sqlite3', '~> 2.0'  # backing store for sqa.db / portfolio.db
